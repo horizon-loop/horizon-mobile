@@ -1,0 +1,609 @@
+{
+ "$schema": "horizon-mobile tokens v1",
+ "name": "Horizon Mobile",
+ "version": "1.0.0",
+ "notes": "Source of truth for Horizon Mobile (design: docs/design/horizon-mobile.bluedoc.json rev 2). Colours are OKLCH; tokens/generate.py writes sRGB values for Kotlin and Swift. Units: pt (iOS) = dp (Android) = CSS px of the design board. Shadow blur uses CSS box-shadow semantics (blur radius = 2 sigma).",
+ "font": {
+  "sans": "Geist",
+  "mono": "Geist Mono",
+  "files": {
+   "sans": {
+    "400": "Geist-Regular.ttf",
+    "500": "Geist-Medium.ttf",
+    "600": "Geist-SemiBold.ttf",
+    "700": "Geist-Bold.ttf"
+   },
+   "mono": {
+    "400": "GeistMono-Regular.ttf",
+    "500": "GeistMono-Medium.ttf"
+   }
+  }
+ },
+ "type": {
+  "largeTitle": {
+   "font": "sans",
+   "size": 32,
+   "line": 38,
+   "weight": 700,
+   "tracking": -0.64
+  },
+  "title": {
+   "font": "sans",
+   "size": 22,
+   "line": 28,
+   "weight": 700,
+   "tracking": -0.22
+  },
+  "navTitle": {
+   "font": "sans",
+   "size": 17,
+   "line": 22,
+   "weight": 600,
+   "tracking": 0
+  },
+  "headline": {
+   "font": "sans",
+   "size": 16,
+   "line": 22,
+   "weight": 600,
+   "tracking": 0
+  },
+  "body": {
+   "font": "sans",
+   "size": 16,
+   "line": 22,
+   "weight": 400,
+   "tracking": 0
+  },
+  "bodyStrong": {
+   "font": "sans",
+   "size": 16,
+   "line": 22,
+   "weight": 500,
+   "tracking": 0
+  },
+  "subhead": {
+   "font": "sans",
+   "size": 15,
+   "line": 20,
+   "weight": 400,
+   "tracking": 0
+  },
+  "footnote": {
+   "font": "sans",
+   "size": 14,
+   "line": 20,
+   "weight": 400,
+   "tracking": 0
+  },
+  "chip": {
+   "font": "sans",
+   "size": 14,
+   "line": 16,
+   "weight": 500,
+   "tracking": 0
+  },
+  "caption": {
+   "font": "sans",
+   "size": 12,
+   "line": 16,
+   "weight": 500,
+   "tracking": 0
+  },
+  "tab": {
+   "font": "sans",
+   "size": 11,
+   "line": 13,
+   "weight": 500,
+   "tracking": 0
+  },
+  "sectionLabel": {
+   "font": "mono",
+   "size": 12,
+   "line": 16,
+   "weight": 500,
+   "tracking": 0.72,
+   "uppercase": true
+  },
+  "code": {
+   "font": "mono",
+   "size": 13,
+   "line": 20,
+   "weight": 400,
+   "tracking": 0
+  },
+  "codeLarge": {
+   "font": "mono",
+   "size": 15,
+   "line": 22,
+   "weight": 500,
+   "tracking": 0
+  }
+ },
+ "space": {
+  "xxs": 2,
+  "xs": 4,
+  "sm": 8,
+  "md": 12,
+  "lg": 16,
+  "xl": 20,
+  "xxl": 24,
+  "xxxl": 32,
+  "screenMargin": 16,
+  "sheetMargin": 20,
+  "sectionGap": 24,
+  "labelTop": 24,
+  "labelBottom": 8
+ },
+ "size": {
+  "minTarget": 44,
+  "button": 52,
+  "buttonSmall": 36,
+  "iconButton": 44,
+  "row": 56,
+  "rowLead": 32,
+  "field": 52,
+  "fieldPill": 44,
+  "segmented": 44,
+  "chip": 36,
+  "tag": 24,
+  "tabBar": 64,
+  "tabBarInset": 16,
+  "tabBarPadding": 6,
+  "switchWidth": 38,
+  "switchHeight": 22,
+  "switchPadding": 3,
+  "switchKnob": 16,
+  "grabWidth": 36,
+  "grabHeight": 5,
+  "icon": 22,
+  "iconSmall": 18,
+  "iconXSmall": 16,
+  "strokeWidth": 1.75,
+  "navBar": 44,
+  "contentBottomInset": 96
+ },
+ "radius": {
+  "rowLead": 10,
+  "field": 14,
+  "card": 16,
+  "sheet": 28,
+  "switchTrack": 7,
+  "switchKnob": 4,
+  "bubble": 20,
+  "bubbleTail": 6,
+  "code": 14,
+  "pill": 999
+ },
+ "motion": {
+  "fastMs": 120,
+  "baseMs": 200,
+  "slowMs": 280,
+  "sheetSpring": {
+   "response": 0.38,
+   "damping": 0.86
+  },
+  "pressScale": 0.97
+ },
+ "color": {
+  "dark": {
+   "bg": "oklch(15.5% 0.003 264)",
+   "card": "oklch(20.5% 0.0035 264)",
+   "sheet": "oklch(23% 0.004 264)",
+   "fg": "oklch(95% 0.002 264)",
+   "muted": "oklch(72% 0.006 264)",
+   "hair": "oklch(100% 0 0 / 0.07)",
+   "hover": "oklch(100% 0 0 / 0.06)",
+   "press": "oklch(100% 0 0 / 0.1)",
+   "knob": "oklch(96% 0.002 264)",
+   "onInk": "oklch(18% 0.004 264)",
+   "accent": "oklch(66% 0.17 254)",
+   "accentFg": "oklch(99% 0 0)",
+   "accentTint": "oklch(66% 0.17 254 / 0.16)",
+   "accentText": "oklch(80% 0.11 254)",
+   "risk": "oklch(60% 0.2 25)",
+   "riskTint": "oklch(68% 0.18 25 / 0.15)",
+   "riskFg": "oklch(82% 0.11 25)",
+   "ok": "oklch(71% 0.15 152)",
+   "okTint": "oklch(71% 0.15 152 / 0.14)",
+   "okFg": "oklch(82% 0.12 152)",
+   "warn": "oklch(80% 0.14 80)",
+   "warnTint": "oklch(80% 0.14 80 / 0.14)",
+   "warnFg": "oklch(86% 0.11 85)",
+   "ai1": "oklch(69% 0.17 275)",
+   "ai2": "oklch(71% 0.19 305)",
+   "ai3": "oklch(82% 0.13 65)",
+   "aiTint": "oklch(71% 0.19 305 / 0.16)",
+   "scrim": "oklch(5% 0 0 / 0.55)",
+   "grab": "oklch(100% 0 0 / 0.22)",
+   "diffAdd": "oklch(71% 0.15 152 / 0.16)",
+   "diffDel": "oklch(68% 0.18 25 / 0.16)"
+  },
+  "light": {
+   "bg": "oklch(96.4% 0.002 264)",
+   "card": "oklch(100% 0 0)",
+   "sheet": "oklch(100% 0 0)",
+   "fg": "oklch(23% 0.006 264)",
+   "muted": "oklch(47% 0.008 264)",
+   "hair": "oklch(23% 0.01 264 / 0.08)",
+   "hover": "oklch(23% 0.01 264 / 0.05)",
+   "press": "oklch(23% 0.01 264 / 0.09)",
+   "knob": "oklch(100% 0 0)",
+   "onInk": "oklch(98.5% 0 0)",
+   "accent": "oklch(55% 0.19 254)",
+   "accentFg": "oklch(99% 0 0)",
+   "accentTint": "oklch(95.6% 0.025 254)",
+   "accentText": "oklch(48% 0.17 254)",
+   "risk": "oklch(55% 0.2 25)",
+   "riskTint": "oklch(95.8% 0.025 25)",
+   "riskFg": "oklch(48% 0.18 25)",
+   "ok": "oklch(62% 0.15 152)",
+   "okTint": "oklch(95.8% 0.03 152)",
+   "okFg": "oklch(45% 0.12 152)",
+   "warn": "oklch(75% 0.15 75)",
+   "warnTint": "oklch(96% 0.04 85)",
+   "warnFg": "oklch(50% 0.12 70)",
+   "ai1": "oklch(60% 0.2 275)",
+   "ai2": "oklch(63% 0.22 305)",
+   "ai3": "oklch(77% 0.15 60)",
+   "aiTint": "oklch(95.5% 0.03 305)",
+   "scrim": "oklch(20% 0.01 264 / 0.32)",
+   "grab": "oklch(23% 0.01 264 / 0.18)",
+   "diffAdd": "oklch(62% 0.15 152 / 0.14)",
+   "diffDel": "oklch(55% 0.2 25 / 0.12)"
+  }
+ },
+ "depth": {
+  "dark": {
+   "tray": {
+    "fill": [
+     "oklch(25% 0.004 264)",
+     "oklch(22% 0.0035 264)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.55)",
+    "innerRing": "oklch(100% 0 0 / 0.05)",
+    "litEdge": "oklch(100% 0 0 / 0.07)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 12,
+      "blur": 32,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.45)"
+     }
+    ]
+   },
+   "raised": {
+    "fill": [
+     "oklch(32% 0.005 264)",
+     "oklch(28.5% 0.005 264)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.45)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.08)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.3)"
+     }
+    ]
+   },
+   "sunken": {
+    "fill": [
+     "oklch(13.5% 0.003 264)"
+    ],
+    "ring": null,
+    "innerRing": "oklch(0% 0 0 / 0.4)",
+    "litEdge": null,
+    "inner": [
+     {
+      "x": 0,
+      "y": 2,
+      "blur": 4,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.35)"
+     }
+    ],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 0,
+      "spread": 0,
+      "color": "oklch(100% 0 0 / 0.05)"
+     }
+    ]
+   },
+   "ink": {
+    "fill": [
+     "oklch(97% 0 0)",
+     "oklch(92% 0.002 264)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.35)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.15)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.25)"
+     }
+    ]
+   },
+   "accent": {
+    "fill": [
+     "oklch(55% 0.19 254)",
+     "oklch(51% 0.19 254)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.35)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.15)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.25)"
+     }
+    ]
+   },
+   "danger": {
+    "fill": [
+     "oklch(56% 0.2 25)",
+     "oklch(52% 0.2 25)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.35)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.15)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.25)"
+     }
+    ]
+   },
+   "ai": {
+    "fill": [
+     "ai1",
+     "ai2@0.55",
+     "ai3"
+    ],
+    "horizontal": true,
+    "ring": "oklch(0% 0 0 / 0.35)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.15)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.25)"
+     }
+    ]
+   },
+   "card": {
+    "fill": [
+     "card"
+    ],
+    "ring": "oklch(100% 0 0 / 0.07)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.03)",
+    "inner": [],
+    "drops": []
+   },
+   "sheet": {
+    "fill": [
+     "sheet"
+    ],
+    "ring": null,
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.08)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": -12,
+      "blur": 40,
+      "spread": 0,
+      "color": "oklch(0% 0 0 / 0.5)"
+     }
+    ]
+   }
+  },
+  "light": {
+   "tray": {
+    "fill": [
+     "oklch(99.5% 0.001 264)",
+     "oklch(97% 0.002 264)"
+    ],
+    "ring": "oklch(23% 0.01 264 / 0.07)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 10,
+      "blur": 30,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.1)"
+     }
+    ]
+   },
+   "raised": {
+    "fill": [
+     "oklch(100% 0 0)",
+     "oklch(97.5% 0.002 264)"
+    ],
+    "ring": "oklch(23% 0.01 264 / 0.1)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.08)"
+     }
+    ]
+   },
+   "sunken": {
+    "fill": [
+     "oklch(94% 0.003 264)"
+    ],
+    "ring": null,
+    "innerRing": "oklch(23% 0.01 264 / 0.06)",
+    "litEdge": null,
+    "inner": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 3,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.1)"
+     }
+    ],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 0,
+      "spread": 0,
+      "color": "oklch(100% 0 0 / 0.9)"
+     }
+    ]
+   },
+   "ink": {
+    "fill": [
+     "oklch(31% 0.006 264)",
+     "oklch(22% 0.006 264)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.18)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.14)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.12)"
+     }
+    ]
+   },
+   "accent": {
+    "fill": [
+     "oklch(56% 0.19 254)",
+     "oklch(51% 0.19 254)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.18)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.14)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.12)"
+     }
+    ]
+   },
+   "danger": {
+    "fill": [
+     "oklch(57% 0.2 25)",
+     "oklch(52% 0.2 25)"
+    ],
+    "ring": "oklch(0% 0 0 / 0.18)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.14)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.12)"
+     }
+    ]
+   },
+   "ai": {
+    "fill": [
+     "ai1",
+     "ai2@0.55",
+     "ai3"
+    ],
+    "horizontal": true,
+    "ring": "oklch(0% 0 0 / 0.18)",
+    "innerRing": null,
+    "litEdge": "oklch(100% 0 0 / 0.14)",
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.12)"
+     }
+    ]
+   },
+   "card": {
+    "fill": [
+     "card"
+    ],
+    "ring": "oklch(23% 0.01 264 / 0.07)",
+    "innerRing": null,
+    "litEdge": null,
+    "inner": [],
+    "drops": []
+   },
+   "sheet": {
+    "fill": [
+     "sheet"
+    ],
+    "ring": null,
+    "innerRing": null,
+    "litEdge": null,
+    "inner": [],
+    "drops": [
+     {
+      "x": 0,
+      "y": -1,
+      "blur": 0,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.06)"
+     },
+     {
+      "x": 0,
+      "y": -12,
+      "blur": 40,
+      "spread": 0,
+      "color": "oklch(23% 0.01 264 / 0.14)"
+     }
+    ]
+   }
+  }
+ }
+}
