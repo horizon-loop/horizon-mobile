@@ -1,6 +1,8 @@
 <style>
 /* Horizon Mobile kit for the bluedoc screens. Paste verbatim into each screen's <style>. Colours come from the board
    theme tokens (var(--…)); sizes are the mobile scale: 4pt grid, 44pt minimum touch target. */
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-display:block}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font);-webkit-font-smoothing:antialiased}
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -52,8 +54,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font
 .tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--hover);color:var(--fg)}
 .tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.warn{background:var(--warn-tint);color:var(--warn-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}
 .tag i,.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
-.sw{width:51px;height:31px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex;flex:none}
-.sw i{width:27px;height:27px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}
+/* switch: a small keycap in a sunken slot (38x22, concentric 7 − 3 = 4); the row it sits in is the 56pt tap target */
+.sw{width:38px;height:22px;border-radius:7px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:3px;display:flex;flex:none}
+.sw i{width:16px;height:16px;border-radius:4px;background:var(--knob);box-shadow:var(--raised-shadow)}
 .sw.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}
 /* floating tab bar: the one raised tray on the screen; the current tab is the raised thumb */
 .tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:4px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
