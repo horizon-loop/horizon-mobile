@@ -1,0 +1,171 @@
+<style>
+/* Horizon Mobile kit for the bluedoc screens. Paste verbatim into each screen's <style>. Colours come from the board
+   theme tokens (var(--…)); sizes are the mobile scale: 4pt grid, 44pt minimum touch target. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font);-webkit-font-smoothing:antialiased}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:18px;height:18px}.ic.xs{width:16px;height:16px}
+.screen{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--safe-top)}
+.scroll{flex:1;overflow:hidden;padding:0 16px calc(var(--safe-bottom) + 96px)}
+/* nav bar: 44 tall, back / title / actions; large title below it */
+.nav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.nav .t{flex:1;text-align:center;font:600 17px/22px var(--font)}
+.lt{font:700 32px/38px var(--font);letter-spacing:-.02em;margin:4px 0 4px}
+.lt-sub{color:var(--muted);font:400 15px/20px var(--font);margin:0 0 16px}
+.label{font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:24px 4px 8px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+/* icon button: 44 round ghost, raised when on */
+.ib{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--fg);flex:none}
+.ib.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+/* buttons: 52 (default) / 36 (sm) pills */
+.btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--font);white-space:nowrap}
+.btn.sm{height:36px;padding:0 16px;font-size:14px;gap:6px}
+.btn.block{width:100%}
+.pri{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.sec{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.gho{color:var(--fg)}
+.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.acc{background:var(--accent-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+/* surfaces */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);padding:16px}
+.group{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
+.row+.row{box-shadow:inset 52px 1px 0 -51px var(--hair)}
+.group .row+.row{box-shadow:none;border-top:1px solid var(--hair);margin-left:56px;padding-left:0}
+.row .tx{flex:1;min-width:0}
+.row .tt{font:500 16px/22px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font:400 14px/20px var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--hover);color:var(--fg)}
+.lead.ok{background:var(--ok-tint);color:var(--ok-fg)}.lead.risk{background:var(--risk-tint);color:var(--risk-fg)}
+.lead.acc{background:var(--accent-tint);color:var(--accent-text)}.lead.ai{background:var(--ai-tint);color:var(--ai2)}
+.chev{color:var(--muted)}
+/* sunken track + raised thumb */
+.seg{display:flex;gap:2px;padding:3px;height:40px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.seg span{flex:1;display:grid;place-items:center;border-radius:999px;color:var(--muted);font:500 14px/1 var(--font)}
+.seg .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--muted)}
+.field.pill{border-radius:999px;height:44px}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--font);color:var(--fg);background:var(--hover);white-space:nowrap}
+.chip.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--hover);color:var(--fg)}
+.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.warn{background:var(--warn-tint);color:var(--warn-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}
+.tag i,.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.sw{width:51px;height:31px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex;flex:none}
+.sw i{width:27px;height:27px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}
+.sw.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}
+/* floating tab bar: the one raised tray on the screen; the current tab is the raised thumb */
+.tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:4px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--muted);font:500 11px/13px var(--font)}
+.tab.on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.tab .badge{position:absolute;margin:-18px 0 0 22px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--risk);color:var(--accent-fg);font:600 11px/18px var(--font);text-align:center}
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:8}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:var(--sheet-shadow);padding:8px 20px calc(var(--safe-bottom) + 16px)}
+.grab{width:36px;height:5px;border-radius:999px;background:var(--grab);margin:0 auto 16px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 80px);z-index:6;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow);font:500 15px/20px var(--font)}
+.stack{display:flex;flex-direction:column}.rowx{display:flex;align-items:center}.grow{flex:1}
+.g4{gap:4px}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}
+/* session screen */
+.nav .t .a{font:600 16px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .t .b{font:400 12px/16px var(--font);color:var(--muted)}
+.nav .t{min-width:0}
+.scroll{padding-top:8px;padding-bottom:calc(var(--safe-bottom) + 88px)}
+.day{text-align:center;font:500 12px/16px var(--font);color:var(--muted);margin:8px 0 16px}
+.me{display:flex;justify-content:flex-end;margin-bottom:24px}
+.bub{max-width:300px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--raised-bg);box-shadow:var(--card-shadow);font:400 16px/22px var(--font)}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:8px;font:600 14px/20px var(--font)}
+.av{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ai-tint);color:var(--ai2)}
+.msg p{margin:0 0 12px;font:400 16px/24px var(--font)}
+.msg code{font:400 14px/20px var(--mono);padding:1px 4px;border-radius:6px;background:var(--hover)}
+.tool{margin:0 0 12px}
+.tool .row{min-height:56px}
+.snip{padding:0;overflow:hidden;margin:0 0 12px}
+.snip .hd{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px 0 16px;border-bottom:1px solid var(--hair);font:500 13px/16px var(--mono);color:var(--muted)}
+.snip .hd .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snip .ln{display:flex;font:400 13px/20px var(--mono);white-space:pre;padding:0 16px}
+.snip .ln b{width:16px;flex:none;font-weight:400;color:var(--muted)}
+.snip .add{background:var(--ok-tint)}.snip .add b{color:var(--ok-fg)}
+.snip .del{background:var(--risk-tint)}.snip .del b{color:var(--risk-fg)}
+.snip .body{padding:8px 0}
+.think{display:flex;align-items:center;gap:10px;height:32px;color:var(--muted);font:400 15px/20px var(--font)}
+.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--ai2)}
+.dots i:nth-child(2){opacity:.6}.dots i:nth-child(3){opacity:.3}
+.composer{position:absolute;left:12px;right:12px;bottom:calc(var(--safe-bottom) + 4px);height:60px;padding:8px;border-radius:999px;display:flex;align-items:center;gap:4px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.composer .field{flex:1;font:400 16px/22px var(--font)}
+.send{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;flex:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+</defs></svg>
+<main class="screen" data-bd="session">
+  <header class="nav" data-bd="nav">
+    <button class="ib" aria-label="Back" data-bd="back"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="t" data-bd="title">
+      <div class="a" data-bd="title-main">Fix flaky invoice test</div>
+      <div class="b" data-bd="title-sub">Apollo · billing-service</div>
+    </div>
+    <button class="ib" aria-label="More" data-bd="more"><svg class="ic"><use href="#i-more"/></svg></button>
+  </header>
+
+  <section class="scroll" data-bd="stream">
+    <div class="day" data-bd="stamp">Today 09:41</div>
+
+    <div class="me" data-bd="user-msg">
+      <div class="bub" data-bd="user-bubble">The invoice totals test fails about one run in five on CI. Can you find out why and fix it?</div>
+    </div>
+
+    <div class="msg" data-bd="apollo-msg">
+      <div class="who" data-bd="apollo-name"><span class="av" data-bd="apollo-avatar"><svg class="ic xs"><use href="#i-spark"/></svg></span>Apollo</div>
+      <p data-bd="reply-1">Found it. <code>invoiceTotals</code> reads <code>Date.now()</code>, so runs that cross midnight UTC land in the next tax period. I pinned the clock and re-ran the suite.</p>
+
+      <div class="group tool" data-bd="tool-call">
+        <div class="row" data-bd="tool-row">
+          <span class="lead" data-bd="tool-lead"><svg class="ic s"><use href="#i-term"/></svg></span>
+          <div class="tx" data-bd="tool-text">
+            <div class="tt" data-bd="tool-title">Ran 3 tests</div>
+            <div class="st mono" data-bd="tool-cmd">pnpm test invoice · 4.2s</div>
+          </div>
+          <span class="tag warn" data-bd="tool-tag"><i></i>2 passed, 1 failed</span>
+          <svg class="ic s chev" data-bd="tool-chev"><use href="#i-chev"/></svg>
+        </div>
+      </div>
+
+      <p data-bd="reply-2"><code>prorates a partial month</code> still assumes 30-day months. Switching it to the billing calendar:</p>
+
+      <div class="card snip" data-bd="diff-snippet">
+        <div class="hd" data-bd="diff-head">
+          <svg class="ic xs" data-bd="diff-icon"><use href="#i-file"/></svg>
+          <span class="grow" data-bd="diff-path">src/invoice/proration.ts</span>
+          <span class="tag" data-bd="diff-count">+2 −1</span>
+        </div>
+        <div class="body" data-bd="diff-body">
+          <div class="ln" data-bd="diff-ctx"><b> </b>const used = usage.days;</div>
+          <div class="ln del" data-bd="diff-del"><b>−</b>const days = 30;</div>
+          <div class="ln add" data-bd="diff-add1"><b>+</b>const days =</div>
+          <div class="ln add" data-bd="diff-add2"><b>+</b>  daysInPeriod(period);</div>
+          <div class="ln" data-bd="diff-ctx2"><b> </b>return used / days;</div>
+        </div>
+      </div>
+
+      <div class="think" data-bd="thinking">
+        <span class="dots" data-bd="thinking-dots"><i></i><i></i><i></i></span>
+        <span data-bd="thinking-text">Re-running the invoice suite…</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="composer" data-bd="composer">
+    <button class="ib gho" aria-label="Attach" data-bd="attach"><svg class="ic"><use href="#i-clip"/></svg></button>
+    <div class="field pill" data-bd="composer-field">Ask Apollo…</div>
+    <button class="send ai" aria-label="Send" data-bd="send"><svg class="ic s"><use href="#i-up"/></svg></button>
+  </footer>
+</main>

@@ -1,0 +1,181 @@
+<style>
+/* Horizon Mobile kit for the bluedoc screens. Paste verbatim into each screen's <style>. Colours come from the board
+   theme tokens (var(--…)); sizes are the mobile scale: 4pt grid, 44pt minimum touch target. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font);-webkit-font-smoothing:antialiased}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:18px;height:18px}.ic.xs{width:16px;height:16px}
+.screen{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--safe-top)}
+.scroll{flex:1;overflow:hidden;padding:0 16px calc(var(--safe-bottom) + 96px)}
+/* nav bar: 44 tall, back / title / actions; large title below it */
+.nav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.nav .t{flex:1;text-align:center;font:600 17px/22px var(--font)}
+.lt{font:700 32px/38px var(--font);letter-spacing:-.02em;margin:4px 0 4px}
+.lt-sub{color:var(--muted);font:400 15px/20px var(--font);margin:0 0 16px}
+.label{font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:24px 4px 8px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+/* icon button: 44 round ghost, raised when on */
+.ib{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--fg);flex:none}
+.ib.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+/* buttons: 52 (default) / 36 (sm) pills */
+.btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--font);white-space:nowrap}
+.btn.sm{height:36px;padding:0 16px;font-size:14px;gap:6px}
+.btn.block{width:100%}
+.pri{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.sec{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.gho{color:var(--fg)}
+.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.acc{background:var(--accent-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+/* surfaces */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);padding:16px}
+.group{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
+.row+.row{box-shadow:inset 52px 1px 0 -51px var(--hair)}
+.group .row+.row{box-shadow:none;border-top:1px solid var(--hair);margin-left:56px;padding-left:0}
+.row .tx{flex:1;min-width:0}
+.row .tt{font:500 16px/22px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font:400 14px/20px var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--hover);color:var(--fg)}
+.lead.ok{background:var(--ok-tint);color:var(--ok-fg)}.lead.risk{background:var(--risk-tint);color:var(--risk-fg)}
+.lead.acc{background:var(--accent-tint);color:var(--accent-text)}.lead.ai{background:var(--ai-tint);color:var(--ai2)}
+.chev{color:var(--muted)}
+/* sunken track + raised thumb */
+.seg{display:flex;gap:2px;padding:3px;height:40px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.seg span{flex:1;display:grid;place-items:center;border-radius:999px;color:var(--muted);font:500 14px/1 var(--font)}
+.seg .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--muted)}
+.field.pill{border-radius:999px;height:44px}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--font);color:var(--fg);background:var(--hover);white-space:nowrap}
+.chip.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--hover);color:var(--fg)}
+.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.warn{background:var(--warn-tint);color:var(--warn-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}
+.tag i,.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.sw{width:51px;height:31px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex;flex:none}
+.sw i{width:27px;height:27px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}
+.sw.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}
+/* floating tab bar: the one raised tray on the screen; the current tab is the raised thumb */
+.tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:4px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--muted);font:500 11px/13px var(--font)}
+.tab.on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.tab .badge{position:absolute;margin:-18px 0 0 22px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--risk);color:var(--accent-fg);font:600 11px/18px var(--font);text-align:center}
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:8}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:var(--sheet-shadow);padding:8px 20px calc(var(--safe-bottom) + 16px)}
+.grab{width:36px;height:5px;border-radius:999px;background:var(--grab);margin:0 auto 16px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 80px);z-index:6;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow);font:500 15px/20px var(--font)}
+.stack{display:flex;flex-direction:column}.rowx{display:flex;align-items:center}.grow{flex:1}
+.g4{gap:4px}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}
+/* review screen */
+.scroll{padding-top:8px;padding-bottom:calc(var(--safe-bottom) + 88px)}
+.sum .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sum .h{font:600 17px/22px var(--font)}
+.sum .m{margin-top:4px;font:400 14px/20px var(--font);color:var(--muted)}
+.sum .stats{display:flex;align-items:center;gap:12px;margin-top:12px;font:500 14px/20px var(--mono)}
+.plus{color:var(--ok-fg)}.minus{color:var(--risk-fg)}
+.seg{height:44px;margin:16px 0}
+.seg span{font-size:15px}
+.fh .tt{font:500 14px/20px var(--mono)}
+.fh .cnt{font:500 13px/16px var(--mono);display:flex;gap:8px;flex:none}
+.hunk{font:400 13px/20px var(--mono);padding:6px 16px;color:var(--muted);background:var(--hover);border-top:1px solid var(--hair)}
+.dl{display:flex;font:400 13px/20px var(--mono);white-space:pre;padding:0 16px}
+.dl .n{width:28px;flex:none;color:var(--muted);text-align:right;padding-right:8px}
+.dl .s{width:16px;flex:none;color:var(--muted)}
+.dl .c{overflow:hidden;text-overflow:ellipsis}
+.dl.add{background:var(--ok-tint)}.dl.add .s{color:var(--ok-fg)}
+.dl.del{background:var(--risk-tint)}.dl.del .s{color:var(--risk-fg)}
+.diff .lines{padding-bottom:8px}
+.more{margin-top:12px}
+.actions{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:8px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.actions .btn{flex:1;padding:0 12px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+</defs></svg>
+<main class="screen" data-bd="review">
+  <header class="nav" data-bd="nav">
+    <button class="ib" aria-label="Back" data-bd="back"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div class="t" data-bd="title">Review changes</div>
+    <button class="ib" aria-label="More" data-bd="more"><svg class="ic"><use href="#i-more"/></svg></button>
+  </header>
+
+  <section class="scroll" data-bd="body">
+    <div class="card sum" data-bd="summary">
+      <div class="top" data-bd="summary-top">
+        <div class="h" data-bd="summary-title">Fix flaky invoice test</div>
+        <span class="tag risk" data-bd="risk-tag"><i></i>touches billing</span>
+      </div>
+      <div class="m rowx g4" data-bd="summary-meta"><svg class="ic xs" data-bd="branch-icon"><use href="#i-branch"/></svg>apollo/pin-invoice-clock → main</div>
+      <div class="stats" data-bd="summary-stats">
+        <span data-bd="files-count">3 files</span>
+        <span class="plus" data-bd="adds">+42</span>
+        <span class="minus" data-bd="dels">−18</span>
+      </div>
+    </div>
+
+    <div class="seg" role="tablist" data-bd="segments">
+      <span class="on" data-bd="seg-changes">Changes</span>
+      <span data-bd="seg-files">Files</span>
+      <span data-bd="seg-tests">Tests</span>
+    </div>
+
+    <div class="group diff" data-bd="file-1">
+      <div class="row fh" data-bd="file-1-head">
+        <span class="lead" data-bd="file-1-lead"><svg class="ic s"><use href="#i-file"/></svg></span>
+        <div class="tx" data-bd="file-1-text">
+          <div class="tt" data-bd="file-1-path">invoice/proration.ts</div>
+          <div class="st" data-bd="file-1-dir">src · TypeScript</div>
+        </div>
+        <span class="cnt" data-bd="file-1-count"><span class="plus">+14</span><span class="minus">−6</span></span>
+        <svg class="ic s chev" data-bd="file-1-toggle"><use href="#i-down"/></svg>
+      </div>
+      <div class="hunk" data-bd="hunk-1">@@ -38,7 +38,9 @@ prorate()</div>
+      <div class="lines" data-bd="hunk-1-lines">
+        <div class="dl" data-bd="l38"><span class="n">38</span><span class="s"> </span><span class="c">export function prorate(</span></div>
+        <div class="dl" data-bd="l39"><span class="n">39</span><span class="s"> </span><span class="c">  usage: Usage,</span></div>
+        <div class="dl del" data-bd="l40d"><span class="n">40</span><span class="s">−</span><span class="c">  now = Date.now(),</span></div>
+        <div class="dl add" data-bd="l40a"><span class="n">40</span><span class="s">+</span><span class="c">  clock: Clock,</span></div>
+        <div class="dl" data-bd="l41"><span class="n">41</span><span class="s"> </span><span class="c">) {</span></div>
+        <div class="dl del" data-bd="l42d"><span class="n">42</span><span class="s">−</span><span class="c">  const days = 30;</span></div>
+        <div class="dl add" data-bd="l42a"><span class="n">42</span><span class="s">+</span><span class="c">  const period =</span></div>
+        <div class="dl add" data-bd="l43a"><span class="n">43</span><span class="s">+</span><span class="c">    periodAt(clock.now());</span></div>
+        <div class="dl add" data-bd="l44a"><span class="n">44</span><span class="s">+</span><span class="c">  const days =</span></div>
+        <div class="dl add" data-bd="l45a"><span class="n">45</span><span class="s">+</span><span class="c">    daysInPeriod(period);</span></div>
+        <div class="dl" data-bd="l46"><span class="n">46</span><span class="s"> </span><span class="c">  return usage.days / days;</span></div>
+      </div>
+    </div>
+
+    <div class="group more" data-bd="collapsed-files">
+      <div class="row fh" data-bd="file-2">
+        <span class="lead" data-bd="file-2-lead"><svg class="ic s"><use href="#i-file"/></svg></span>
+        <div class="tx" data-bd="file-2-text">
+          <div class="tt" data-bd="file-2-path">invoice/clock.ts</div>
+          <div class="st" data-bd="file-2-dir">src · new file</div>
+        </div>
+        <span class="cnt" data-bd="file-2-count"><span class="plus">+20</span><span class="minus">−4</span></span>
+        <svg class="ic s chev" data-bd="file-2-toggle"><use href="#i-chev"/></svg>
+      </div>
+      <div class="row fh" data-bd="file-3">
+        <span class="lead" data-bd="file-3-lead"><svg class="ic s"><use href="#i-file"/></svg></span>
+        <div class="tx" data-bd="file-3-text">
+          <div class="tt" data-bd="file-3-path">totals.test.ts</div>
+          <div class="st" data-bd="file-3-dir">test/invoice</div>
+        </div>
+        <span class="cnt" data-bd="file-3-count"><span class="plus">+8</span><span class="minus">−8</span></span>
+        <svg class="ic s chev" data-bd="file-3-toggle"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <footer class="actions" data-bd="action-bar">
+    <button class="btn sec" data-bd="request-changes">Request changes</button>
+    <button class="btn pri" data-bd="approve"><svg class="ic s"><use href="#i-check"/></svg>Approve</button>
+  </footer>
+</main>

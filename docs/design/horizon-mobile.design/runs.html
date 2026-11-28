@@ -1,0 +1,179 @@
+<style>
+/* Horizon Mobile kit for the bluedoc screens. Paste verbatim into each screen's <style>. Colours come from the board
+   theme tokens (var(--…)); sizes are the mobile scale: 4pt grid, 44pt minimum touch target. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font);-webkit-font-smoothing:antialiased}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:18px;height:18px}.ic.xs{width:16px;height:16px}
+.screen{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-top:var(--safe-top)}
+.scroll{flex:1;overflow:hidden;padding:0 16px calc(var(--safe-bottom) + 96px)}
+/* nav bar: 44 tall, back / title / actions; large title below it */
+.nav{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px;flex:none}
+.nav .t{flex:1;text-align:center;font:600 17px/22px var(--font)}
+.lt{font:700 32px/38px var(--font);letter-spacing:-.02em;margin:4px 0 4px}
+.lt-sub{color:var(--muted);font:400 15px/20px var(--font);margin:0 0 16px}
+.label{font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:24px 4px 8px}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}
+/* icon button: 44 round ghost, raised when on */
+.ib{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--fg);flex:none}
+.ib.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+/* buttons: 52 (default) / 36 (sm) pills */
+.btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:999px;font:600 16px/1 var(--font);white-space:nowrap}
+.btn.sm{height:36px;padding:0 16px;font-size:14px;gap:6px}
+.btn.block{width:100%}
+.pri{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.sec{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.gho{color:var(--fg)}
+.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.acc{background:var(--accent-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+/* surfaces */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);padding:16px}
+.group{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
+.row+.row{box-shadow:inset 52px 1px 0 -51px var(--hair)}
+.group .row+.row{box-shadow:none;border-top:1px solid var(--hair);margin-left:56px;padding-left:0}
+.row .tx{flex:1;min-width:0}
+.row .tt{font:500 16px/22px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font:400 14px/20px var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lead{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--hover);color:var(--fg)}
+.lead.ok{background:var(--ok-tint);color:var(--ok-fg)}.lead.risk{background:var(--risk-tint);color:var(--risk-fg)}
+.lead.acc{background:var(--accent-tint);color:var(--accent-text)}.lead.ai{background:var(--ai-tint);color:var(--ai2)}
+.chev{color:var(--muted)}
+/* sunken track + raised thumb */
+.seg{display:flex;gap:2px;padding:3px;height:40px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.seg span{flex:1;display:grid;place-items:center;border-radius:999px;color:var(--muted);font:500 14px/1 var(--font)}
+.seg .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--muted)}
+.field.pill{border-radius:999px;height:44px}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--font);color:var(--fg);background:var(--hover);white-space:nowrap}
+.chip.on{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--hover);color:var(--fg)}
+.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.warn{background:var(--warn-tint);color:var(--warn-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}
+.tag i,.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.sw{width:51px;height:31px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex;flex:none}
+.sw i{width:27px;height:27px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}
+.sw.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}
+/* floating tab bar: the one raised tray on the screen; the current tab is the raised thumb */
+.tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:4px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:999px;color:var(--muted);font:500 11px/13px var(--font)}
+.tab.on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.tab .badge{position:absolute;margin:-18px 0 0 22px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--risk);color:var(--accent-fg);font:600 11px/18px var(--font);text-align:center}
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:8}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:var(--sheet-shadow);padding:8px 20px calc(var(--safe-bottom) + 16px)}
+.grab{width:36px;height:5px;border-radius:999px;background:var(--grab);margin:0 auto 16px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 80px);z-index:6;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow);font:500 15px/20px var(--font)}
+.stack{display:flex;flex-direction:column}.rowx{display:flex;align-items:center}.grow{flex:1}
+.g4{gap:4px}.g8{gap:8px}.g12{gap:12px}.g16{gap:16px}.g24{gap:24px}
+/* runs screen */
+.chips{margin:8px -16px 0 0;padding:4px 0}
+.chip,.btn.sm{position:relative}
+.chip::after,.btn.sm::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.chip .n{font:600 12px/1 var(--mono);color:var(--risk-fg)}
+.row .st.mono{font:400 13px/20px var(--mono)}
+.row .tm{font:400 14px/20px var(--font);color:var(--muted);flex:none}
+.swp{position:relative;border-top:1px solid var(--hair)}
+.swp .row{position:relative;z-index:1;background:var(--card);transform:translateX(-144px)}
+.swp .act{position:absolute;top:0;bottom:0;right:0;display:flex}
+.swp .act span{width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 13px/16px var(--font)}
+.swp .act .sec{box-shadow:none}
+.group .swp+.row{border-top:1px solid var(--hair);margin-left:56px;padding-left:0}
+.toast .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .ic{color:var(--risk-fg)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="i-act" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs>
+</svg>
+<main class="screen" data-bd="runs">
+  <header class="nav" data-bd="nav">
+    <span class="grow"></span>
+    <button class="ib" aria-label="Filter runs" data-bd="filter"><svg class="ic"><use href="#i-filter"/></svg></button>
+  </header>
+  <div class="scroll" data-bd="scroll">
+    <h1 class="lt" data-bd="title">Runs</h1>
+    <div class="chips" data-bd="chips">
+      <span class="chip on" data-bd="chip-all">All</span>
+      <span class="chip" data-bd="chip-failed">Failed <span class="n">2</span></span>
+      <span class="chip" data-bd="chip-running">Running</span>
+      <span class="chip" data-bd="chip-deploys">Deploys</span>
+      <span class="chip" data-bd="chip-scheduled">Scheduled</span>
+    </div>
+
+    <div class="label" data-bd="label-today">Today</div>
+    <div class="group" data-bd="today">
+      <div class="row" data-bd="run-1">
+        <span class="lead acc" data-bd="run-1-lead"><svg class="ic s"><use href="#i-run"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-1-title">Add usage chart to billing overview</div><div class="st mono" data-bd="run-1-meta">web-console · a41c9e2 · 3m 02s</div></div>
+        <span class="tm" data-bd="run-1-time">now</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="swp" data-bd="run-2-swipe">
+        <div class="act" data-bd="run-2-actions">
+          <span class="acc" data-bd="run-2-retry"><svg class="ic s"><use href="#i-retry"/></svg>Retry</span>
+          <span class="sec" data-bd="run-2-logs"><svg class="ic s"><use href="#i-logs"/></svg>Logs</span>
+        </div>
+        <div class="row" data-bd="run-2">
+          <span class="lead risk" data-bd="run-2-lead"><svg class="ic s"><use href="#i-x"/></svg></span>
+          <div class="tx"><div class="tt" data-bd="run-2-title">Bump tokens to 1.1 and regenerate themes</div><div class="st mono" data-bd="run-2-meta">design-system · c7d0e54 · 1m 47s</div></div>
+          <span class="tm" data-bd="run-2-time">10:58</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+        </div>
+      </div>
+      <div class="row" data-bd="run-3">
+        <span class="lead risk" data-bd="run-3-lead"><svg class="ic s"><use href="#i-rocket"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-3-title">Deploy #4821: ship usage-based pricing page</div><div class="st mono" data-bd="run-3-meta">web-console · 7be2f90 · 6m 31s</div></div>
+        <span class="tm" data-bd="run-3-time">10:41</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="row" data-bd="run-4">
+        <span class="lead ok" data-bd="run-4-lead"><svg class="ic s"><use href="#i-ok"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-4-title">Fix webhook retry backoff for Stripe events</div><div class="st mono" data-bd="run-4-meta">billing-service · 9f3b21c · 4m 18s</div></div>
+        <span class="tm" data-bd="run-4-time">09:26</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="row" data-bd="run-5">
+        <span class="lead ok" data-bd="run-5-lead"><svg class="ic s"><use href="#i-ok"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-5-title">Migrate invoices table to bigint ids</div><div class="st mono" data-bd="run-5-meta">billing-service · 2d81aa6 · 8m 54s</div></div>
+        <span class="tm" data-bd="run-5-time">08:13</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+
+    <div class="label" data-bd="label-yesterday">Yesterday</div>
+    <div class="group" data-bd="yesterday">
+      <div class="row" data-bd="run-6">
+        <span class="lead ok" data-bd="run-6-lead"><svg class="ic s"><use href="#i-ok"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-6-title">Split Button into Button and IconButton</div><div class="st mono" data-bd="run-6-meta">design-system · 51c0d3e · 2m 09s</div></div>
+        <span class="tm" data-bd="run-6-time">18:37</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="row" data-bd="run-7">
+        <span class="lead ok" data-bd="run-7-lead"><svg class="ic s"><use href="#i-rocket"/></svg></span>
+        <div class="tx"><div class="tt" data-bd="run-7-title">Deploy #4817: dunning emails v2</div><div class="st mono" data-bd="run-7-meta">billing-service · e04b7c1 · 5m 40s</div></div>
+        <span class="tm" data-bd="run-7-time">16:05</span><svg class="ic s chev"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" role="status" data-bd="toast">
+    <svg class="ic s"><use href="#i-retry"/></svg>
+    <span class="grow" data-bd="toast-text">Deploy #4821 rolled back</span>
+    <button class="btn sm gho" data-bd="toast-undo">Undo</button>
+  </div>
+
+  <nav class="tabbar" data-bd="tabbar">
+    <span class="tab" data-bd="tab-agents"><svg class="ic"><use href="#i-bot"/></svg>Agents</span>
+    <span class="tab on" data-bd="tab-runs"><svg class="ic"><use href="#i-act"/></svg>Runs</span>
+    <span class="tab" data-bd="tab-inbox"><svg class="ic"><use href="#i-inbox"/></svg><span class="badge" data-bd="tab-inbox-badge">3</span>Inbox</span>
+    <span class="tab" data-bd="tab-settings"><svg class="ic"><use href="#i-gear"/></svg>Settings</span>
+  </nav>
+</main>
