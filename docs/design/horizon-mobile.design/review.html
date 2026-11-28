@@ -32,9 +32,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font
 /* surfaces */
 .card{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);padding:16px}
 .group{background:var(--card);border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
-.row+.row{box-shadow:inset 52px 1px 0 -51px var(--hair)}
-.group .row+.row{box-shadow:none;border-top:1px solid var(--hair);margin-left:56px;padding-left:0}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
+/* separator: content stays on the 16 inset; the hairline starts at the text (16 + 32 lead + 12 gap = 60) */
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:60px;height:1px;background:var(--hair)}
+.row+.row:not(:has(.lead))::before{left:16px}
 .row .tx{flex:1;min-width:0}
 .row .tt{font:500 16px/22px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .st{font:400 14px/20px var(--font);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -90,7 +91,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font
 .dl.del{background:var(--risk-tint)}.dl.del .s{color:var(--risk-fg)}
 .diff .lines{padding-bottom:8px}
 .more{margin-top:12px}
-.actions{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:64px;padding:6px;border-radius:999px;display:flex;gap:8px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
+.actions{position:absolute;left:16px;right:16px;bottom:calc(var(--safe-bottom) + 4px);height:68px;padding:8px;border-radius:999px;display:flex;gap:8px;background:var(--tray-bg);box-shadow:var(--tray-shadow);z-index:5}
 .actions .btn{flex:1;padding:0 12px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
