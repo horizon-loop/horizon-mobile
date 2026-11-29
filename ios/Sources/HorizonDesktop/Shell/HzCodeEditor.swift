@@ -32,6 +32,7 @@ public struct HzCodeEditor: View {
     let fontSize: HzCodeFontSize
     let externalBreakpoints: Binding<Set<Int>>?
     let label: String
+    let inlineHints: [Int: HzCodeHint]
 
     @State private var ownBreakpoints: Set<Int>
     @State private var roving = HzRovingFocus(axis: .vertical, loops: false)
@@ -40,7 +41,7 @@ public struct HzCodeEditor: View {
     public init(lines: [HzCodeLine], firstLine: Int = 1, caretLine: Int? = nil, selection: ClosedRange<Int>? = nil,
                 showsGutter: Bool = true, fontSize: HzCodeFontSize = .regular,
                 breakpoints: Binding<Set<Int>>? = nil, defaultBreakpoints: Set<Int> = [],
-                label: String = "Code editor") {
+                label: String = "Code editor", inlineHints: [Int: HzCodeHint] = [:]) {
         self.lines = lines
         self.firstLine = firstLine
         self.caretLine = caretLine
@@ -49,6 +50,7 @@ public struct HzCodeEditor: View {
         self.fontSize = fontSize
         self.externalBreakpoints = breakpoints
         self.label = label
+        self.inlineHints = inlineHints
         _ownBreakpoints = State(initialValue: defaultBreakpoints)
     }
 
@@ -56,10 +58,10 @@ public struct HzCodeEditor: View {
     public init(code: String, language: HzCodeLanguage, firstLine: Int = 1, caretLine: Int? = nil,
                 selection: ClosedRange<Int>? = nil, showsGutter: Bool = true, fontSize: HzCodeFontSize = .regular,
                 breakpoints: Binding<Set<Int>>? = nil, defaultBreakpoints: Set<Int> = [],
-                label: String = "Code editor") {
+                label: String = "Code editor", inlineHints: [Int: HzCodeHint] = [:]) {
         self.init(lines: HzSyntax.highlight(code, language: language), firstLine: firstLine, caretLine: caretLine,
                   selection: selection, showsGutter: showsGutter, fontSize: fontSize, breakpoints: breakpoints,
-                  defaultBreakpoints: defaultBreakpoints, label: label)
+                  defaultBreakpoints: defaultBreakpoints, label: label, inlineHints: inlineHints)
     }
 
     /// The web demo: `HzCodeDemo` with the caret on line 11 and a breakpoint on line 8.
@@ -189,18 +191,35 @@ public struct HzCodeEditor: View {
                 }
             }
             .padding(.leading, Self.codeLeading)
-            if line.ghost != nil {
-                HzGhostChip()
-                    .offset(x: Self.codeLeading + CGFloat(visualColumns(line.text + (line.ghost ?? ""))) * cell + 10)
-                    .frame(height: style.lineHeight)
+            let hint = inlineHints[number]
+            if line.ghost != nil || hint != nil {
+                // web: the decoration cell, items centred: a spacer as wide as text and ghost, the chip 10 after it,
+                // the hint 24 after that (sans sm).
+                HStack(spacing: 0) {
+                    if line.ghost != nil { HzGhostChip().padding(.leading, 10) }
+                    if let hint {
+                        hint.content.hzFont(HzDesktopTextStyle(T.Typography.sm))
+                            .fixedSize()
+                            .hzAuditTag("code.hint.\(number)")
+                            .padding(.leading, T.Space.s24)
+                    }
+                }
+                .frame(height: style.lineHeight)
+                .offset(x: Self.codeLeading + CGFloat(visualColumns(line.text + (line.ghost ?? ""))) * cell)
             }
             Color.clear.frame(width: Self.codeLeading + CGFloat(textColumns) * cell, height: style.lineHeight)
         }
         .frame(height: style.lineHeight, alignment: .topLeading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement()
-        .accessibilityLabel("Line \(number)")
+        .accessibilityLabel(Self.lineLabel(number, hint: inlineHints[number]))
         .accessibilityValue(line.text)
+    }
+
+    /// A line's spoken label: "Line 6", with its hint after a comma ("Line 6, Apollo"), as the web's screen-reader
+    /// text puts the hint beside the line number.
+    static func lineLabel(_ number: Int, hint: HzCodeHint?) -> String {
+        hint.map { "Line \(number), \($0.label)" } ?? "Line \(number)"
     }
 
     private func text(_ line: HzCodeLine, style: HzDesktopTextStyle) -> some View {
@@ -274,5 +293,17 @@ private struct HzGhostChip: View {
             .hzBoxShadow(theme.shadows.key, fill: theme.keyFill, in: Capsule())
             .fixedSize()
             .accessibilityHidden(true)
+    }
+}
+
+/// Content after a line of code (web `CodeEditor` `inlineHints`: an AI suggestion chip, an error lens): the view,
+/// and what VoiceOver says for it as part of the line's label.
+public struct HzCodeHint {
+    public let label: String
+    let content: AnyView
+
+    public init<Content: View>(_ label: String, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = AnyView(content().accessibilityHidden(true))
     }
 }

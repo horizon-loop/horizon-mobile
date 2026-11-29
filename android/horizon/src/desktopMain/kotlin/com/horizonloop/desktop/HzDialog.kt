@@ -84,15 +84,15 @@ internal object HzDialogTags {
 }
 
 /** The dialogs open inside one [HzDialogStage]. */
-private class HzDialogHost {
+internal class HzDialogHost {
     val layers = mutableStateListOf<HzDialogLayer>()
 }
 
-private class HzDialogLayer {
+internal class HzDialogLayer {
     var content: @Composable () -> Unit by mutableStateOf({})
 }
 
-private val LocalHzDialogHost = staticCompositionLocalOf<HzDialogHost?> { null }
+internal val LocalHzDialogHost = staticCompositionLocalOf<HzDialogHost?> { null }
 
 /**
  * The box dialogs are contained in (the web `container` prop, the playground's `Stage`): an [HzDialog] composed
@@ -119,7 +119,7 @@ fun HzDialogStage(modifier: Modifier = Modifier, content: @Composable BoxScope.(
 private fun StageLayer(layer: HzDialogLayer) = layer.content()
 
 /** Places a window-wide layer at the window's origin. */
-private object HzFullWindow : PopupPositionProvider {
+internal object HzFullWindow : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,

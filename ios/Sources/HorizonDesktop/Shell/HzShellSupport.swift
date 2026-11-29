@@ -140,3 +140,42 @@ struct HzCountBubble: View {
             .background(Capsule().fill(theme.colors.hover2))
     }
 }
+
+extension View {
+    /// The web's `hz-ai-shimmer` text: a muted → AI-ink gradient three times the text's width sweeps across it every
+    /// 2.4s. At rest (reduced motion, still renders) the gradient sits at its start, as the web's reduced-motion
+    /// references show it (the animation ends after 1ms and falls back to `background-position: 0`): muted ink at the
+    /// leading edge reaching nearly `ai-text-1` at the trailing one.
+    public func hzAIShimmer() -> some View {
+        modifier(HzAIShimmer())
+    }
+}
+
+private struct HzAIShimmer: ViewModifier {
+    @Environment(\.hzDesktopTheme) private var theme
+    @Environment(\.hzStaticRendering) private var isStatic
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The gradient over `[start, start + 3]` text widths (web stops 0, 35, 50, 65, 100 %).
+    private func gradient(start: CGFloat) -> LinearGradient {
+        let c = theme.colors
+        return LinearGradient(stops: [
+            .init(color: c.fgMuted, location: 0), .init(color: c.aiText1, location: 0.35),
+            .init(color: c.aiText2, location: 0.5), .init(color: c.aiText3, location: 0.65),
+            .init(color: c.fgMuted, location: 1),
+        ], startPoint: UnitPoint(x: start, y: 0.5), endPoint: UnitPoint(x: start + 3, y: 0.5))
+    }
+
+    func body(content: Content) -> some View {
+        if isStatic || reduceMotion {
+            content.foregroundStyle(gradient(start: 0))
+        } else {
+            TimelineView(.animation) { context in
+                let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
+                // web: background-position 200% → −200% of (width − 3 widths): the image moves 4 widths left per
+                // cycle, starting one width left (offsets are taken modulo the 3-width tile).
+                content.foregroundStyle(gradient(start: -(1 + 4 * phase).truncatingRemainder(dividingBy: 3)))
+            }
+        }
+    }
+}

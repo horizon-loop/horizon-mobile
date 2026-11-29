@@ -201,7 +201,8 @@ enum class HzTreeStatus { None, Modified, Added, Deleted, Conflict, Ignored }
 
 /**
  * One node of an [HzTree] (web `TreeNode`): [kind] picks the [HzFileIcon] (a `Folder` shows open while expanded)
- * unless [icon] is given; [meta] is trailing xs subtle text (VCS letters); [badge] a trailing slot.
+ * unless [icon] is given ([noIcon] drops the slot: settings pages); [meta] is trailing xs subtle text (VCS letters);
+ * [badge] a trailing slot. [highlight] emphasises fuzzy-matched letters of the label (a search, [HzHighlightText]).
  */
 data class HzTreeNode(
     val id: String,
@@ -213,6 +214,8 @@ data class HzTreeNode(
     val meta: String? = null,
     val badge: (@Composable () -> Unit)? = null,
     val disabled: Boolean = false,
+    val noIcon: Boolean = false,
+    val highlight: List<IntRange> = emptyList(),
 )
 
 private class HzTreeFlat(val node: HzTreeNode, val depth: Int, val parent: String?)
@@ -462,22 +465,28 @@ private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolea
         } else {
             Spacer(Modifier.testTag(HzTags.Item).size(16.dp))
         }
-        if (node.icon != null) {
-            HzIcon(node.icon, Modifier.testTag(HzTags.Item), size = 16.dp, color = fg)
-        } else {
-            val kind = if (isOpen && node.kind == HzFileKind.Folder) HzFileKind.FolderOpen else node.kind
-            HzFileIcon(kind, Modifier.testTag(HzTags.Item), 16.dp, if (struck) fg else null)
+        when {
+            node.noIcon -> Unit // no icon slot at all (web `icon: <></>`)
+            node.icon != null -> HzIcon(node.icon, Modifier.testTag(HzTags.Item), size = 16.dp, color = fg)
+            else -> {
+                val kind = if (isOpen && node.kind == HzFileKind.Folder) HzFileKind.FolderOpen else node.kind
+                HzFileIcon(kind, Modifier.testTag(HzTags.Item), 16.dp, if (struck) fg else null)
+            }
         }
         val deco = if (struck) TextDecoration.LineThrough else null
         CompositionLocalProvider(LocalHzContentColor provides fg) {
-            androidx.compose.foundation.text.BasicText(
-                node.label,
-                Modifier.weight(1f).testTag(HzTags.Item),
-                style = hzTextStyle(HzType.base, color = fg).copy(textDecoration = deco),
-                maxLines = 1,
-                softWrap = false,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
+            if (node.highlight.isNotEmpty()) {
+                HzHighlightText(node.label, node.highlight, Modifier.weight(1f).testTag(HzTags.Item), HzType.base, fg)
+            } else {
+                androidx.compose.foundation.text.BasicText(
+                    node.label,
+                    Modifier.weight(1f).testTag(HzTags.Item),
+                    style = hzTextStyle(HzType.base, color = fg).copy(textDecoration = deco),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
             if (node.meta != null) {
                 val line = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
                 androidx.compose.foundation.text.BasicText(

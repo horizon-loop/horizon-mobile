@@ -76,6 +76,7 @@ fun HzPopover(
     arrow: Boolean = false,
     width: Dp = 280.dp,
     contentDescription: String = "Options",
+    padding: Dp = 12.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = HzTheme.colors
@@ -113,7 +114,7 @@ fun HzPopover(
                         }
                         .focusRequester(focus)
                         .focusGroup()
-                        .padding(12.dp),
+                        .padding(padding),
                 ) {
                     CompositionLocalProvider(LocalHzContentColor provides c.fg) { content() }
                 }

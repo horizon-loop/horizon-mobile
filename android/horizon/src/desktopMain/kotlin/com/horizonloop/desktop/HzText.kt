@@ -71,7 +71,10 @@ private val HzRasterization = PlatformTextStyle(
     PlatformParagraphStyle(FontRasterizationSettings(FontSmoothing.AntiAlias, FontHinting.None, true, false)),
 )
 
-/** Text on a desktop type step, in the current content colour unless [color] is given. */
+/**
+ * Text on a desktop type step, in the current content colour unless [color] is given. [tabular] sets tabular figures
+ * (web `hz-tabular`).
+ */
 @Composable
 fun HzText(
     text: String,
@@ -84,12 +87,14 @@ fun HzText(
     align: TextAlign = TextAlign.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis,
+    tabular: Boolean = false,
 ) {
     val line = remember { FloatArray(1) }
+    val style = hzTextStyle(step, weight, color, mono, tracking, align)
     BasicText(
         text,
         if (maxLines == 1) modifier.hzNearestWidth(line) else modifier,
-        style = hzTextStyle(step, weight, color, mono, tracking, align),
+        style = if (tabular) style.copy(fontFeatureSettings = "tnum") else style,
         maxLines = maxLines,
         softWrap = maxLines != 1,
         overflow = overflow,

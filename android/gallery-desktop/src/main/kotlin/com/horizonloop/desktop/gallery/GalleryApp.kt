@@ -83,6 +83,9 @@ enum class GalleryPage(
     Sidebar("page-sidebar", "Sidebar", "Navigation", { sidebarStories }),
     Tree("page-tree", "Tree", "Navigation", { treeStories }),
     Shell("page-shell", "App frame, title bar, docks", "Shell", { shellStories }),
+    Data("page-data", "DataGrid, TrackList", "Data", { dataStories }),
+    Ai("page-ai", "Chat, composer, tools, approval", "AI", { aiStories }),
+    Screens("page-screens", "IDE, dashboard, settings", "Screens", { screenStories }),
 }
 
 /** The desktop token set for one theme. */

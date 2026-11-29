@@ -3,7 +3,6 @@ package com.horizonloop.desktop.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -22,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -31,7 +28,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzAppFrame
-import com.horizonloop.desktop.HzAvatar
+import com.horizonloop.desktop.HzChatMessage
+import com.horizonloop.desktop.HzChatMessageData
+import com.horizonloop.desktop.HzChatRole
 import com.horizonloop.desktop.HzBreadcrumb
 import com.horizonloop.desktop.HzBreadcrumbs
 import com.horizonloop.desktop.HzBreadcrumbsSize
@@ -75,7 +74,7 @@ import com.horizonloop.desktop.hzHighlight
 import com.horizonloop.desktop.tokens.HzDesktopTokens
 
 /** Web `RunControl` `DEFAULT_CONFIGURATIONS`. */
-private val CONFIGURATIONS = listOf("InvoiceServiceTest", "RateTableTest", "Application")
+internal val CONFIGURATIONS = listOf("InvoiceServiceTest", "RateTableTest", "Application")
 
 /** Web shell `DEMO_STRIPE_LEFT` (with its badge). */
 private val STRIPE_LEFT_TOP = listOf(
@@ -89,7 +88,7 @@ private val STRIPE_LEFT_BOTTOM = listOf(
 )
 
 /** Web `DEMO_TABS`. */
-private val DEMO_TABS = listOf(
+internal val DEMO_TABS = listOf(
     HzEditorTab("invoice", "InvoiceService.kt", HzFileKind.Kotlin, dirty = true),
     HzEditorTab("rates", "RateTable.kt", HzFileKind.Kotlin),
     HzEditorTab("json", "rates.json", HzFileKind.Json, preview = true),
@@ -120,7 +119,7 @@ private val DEMO_CODE = """
 """.trimMargin()
 
 /** Web `DEMO_CODE_LINES`: VCS markers on lines 8–10 and a ghost suggestion on its own line 12. */
-private val DEMO_CODE_LINES: List<HzCodeLine> = hzHighlight(DEMO_CODE, HzCodeLanguage.Kotlin)
+internal val DEMO_CODE_LINES: List<HzCodeLine> = hzHighlight(DEMO_CODE, HzCodeLanguage.Kotlin)
     .mapIndexed { i, line ->
         when (i) {
             7, 8 -> line.copy(marker = HzVcsMarker.Modified)
@@ -147,25 +146,34 @@ private val DEMO_TERMINAL = listOf(
 )
 
 /** Web `PathBar` `DEFAULT_SEGMENTS`. */
-private val PATH = listOf(
+internal val PATH = listOf(
     HzPathSegment("billing", HzFileKind.Module),
     HzPathSegment("service", HzFileKind.Folder),
     HzPathSegment("InvoiceService", HzFileKind.Kotlin),
     HzPathSegment("post()"),
 )
 
-/** Web `TitleBar` with its demo content: the project and branch chips, an idle run control. */
+/**
+ * Web `TitleBar` with its demo content: the project and branch chips, an idle run control; [aiActive] with [onStop]
+ * while Apollo works, [onSettings] for the Settings key.
+ */
 @Composable
-private fun DemoTitleBar(modifier: Modifier = Modifier) {
+internal fun DemoTitleBar(
+    modifier: Modifier = Modifier,
+    aiActive: Boolean = false,
+    onStop: (() -> Unit)? = null,
+    onSettings: () -> Unit = {},
+) {
     HzTitleBar(
         modifier, project = "kotlin-service", branch = "feature/rate-table",
         runWidget = { HzRunControl(configurations = CONFIGURATIONS) },
+        aiActive = aiActive, onStop = onStop, onSettings = onSettings,
     )
 }
 
 /** Web `StatusBar` demo: the breadcrumb path and the editor's status items. */
 @Composable
-private fun DemoStatusBar(progress: HzStatusProgress? = null) {
+internal fun DemoStatusBar(progress: HzStatusProgress? = null) {
     HzStatusBar(
         progress = progress,
         left = {
@@ -187,7 +195,7 @@ private fun DemoStatusBar(progress: HzStatusProgress? = null) {
 
 /** The Files tool window: Reveal (opens the path to the selected file) and Collapse (closes every folder) before Hide. */
 @Composable
-private fun FilesPanel(modifier: Modifier = Modifier, onHide: () -> Unit = {}) {
+internal fun FilesPanel(modifier: Modifier = Modifier, onHide: () -> Unit = {}) {
     var expanded by remember { mutableStateOf(DEFAULT_EXPANDED) }
     HzDockPanel(
         "Files", modifier,
@@ -201,40 +209,6 @@ private fun FilesPanel(modifier: Modifier = Modifier, onHide: () -> Unit = {}) {
             DEFAULT_NODES, Modifier.fillMaxWidth(), expanded = expanded, onExpandedChange = { expanded = it },
             defaultSelected = DEFAULT_SELECTED, label = "Files",
         )
-    }
-}
-
-/** A chat turn as the web `ChatMessage` draws it (the AI components land in wave 2): user bubble or assistant block. */
-@Composable
-private fun ChatTurn(user: Boolean, text: String) {
-    val c = HzTheme.colors
-    if (user) {
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            val shape = RoundedCornerShape(
-                HzDesktopTokens.Radius.card, HzDesktopTokens.Radius.card, HzDesktopTokens.Radius.chip, HzDesktopTokens.Radius.card,
-            )
-            Box(
-                Modifier.widthIn(max = maxWidth * 0.85f).background(c.hover2, shape).padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                HzText(text, step = HzType.md, color = c.fg)
-            }
-        }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HzAvatar("Apollo", Modifier.padding(top = 2.dp), bot = true)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HzText("Apollo", step = HzType.base, weight = HzType.medium)
-                }
-                HzText(text, step = HzType.md, color = c.fg)
-                // The message actions show on hover; they keep their row.
-                Row(Modifier.alpha(0f)) {
-                    HzIconButton(HzIcons.Copy, "Copy", {}, size = HzSize.Sm, tooltip = false)
-                    HzIconButton(HzIcons.ThumbsUp, "Good response", {}, size = HzSize.Sm, tooltip = false)
-                    HzIconButton(HzIcons.ThumbsDown, "Bad response", {}, size = HzSize.Sm, tooltip = false)
-                }
-            }
-        }
     }
 }
 
@@ -263,8 +237,8 @@ val shellStories: List<Story>
                     right = {
                         HzDockPanel("Apollo") {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                ChatTurn(true, "Refactor post() to use RateTable.lookup and fail fast on a missing rate.")
-                                ChatTurn(false, "Moved the lookup into RateTable; waiting on the test run before I touch the ledger.")
+                                HzChatMessage(HzChatMessageData("u", HzChatRole.User, "Refactor post() to use RateTable.lookup and fail fast on a missing rate."))
+                                HzChatMessage(HzChatMessageData("a", HzChatRole.Assistant, "Moved the lookup into RateTable; waiting on the test run before I touch the ledger."))
                             }
                         }
                     },

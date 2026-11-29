@@ -7,20 +7,23 @@ public enum HzPopoverArrowPosition: Sendable, Equatable {
     case center, fromStart(CGFloat), fromEnd(CGFloat)
 }
 
-/// The popover surface (web `Popover` content): the overlay fill, card radius, elevation 3, 12 inside, `width`
-/// wide (nil: its content's width); with `arrow` a 14 × 7 pointer in the overlay colour on the edge facing the
-/// trigger at `arrowPosition`. Use `.hzPopover` to anchor it to a trigger.
+/// The popover surface (web `Popover` content): the overlay fill, card radius, elevation 3, `padding` inside (12;
+/// a web `className="p-1.5"` makes it 6), `width` wide (nil: its content's width); with `arrow` a 14 × 7 pointer in
+/// the overlay colour on the edge facing the trigger at `arrowPosition`. Use `.hzPopover` to anchor it to a trigger.
 public struct HzPopoverPanel<Content: View>: View {
     let width: CGFloat?
+    let padding: CGFloat
     let arrow: HzOverlayPlacement.Side?
     let arrowPosition: HzPopoverArrowPosition
     let content: Content
     @Environment(\.hzDesktopTheme) private var theme
 
     /// `arrow` is the side of the trigger the panel sits on (the arrow is on the opposite edge, pointing back).
-    public init(width: CGFloat? = 280, arrow: HzOverlayPlacement.Side? = nil,
-                arrowPosition: HzPopoverArrowPosition = .center, @ViewBuilder content: () -> Content) {
+    public init(width: CGFloat? = 280, padding: CGFloat = HzDesktopTokens.Space.s12,
+                arrow: HzOverlayPlacement.Side? = nil, arrowPosition: HzPopoverArrowPosition = .center,
+                @ViewBuilder content: () -> Content) {
         self.width = width
+        self.padding = padding
         self.arrow = arrow
         self.arrowPosition = arrowPosition
         self.content = content()
@@ -31,7 +34,7 @@ public struct HzPopoverPanel<Content: View>: View {
         content
             .hzAuditTag("popover.content")
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(T.Space.s12)
+            .padding(padding)
             .frame(width: width)
             .foregroundStyle(theme.colors.fg)
             .hzBoxShadow(theme.shadows.elevation3, fill: .color(theme.colors.overlay), in: shape)
@@ -121,11 +124,12 @@ extension View {
     /// `avoidCollisions: false` keeps the declared side and alignment (a popover pinned open in a mock).
     public func hzPopover<Content: View>(isPresented: Binding<Bool>, side: HzOverlayPlacement.Side = .bottom,
                                          align: HzOverlayPlacement.Align = .start, arrow: Bool = false,
-                                         width: CGFloat? = 280, avoidCollisions: Bool = true,
-                                         accessibilityLabel: String = "Options",
+                                         width: CGFloat? = 280, padding: CGFloat = HzDesktopTokens.Space.s12,
+                                         avoidCollisions: Bool = true, accessibilityLabel: String = "Options",
                                          @ViewBuilder content: @escaping () -> Content) -> some View {
         modifier(HzPopoverModifier(isPresented: isPresented, side: side, align: align, arrow: arrow, width: width,
-                                   avoidCollisions: avoidCollisions, label: accessibilityLabel, panel: content))
+                                   padding: padding, avoidCollisions: avoidCollisions, label: accessibilityLabel,
+                                   panel: content))
     }
 }
 
@@ -135,6 +139,7 @@ private struct HzPopoverModifier<Panel: View>: ViewModifier {
     let align: HzOverlayPlacement.Align
     let arrow: Bool
     let width: CGFloat?
+    let padding: CGFloat
     let avoidCollisions: Bool
     let label: String
     let panel: () -> Panel
@@ -159,7 +164,7 @@ private struct HzPopoverModifier<Panel: View>: ViewModifier {
                 DispatchQueue.main.async { open ? panelScope.focusFirst() : triggerScope.focusFirst() }
             }
             .hzOverlay(id: "popover:\(overlayID)", isPresented: $isPresented, placement: placement) {
-                HzPopoverEntry(side: side, align: align, arrow: arrow, width: width, label: label,
+                HzPopoverEntry(side: side, align: align, arrow: arrow, width: width, padding: padding, label: label,
                                close: { isPresented = false }, content: panel)
                     .hzFocusScope(panelScope)
             }
@@ -173,6 +178,7 @@ private struct HzPopoverEntry<Panel: View>: View {
     let align: HzOverlayPlacement.Align
     let arrow: Bool
     let width: CGFloat?
+    let padding: CGFloat
     let label: String
     let close: () -> Void
     let content: () -> Panel
@@ -185,7 +191,9 @@ private struct HzPopoverEntry<Panel: View>: View {
         case .start: .fromStart(half)
         case .end: .fromEnd(half)
         }
-        HzPopoverPanel(width: width, arrow: arrow ? side : nil, arrowPosition: position) { content() }
+        HzPopoverPanel(width: width, padding: padding, arrow: arrow ? side : nil, arrowPosition: position) {
+            content()
+        }
             .focusSection()
             .onExitCommand(perform: close)
             .accessibilityElement(children: .contain)

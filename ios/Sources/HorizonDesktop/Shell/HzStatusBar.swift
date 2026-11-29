@@ -10,17 +10,20 @@ public struct HzStatusBarItem<Icon: View>: View {
     let tone: HzTone
     let tooltip: String?
     let mono: Bool
+    let shimmers: Bool
     let action: (() -> Void)?
     let icon: Icon
 
     @Environment(\.hzDesktopTheme) private var theme
 
+    /// `shimmers`: the text is the AI shimmer (web `hz-ai-shimmer`), for an agent at work.
     public init(_ text: String, tone: HzTone = .neutral, tooltip: String? = nil, mono: Bool = false,
-                action: (() -> Void)? = nil, @ViewBuilder icon: () -> Icon) {
+                shimmers: Bool = false, action: (() -> Void)? = nil, @ViewBuilder icon: () -> Icon) {
         self.text = text
         self.tone = tone
         self.tooltip = tooltip
         self.mono = mono
+        self.shimmers = shimmers
         self.action = action
         self.icon = icon()
     }
@@ -54,8 +57,11 @@ public struct HzStatusBarItem<Icon: View>: View {
                     .foregroundStyle(tone == .ai ? tone.glyph(theme.colors) : foreground)
                     .hzAuditTag("status.item.icon")
             }
-            HzLabel(text, HzDesktopTextStyle(T.Typography.sm, family: mono ? .mono : .sans))
-                .hzAuditTag("status.item.text")
+            Group {
+                let label = HzLabel(text, HzDesktopTextStyle(T.Typography.sm, family: mono ? .mono : .sans))
+                if shimmers { label.hzAIShimmer() } else { label }
+            }
+            .hzAuditTag("status.item.text")
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, T.Space.s8)

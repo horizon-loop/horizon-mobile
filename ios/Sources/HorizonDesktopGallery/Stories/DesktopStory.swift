@@ -38,18 +38,25 @@ public struct DesktopStory: Identifiable {
 
 /// Every story, in manifest order per family.
 public enum DesktopStories {
-    @MainActor public static var all: [DesktopStory] { components + shellStories }
+    @MainActor public static var all: [DesktopStory] { components + shellStories + screenStories }
 
-    /// The wave 1 component stories (the component pages show them by playground section).
+    /// The wave 1 and wave 2 component stories (the component pages show them by playground section).
     @MainActor static var components: [DesktopStory] {
-        dataStories + actionStories + inputStories + overlayStories
+        dataStories + actionStories + inputStories + overlayStories + wave2
     }
 
-    /// The wave 1 component stories of one playground section.
+    /// The wave 2 stories: data (DataGrid, List), chat (ChatThread, ToolRun), composer (PromptComposer, ModelPicker,
+    /// PermissionPrompt).
+    @MainActor static var wave2: [DesktopStory] { dataGridStories + chatStories + composerStories }
+
+    /// The component stories of one playground section.
     @MainActor public static func section(_ id: String) -> [DesktopStory] { components.filter { $0.section == id } }
 
     /// The shell stories (the Shell page), in manifest order.
     @MainActor public static var shell: [DesktopStory] { shellStories }
+
+    /// The three reference screens at 1440 x 900 (`screen-ide`, `screen-agent-dashboard`, `screen-settings`).
+    @MainActor public static var screens: [DesktopStory] { screenStories }
 }
 
 // MARK: Frames

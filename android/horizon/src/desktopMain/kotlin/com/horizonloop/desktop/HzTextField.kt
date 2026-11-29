@@ -172,6 +172,7 @@ fun HzTextField(
     size: HzSize = HzSize.Md,
     placeholder: String? = null,
     enabled: Boolean = true,
+    readOnly: Boolean = false,
     state: HzControlState? = null,
     validation: HzValidation? = null,
     leading: (@Composable () -> Unit)? = null,
@@ -219,6 +220,7 @@ fun HzTextField(
                 .hzCursor(if (enabled) HzCursor.Text else HzCursor.NotAllowed)
                 .semantics { if (name != null) this.contentDescription = name },
             enabled = enabled,
+            readOnly = readOnly,
             textStyle = style,
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = source,
@@ -232,7 +234,7 @@ fun HzTextField(
                 }
             },
         )
-        if (clearable && !empty && enabled) {
+        if (clearable && !empty && enabled && !readOnly) {
             HzFieldClearButton(Modifier.testTag(HzTags.Item)) {
                 text.clearText()
                 focus.requestFocus()

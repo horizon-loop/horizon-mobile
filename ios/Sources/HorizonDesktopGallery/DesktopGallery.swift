@@ -26,7 +26,13 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
     case tabs = "components-tabs"
     case sidebar = "components-sidebar"
     case tree = "components-tree"
+    case dataGrid = "components-data-grid"
+    case chat = "components-chat"
+    case composer = "components-composer"
     case shell = "shell"
+    case screenIDE = "screens-ade"
+    case screenDashboard = "screens-agent-dashboard"
+    case screenSettings = "screens-settings"
 
     public var id: String { rawValue }
 
@@ -53,7 +59,13 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .tabs: return "Tabs"
         case .sidebar: return "Sidebar"
         case .tree: return "Tree"
+        case .dataGrid: return "DataGrid, List"
+        case .chat: return "ChatThread, ToolRun"
+        case .composer: return "PromptComposer, ModelPicker, PermissionPrompt"
         case .shell: return "Shell: AppFrame, TitleBar, DockPanel, EditorTabs, StatusBar, SplitPane"
+        case .screenIDE: return "IDE"
+        case .screenDashboard: return "Agent dashboard"
+        case .screenSettings: return "Settings"
         }
     }
 
@@ -79,6 +91,10 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .tabs: return ["nav-tabs"]
         case .sidebar: return ["nav-sidebar"]
         case .tree: return ["data-tree"]
+        case .dataGrid: return ["data-grid", "data-glide-list"]
+        case .chat: return ["ai-chat", "ai-tools"]
+        case .composer: return ["ai-composer", "ai-approval"]
+        case .screenIDE, .screenDashboard, .screenSettings: return [rawValue]
         case .shell:
             return ["shell-app-frame", "shell-titlebar", "shell-toolwindow", "shell-editor", "shell-statusbar",
                     "foundations-layout"]
@@ -87,13 +103,20 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
 
     /// The sidebar group.
     public var section: String {
-        if self == .shell { return "Shell" }
-        return storySections.isEmpty ? "Tokens" : "Components"
+        switch self {
+        case .shell: return "Shell"
+        case .screenIDE, .screenDashboard, .screenSettings: return "Screens"
+        default: return storySections.isEmpty ? "Tokens" : "Components"
+        }
     }
 
     /// The reference stories a component page shows.
     @MainActor var stories: [DesktopStory] {
-        self == .shell ? DesktopStories.shell : storySections.flatMap { DesktopStories.section($0) }
+        switch section {
+        case "Shell": return DesktopStories.shell
+        case "Screens": return DesktopStories.screens.filter { storySections.contains($0.section) }
+        default: return storySections.flatMap { DesktopStories.section($0) }
+        }
     }
 
     /// The page's content at its natural height (no scrolling): the app scrolls it, the screenshot tests render
@@ -171,15 +194,15 @@ public struct DesktopGalleryRoot: View {
 
     public init() {}
 
-    static let groups: [(name: String, pages: [DesktopGalleryPage])] = ["Tokens", "Components", "Shell"].map { group in
-        (group, DesktopGalleryPage.allCases.filter { $0.section == group })
-    }
+    static let groups: [(name: String, pages: [DesktopGalleryPage])] = ["Tokens", "Components", "Shell", "Screens"]
+        .map { group in (group, DesktopGalleryPage.allCases.filter { $0.section == group }) }
 
     private var nodes: [HzTreeNode] {
         Self.groups.map { group in
             HzTreeNode(group.name, label: group.name, kind: .folder, children: group.pages.map { page in
                 HzTreeNode(page.rawValue, label: page.title, kind: .file,
-                           icon: page.section == "Tokens" ? .palette : page == .shell ? .layout : .layers)
+                           icon: page.section == "Tokens" ? .palette : page == .shell ? .layout
+                               : page.section == "Screens" ? .monitor : .layers)
             })
         }
     }

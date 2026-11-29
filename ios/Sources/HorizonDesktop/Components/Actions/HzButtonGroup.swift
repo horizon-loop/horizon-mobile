@@ -134,13 +134,16 @@ public struct HzSegmentedOption<Value: Hashable>: Identifiable {
 /// Exclusive choice in a pill well with a raised keycap that slides to the selection (web `SegmentedControl`): the
 /// well pads 3 on every side; items sm 20 / md 24 / lg 30 tall, 10 / 12 / 16 sideways, text xs / sm / base medium,
 /// icons 12 / 14 / 16, 6 from the label. Arrows move focus between items, Return or Space selects. The static
-/// `state` acts on the thumb (hover, pressed) or focuses the current item.
+/// `state` acts on the thumb (hover, pressed) or focuses the current item. `fillsWidth` stretches the well across
+/// the offered width with the items at its start (web: the control as a stretched item of a flex column, as in a
+/// `FormField`).
 public struct HzSegmentedControl<Value: Hashable>: View {
     let options: [HzSegmentedOption<Value>]
     @Binding var selection: Value
     let size: HzControlSize
     let state: HzControlState?
     let label: String
+    let fillsWidth: Bool
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.isEnabled) private var enabled
@@ -148,22 +151,24 @@ public struct HzSegmentedControl<Value: Hashable>: View {
     @State private var roving = HzRovingFocus(axis: .horizontal)
 
     public init(_ options: [HzSegmentedOption<Value>], selection: Binding<Value>, size: HzControlSize = .md,
-                state: HzControlState? = nil, label: String = "") {
+                state: HzControlState? = nil, label: String = "", fillsWidth: Bool = false) {
         self.options = options
         self._selection = selection
         self.size = size
         self.state = state
         self.label = label
+        self.fillsWidth = fillsWidth
     }
 
     public var body: some View {
         HStack(spacing: 0) {
             ForEach(options) { option in item(option) }
+            if fillsWidth { Spacer(minLength: 0) }
         }
         .padding(3) // web: p-[3px], the segmented track's edge (padding rules P1 table)
         .hzWell(in: Capsule())
         .hzAuditTag("segmented", radius: .infinity)
-        .fixedSize()
+        .fixedSize(horizontal: !fillsWidth, vertical: true)
         .hzRovingFocus(roving)
         .onAppear { roving.adopt(selection) }
         .accessibilityElement(children: .contain)

@@ -61,7 +61,7 @@ public struct HzAvatar: View {
             Group {
                 if bot {
                     HzIconView(.bot, size: (size * 0.53).rounded()) // web: GLYPH 9/11/13/17/21
-                        .foregroundStyle(theme.colors.fgOnAccent)
+                        .foregroundStyle(theme.colors.onFill) // web: FILL_TEXT.ai (on-fill)
                         .frame(width: size, height: size)
                         .hzBoxShadow([], fill: .gradient(theme.aiGradient), in: Circle())
                 } else {

@@ -144,8 +144,9 @@ public enum HzStatusDotStatus: String, Sendable, CaseIterable {
     var isLive: Bool { self == .running || self == .ai || self == .syncing }
 }
 
-/// The 8pt status indicator (web `StatusDot`): idle is a quiet subtle grey, the rest their tone's hue; live
-/// statuses (running, ai, syncing) pulse a ring unless `pulse` is off or motion is reduced.
+/// The 8pt status indicator (web `StatusDot`): idle is a quiet subtle grey, ai the AI gradient (`bg-hz-ai`), the
+/// rest their tone's hue; live statuses (running, ai, syncing) pulse a ring unless `pulse` is off or motion is
+/// reduced.
 public struct HzStatusDot: View {
     let status: HzStatusDotStatus
     let pulse: Bool
@@ -158,10 +159,20 @@ public struct HzStatusDot: View {
         self.size = size
     }
 
+    /// The dot's paint (web `TONE_FILL`; idle `bg-hz-fg-subtle`).
+    public static func fill(_ status: HzStatusDotStatus, _ theme: HzDesktopTheme) -> HzFill {
+        switch status {
+        case .idle: return .color(theme.colors.fgSubtle)
+        case .ai: return .gradient(theme.aiGradient)
+        default: return .color(status.tone.fill(theme.colors))
+        }
+    }
+
     public var body: some View {
-        let color = status == .idle ? theme.colors.fgSubtle : status.tone.fill(theme.colors)
-        Circle().fill(color).frame(width: size, height: size)
+        Color.clear.frame(width: size, height: size)
+            .hzBoxShadow([], fill: Self.fill(status, theme), in: Circle())
             .hzRingPulse(pulse && status.isLive, color: status.tone.glyph(theme.colors))
+            .accessibilityElement()
             .accessibilityLabel(status.rawValue)
     }
 }

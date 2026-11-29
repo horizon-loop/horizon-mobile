@@ -34,9 +34,15 @@ wave 1: HzSurface/HzCard, HzTray, HzGroove, well, HzKbd, HzSpinner, HzButton, Hz
 separator, search), HzButtonGroup, HzSplitButton, HzToggleButton, HzSegmentedControl, HzTextField/HzFormField,
 HzSelect, HzCheckbox, HzSwitch, HzSlider, HzMenu/HzDropdownMenu/HzContextMenu, HzPopover, HzTooltip, HzDialog, HzTabs,
 HzSidebar, HzTree; the shell: HzAppFrame, HzTitleBar (+ HzRunControl), HzDockBar/HzDockPanel, HzEditorTabs, HzStatusBar
-(+ items), HzSplitPane, with HzCodeEditor, HzTerminal, HzPathBar, HzBreadcrumbs, HzProgressBar, HzStatusDot. Wave 2
-follows. Each desktop gallery page renders the web stories; scores live in `tools/compare.py --desktop` (all ≤ 3% except
-toggle-button, 3.3–3.9%: text rasterisation, accepted).
+(+ items), HzSplitPane, with HzCodeEditor, HzTerminal, HzPathBar, HzBreadcrumbs, HzProgressBar, HzStatusDot; wave 2:
+HzDataGrid, HzTrackList, HzChatThread/HzChatMessage (thought trace, tool runs, code block, markdown, streamed answer),
+HzPromptComposer (slash and @ menus, attachments, HzModelPicker, HzContextMeter), HzToolRun/HzToolRunGroup,
+HzPermissionPrompt, and for the screens HzBadge, HzStat, HzSparkline, HzDeltaPill, HzInsightCarousel, HzSessionList,
+HzTokenUsage, HzWorkflowGraph, HzToast/HzToaster, HzSearchField, HzCommandPalette, HzSettingsLayout, HzParameterPanel,
+HzAgentStatus, HzSheet, HzDiffReview, HzProblemsList. Both galleries have a Screens group (IDE, agent dashboard,
+settings) built only from the library. Each desktop gallery page renders the web stories; scores live in
+`tools/compare.py --desktop` (stories ≤ 3%, screens ≤ 5%; toggle-button 3.3–3.9%: text rasterisation, accepted).
+Simulator names can be ambiguous across runtimes: pass `-destination 'platform=iOS Simulator,id=<udid>'`.
 
 Window chrome: SwiftUI windows call `hzWindowChrome()` (full-size content, native lights moved onto the web's dot
 positions). Compose Desktop opens `HzWindow`: on JetBrains Runtime a 44pt custom title bar with the lights centred and

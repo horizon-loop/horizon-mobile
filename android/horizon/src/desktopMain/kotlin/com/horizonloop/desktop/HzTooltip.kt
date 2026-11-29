@@ -31,28 +31,40 @@ import com.horizonloop.desktop.tokens.HzDesktopTokens
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameMillis
 
 /**
- * The app's one tooltip provider (web `HorizonProvider`'s `Tooltip.Provider delayDuration={400}
- * skipDelayDuration={200}`): a tooltip opens after its delay, or at once while another one shows or less than 200 ms
- * after one hid.
+ * One tooltip provider (web `HorizonProvider`'s `Tooltip.Provider delayDuration={400} skipDelayDuration={200}`): a
+ * tooltip opens after its delay, or at once while another one shows or less than 200 ms after one hid. [HzTheme]
+ * provides one per theme root ([LocalHzTooltipProvider]); times are frame-clock milliseconds (`withFrameMillis`), so
+ * the skip window follows the composition's clock (a test's virtual clock in UI tests).
  */
-internal object HzTooltipProvider {
-    const val DELAY_MS = 400L
-    const val SKIP_MS = 200L
+internal class HzTooltipProvider {
     private var showing = 0
-    private var lastHidden = 0L
+    private var lastHidden: Long? = null
 
-    fun delayFor(own: Long?): Long =
-        if (showing > 0 || System.currentTimeMillis() - lastHidden < SKIP_MS) 0L else own ?: DELAY_MS
+    /** The delay for a tooltip asking at frame time [now]. */
+    fun delayFor(own: Long?, now: Long): Long {
+        val hid = lastHidden
+        return if (showing > 0 || (hid != null && now - hid < SKIP_MS)) 0L else own ?: DELAY_MS
+    }
 
     fun shown() { showing++ }
 
-    fun hidden() {
-        showing--
-        lastHidden = System.currentTimeMillis()
+    fun hidden() { showing-- }
+
+    /** Records the frame time a tooltip finished hiding at. */
+    fun hiddenAt(now: Long) { lastHidden = now }
+
+    companion object {
+        const val DELAY_MS = 400L
+        const val SKIP_MS = 200L
     }
 }
+
+/** The tooltip provider of the nearest [HzTheme] (one shared provider outside any theme). */
+internal val LocalHzTooltipProvider = staticCompositionLocalOf { HzTooltipProvider() }
 
 /** Test tag of the tooltip bubble. */
 const val HzTooltipTag = "hz-tooltip"
@@ -84,6 +96,7 @@ fun HzTooltip(
     val shown = open ?: own
     val report by rememberUpdatedState(onOpenChange)
     val scope = rememberCoroutineScope()
+    val provider = LocalHzTooltipProvider.current
     var pending by remember { mutableStateOf<Job?>(null) }
     var pressed by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
@@ -100,7 +113,7 @@ fun HzTooltip(
             .onPointerEvent(PointerEventType.Move, PointerEventPass.Initial) {
                 if (!shown && !pressed && pending == null) {
                     pending = scope.launch {
-                        delay(HzTooltipProvider.delayFor(delayMs))
+                        delay(provider.delayFor(delayMs, withFrameMillis { it }))
                         pending = null
                         request(true)
                     }
@@ -128,9 +141,13 @@ fun HzTooltip(
     ) {
         trigger()
         if (shown) {
-            DisposableEffect(Unit) {
-                HzTooltipProvider.shown()
-                onDispose { HzTooltipProvider.hidden() }
+            DisposableEffect(provider) {
+                provider.shown()
+                onDispose {
+                    provider.hidden()
+                    // The skip window starts at the frame the tooltip hid on.
+                    scope.launch { provider.hiddenAt(withFrameMillis { it }) }
+                }
             }
             HzAnchoredPopup(
                 onDismiss = { request(false) },

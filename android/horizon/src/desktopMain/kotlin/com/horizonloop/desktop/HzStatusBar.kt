@@ -80,7 +80,8 @@ fun HzStatusBar(
  * One cell of the status bar (web `StatusBarItem`): a 22 high pill, 8 side padding, [icon] (12px) and [text] 6 apart,
  * `sm` in `fg-muted` or the [tone]'s colour ([HzTone.Ai] keeps ink text and tints the icon); [mono] for figures. With
  * [onClick] it is a button (hover `hover` and `fg`); [tooltip] labels it (top) and makes static text focusable so the
- * tooltip has a keyboard path. [leading] replaces the icon (a status dot).
+ * tooltip has a keyboard path. [leading] replaces the icon (a status dot). [shimmer] draws the text with the AI shimmer
+ * (an agent at work).
  */
 @Composable
 fun HzStatusBarItem(
@@ -92,6 +93,7 @@ fun HzStatusBarItem(
     tone: HzTone = HzTone.Neutral,
     tooltip: String? = null,
     mono: Boolean = false,
+    shimmer: Boolean = false,
 ) {
     val c = HzTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -120,7 +122,11 @@ fun HzStatusBarItem(
             } else if (icon != null) {
                 HzIcon(icon, Modifier.testTag(HzTags.Item), size = 12.dp, color = if (tone == HzTone.Ai) c.ai2 else fg)
             }
-            HzText(text, Modifier.testTag(HzTags.Item), step = HzType.sm, color = fg, mono = mono, maxLines = 1)
+            if (shimmer) {
+                HzAiShimmerText(text, Modifier.testTag(HzTags.Item), step = HzType.sm)
+            } else {
+                HzText(text, Modifier.testTag(HzTags.Item), step = HzType.sm, color = fg, mono = mono, maxLines = 1)
+            }
         }
     }
     if (tooltip != null) HzTooltip(tooltip, side = HzSide.Top) { item(modifier) } else item(modifier)

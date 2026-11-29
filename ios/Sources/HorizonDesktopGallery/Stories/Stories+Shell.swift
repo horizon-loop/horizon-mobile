@@ -84,45 +84,19 @@ private struct FilesPanel: View {
     }
 }
 
-/// Two chat turns (web `ChatMessage`, wave 2's chat stands in here as plain views): the user's bubble, then Apollo's
-/// answer beside its avatar, in a 14-padded column 16 apart.
+/// The playground's Apollo panel: two `HzChatMessage` turns (the user's prompt, Apollo's answer) in a 14-padded
+/// column 16 apart (web `flex h-full flex-col gap-4 p-3.5` around two `ChatMessage`s).
 private struct ApolloChat: View {
-    @Environment(\.hzDesktopTheme) private var theme
-
     var body: some View {
-        let body = HzDesktopTextStyle(T.Typography.md)
-        let prompt = "Refactor post() to use RateTable.lookup and fail fast on a missing rate."
-        GeometryReader { proxy in
-            // web: max-w-[85%] in an items-end column: the bubble is as wide as its text on one line, or the
-            // maximum when the text has to wrap (CSS fit-content).
-            let bubble = min(body.width(of: prompt) + 28, (proxy.size.width - 28) * 0.85)
-            VStack(alignment: .leading, spacing: T.Space.s16) {
-                HzWrappedText(prompt, style: body)
-                    .foregroundStyle(theme.colors.fg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14) // web: px-3.5
-                    .padding(.vertical, T.Space.s10)
-                    .frame(width: bubble)
-                    .background(UnevenRoundedRectangle(topLeadingRadius: T.Radius.card,
-                                                       bottomLeadingRadius: T.Radius.card,
-                                                       bottomTrailingRadius: T.Radius.chip,
-                                                       topTrailingRadius: T.Radius.card)
-                        .fill(theme.colors.hover2))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                HStack(alignment: .top, spacing: T.Space.s12) {
-                    HzAvatar("Apollo", size: 24, bot: true).padding(.top, T.Space.s2)
-                    VStack(alignment: .leading, spacing: T.Space.s8) {
-                        Text("Apollo")
-                            .hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
-                            .frame(height: 24)
-                        HzWrappedText("Moved the lookup into RateTable; waiting on the test run before I touch the "
-                                      + "ledger.", style: body)
-                    }
-                    .foregroundStyle(theme.colors.fg)
-                }
-            }
-            .padding(14) // web: p-3.5
+        VStack(alignment: .leading, spacing: T.Space.s16) {
+            HzChatMessage(HzChatMessageData(
+                id: "u", role: .user, content: "Refactor post() to use RateTable.lookup and fail fast on a missing rate."))
+            HzChatMessage(HzChatMessageData(
+                id: "a", role: .assistant,
+                content: "Moved the lookup into RateTable; waiting on the test run before I touch the ledger."))
         }
+        .padding(14) // web: p-3.5
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

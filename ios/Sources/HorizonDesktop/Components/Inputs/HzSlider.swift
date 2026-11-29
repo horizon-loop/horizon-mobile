@@ -186,14 +186,20 @@ public struct HzSlider: View {
         values.indices.min { abs(values[$0] - v) < abs(values[$1] - v) } ?? 0
     }
 
-    /// Sets thumb `i` to `v` snapped to the step, inside the range and between its neighbours.
-    private func set(_ i: Int, _ v: Double) {
-        guard values.indices.contains(i) else { return }
+    /// `v` on the nearest step from the range's start, rounded to the step's decimals and kept inside the range
+    /// (Radix `Slider`'s value snapping).
+    public static func snap(_ v: Double, in range: ClosedRange<Double>, step: Double) -> Double {
         let steps = ((v - range.lowerBound) / step).rounded()
         let decimals = max(0, -Int(floor(log10(step))))
         let scale = pow(10, Double(decimals))
-        var snapped = ((range.lowerBound + steps * step) * scale).rounded() / scale
-        snapped = min(max(snapped, range.lowerBound), range.upperBound)
+        let snapped = ((range.lowerBound + steps * step) * scale).rounded() / scale
+        return min(max(snapped, range.lowerBound), range.upperBound)
+    }
+
+    /// Sets thumb `i` to `v` snapped to the step, inside the range and between its neighbours.
+    private func set(_ i: Int, _ v: Double) {
+        guard values.indices.contains(i) else { return }
+        var snapped = Self.snap(v, in: range, step: step)
         if i > 0 { snapped = max(snapped, values[i - 1]) }
         if i < values.count - 1 { snapped = min(snapped, values[i + 1]) }
         var next = values

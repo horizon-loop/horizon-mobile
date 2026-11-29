@@ -70,7 +70,8 @@ val LocalHzContentColor = compositionLocalOf { Color.Unspecified }
 
 /**
  * Root of a HorizonUI desktop tree (web `HorizonProvider`): theme, density and reduced motion for everything inside.
- * Nestable: a block can switch theme. Sets the default content colour to `fg` and the text selection colours.
+ * Nestable: a block can switch theme. Sets the default content colour to `fg` and the text selection colours, and
+ * holds the tooltip provider (delay and skip window) for the tooltips inside, like the web's provider.
  */
 @Composable
 fun HzTheme(
@@ -81,10 +82,12 @@ fun HzTheme(
 ) {
     val theme = remember(dark, compact, reducedMotion) { HzThemeValues(dark, compact, reducedMotion) }
     val selection = remember(theme) { TextSelectionColors(theme.colors.focusRing, theme.colors.selectionText) }
+    val tooltips = remember { HzTooltipProvider() }
     CompositionLocalProvider(
         LocalHzTheme provides theme,
         LocalHzContentColor provides theme.colors.fg,
         LocalTextSelectionColors provides selection,
+        LocalHzTooltipProvider provides tooltips,
         content = content,
     )
 }
