@@ -26,7 +26,7 @@ Never edit the generated token files; change the JSON and run `python3 tokens/ge
   screens. Inside it at most one raised element (the selected tab) and one sunken (a field). Selection is the raised
   thumb (tab, chip, segment). Never depth inside depth. Cards are flat (ring + lit edge only). Status is a tinted tag.
 - **Actions in the thumb zone:** primary actions at the bottom; sheets put actions last, primary first.
-- **Padding:** the HorizonUI rules P1–P11 (`horizon-gpui/skills/horizon-gpui/references/padding.md`)
+- **Padding:** the HorizonUI rules P1–P11 (`../horizon-gpui/skills/horizon-gpui/references/padding.md`)
   apply with the mobile scale: spacing from 0 2 4 8 12 16 20 24 32 40 48; screen margin 16, sheet margin 20; containers
   of controls pad evenly; inner radius = outer radius − padding; text ≥ 16 from card edges; one-line rows centred by height.
 - **Type:** Geist / Geist Mono only, from the type tokens; scale with Dynamic Type (iOS) and font scale (Android).

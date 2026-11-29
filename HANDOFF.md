@@ -1,6 +1,6 @@
 # Horizon Mobile: handoff for agents building on it
 
-Repo: `horizon-mobile`. Read `AGENTS.md` first (rules and done criteria).
+Repo: `horizon-mobile` (this repository; siblings `../horizon-gpui`, `../horizon-ui`). Read `AGENTS.md` first (rules and done criteria).
 
 ## Stable now (build against these)
 
