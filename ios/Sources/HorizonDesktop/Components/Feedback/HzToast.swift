@@ -374,9 +374,12 @@ public struct HzToaster: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.hzStaticRendering) private var isStatic
 
-    public init(store: HzToastStore = .shared, position: HzToasterPosition = .bottomRight, max: Int = 5,
+    /// `store` nil is the app-wide `HzToastStore.shared` (resolved here, on the main actor: a default argument would
+    /// be evaluated in the caller's isolation).
+    @MainActor
+    public init(store: HzToastStore? = nil, position: HzToasterPosition = .bottomRight, max: Int = 5,
                 demo: Bool = false) {
-        self.store = store
+        self.store = store ?? .shared
         self.position = position
         self.max = max
         self.demo = demo

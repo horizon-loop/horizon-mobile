@@ -61,6 +61,15 @@ public enum HzOverlayModality: Sendable, Equatable {
     case attached
     /// A scrim over the host; clicks on it dismiss only when `dismissible` (dialogs).
     case scrim(dismissible: Bool)
+
+    /// Whether a click outside the entry (on its click catcher or its scrim) dismisses it.
+    var dismissesOnOutsideClick: Bool {
+        switch self {
+        case .dismissOnOutsideClick: return true
+        case .scrim(let dismissible): return dismissible
+        case .passive, .attached: return false
+        }
+    }
 }
 
 struct HzOverlayEntry: Identifiable {
@@ -71,6 +80,11 @@ struct HzOverlayEntry: Identifiable {
     let dismiss: () -> Void
     let content: AnyView
     let order: Int
+
+    /// A click outside the entry, on the layer its modality puts around it: dismisses it when the modality says so.
+    func outsideClick() {
+        if modality.dismissesOnOutsideClick { dismiss() }
+    }
 }
 
 struct HzOverlayKey: PreferenceKey {
@@ -170,11 +184,11 @@ private struct HzOverlayHost: ViewModifier {
                 EmptyView()
             case .dismissOnOutsideClick:
                 Color.clear.contentShape(Rectangle())
-                    .onTapGesture { entry.dismiss() }
-            case .scrim(let dismissible):
+                    .onTapGesture { entry.outsideClick() }
+            case .scrim:
                 theme.colors.scrim
                     .contentShape(Rectangle())
-                    .onTapGesture { if dismissible { entry.dismiss() } }
+                    .onTapGesture { entry.outsideClick() }
                     .accessibilityHidden(true)
             }
             HzAnchoredLayout(anchor: anchor.offsetBy(dx: -region.minX, dy: -region.minY),

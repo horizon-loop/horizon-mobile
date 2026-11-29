@@ -124,6 +124,18 @@ public enum HzDiffReviewLogic {
             file.hunks.filter { status(of: $0, file: index, decisions: decisions) == .pending }.map { (index, $0.id) }
         }
     }
+
+    /// The collapsed files after a click on `path`'s header: a collapsed file opens, an open one collapses.
+    public static func toggling(_ path: String, in collapsed: Set<String>) -> Set<String> {
+        collapsed.symmetricDifference([path])
+    }
+
+    /// Whether a pending hunk shows Reject and Accept: on hover, or while keyboard focus is inside it (its rows
+    /// region, or either button; web `group-hover` / `group-focus-within`).
+    public static func showsHunkActions(hovered: Bool, regionFocused: Bool, focusedHunk: String?,
+                                        hunk: String) -> Bool {
+        hovered || regionFocused || focusedHunk == hunk
+    }
 }
 
 /// A review surface for a multi-file change (web `DiffReview`): a summary tray (files changed, +added −removed, the
@@ -142,6 +154,7 @@ public struct HzDiffReview: View {
 
     @State private var ownView: HzDiffView
     @State private var decisions: [String: HzDiffDecision] = [:]
+    @State private var collapsed: Set<String> = []
     @Environment(\.hzDesktopTheme) private var theme
 
     public init(files: [HzDiffFile], view: Binding<HzDiffView>? = nil, defaultView: HzDiffView = .unified,
@@ -176,7 +189,9 @@ public struct HzDiffReview: View {
         VStack(alignment: .leading, spacing: T.Space.s12) {
             summary
             ForEach(Array(files.enumerated()), id: \.element.path) { index, file in
-                HzDiffFileCard(file: file, fileIndex: index, view: view.wrappedValue, decisions: decisions) {
+                HzDiffFileCard(file: file, fileIndex: index, view: view.wrappedValue, decisions: decisions,
+                               isOpen: !collapsed.contains(file.path),
+                               onToggle: { collapsed = HzDiffReviewLogic.toggling(file.path, in: collapsed) }) {
                     decide(index, $0, $1)
                 }
             }
@@ -238,13 +253,14 @@ struct HzTabularText: View {
 
 /// A file's card: surface, elevation 1, card radius; a 36 disclosure header (8 sideways, chevron 16 subtle, 8 gaps,
 /// file icon and mono sm path, the counts sm at the end), open by default, then the hunks under hairlines.
-private struct HzDiffFileCard: View {
+struct HzDiffFileCard: View {
     let file: HzDiffFile
     let fileIndex: Int
     let view: HzDiffView
     let decisions: [String: HzDiffDecision]
+    let isOpen: Bool
+    let onToggle: () -> Void
     let decide: (String, HzDiffDecision) -> Void
-    @State private var isOpen = true
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -267,7 +283,7 @@ private struct HzDiffFileCard: View {
     }
 
     private var header: some View {
-        HzPressable(action: { isOpen.toggle() }) { interaction in
+        HzPressable(action: onToggle) { interaction in
             HStack(spacing: T.Space.s8) {
                 HzIconView(.chevronRight, size: 16).foregroundStyle(theme.colors.fgSubtle)
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
@@ -366,7 +382,10 @@ private struct HzDiffHunkView: View {
     }
 
     /// Focus within: the rows region or either button (published through `hzDiffHunkFocus`).
-    private var shows: Bool { hovered || regionFocused || focusedHunk == focusKey }
+    private var shows: Bool {
+        HzDiffReviewLogic.showsHunkActions(hovered: hovered, regionFocused: regionFocused, focusedHunk: focusedHunk,
+                                           hunk: focusKey)
+    }
 
     private var receipt: some View {
         let accepted = status == .accepted

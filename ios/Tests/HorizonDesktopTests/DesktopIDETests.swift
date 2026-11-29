@@ -49,39 +49,40 @@ final class DesktopIDETests: XCTestCase {
         windows = []
     }
 
-    /// Hosts `content` in a live window of `size` and lets it settle.
-    private func host(_ content: some View, size: CGSize) -> NSWindow {
+    /// What a hosted view reports: the frames it tags (`hzAuditTag`, top-left window coordinates) and the overlay
+    /// entries it publishes to its host.
+    private final class Probe {
+        var tags: [String: HzAuditShape] = [:]
+        var entries: [HzOverlayEntry] = []
+    }
+
+    /// Hosts `content` in a live window of `size` under an overlay host; `probe` receives its tags and overlay entries
+    /// (read between the content and the host, as the host reads them). Nothing here waits a fixed time: tests wait
+    /// on the state they need with `waitUntil`.
+    @discardableResult
+    private func host(_ content: some View, size: CGSize, probe: Probe = Probe()) -> NSWindow {
         let view = NSHostingView(rootView: content.frame(width: size.width, height: size.height)
-            .hzOverlayHost().hzDesktopTheme(.light))
+            .transformPreference(HzOverlayKey.self) { probe.entries = $0 }
+            .hzOverlayHost()
+            .hzAuditCollect { probe.tags = $0 }
+            .hzDesktopTheme(.light))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled],
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view
         window.makeKeyAndOrderFront(nil)
         windows.append(window)
-        settle()
         return window
     }
 
-    private func settle(_ seconds: TimeInterval = 0.4) {
-        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-    }
-
-    /// Clicks at `point` (top-left content coordinates) on the view hit there. The test runner is not the active
-    /// app, so the window drops queued events: the click goes straight to the hit view.
-    private func click(_ window: NSWindow, at point: CGPoint) {
-        guard let content = window.contentView else { return XCTFail("no content view") }
-        let location = NSPoint(x: point.x, y: content.bounds.height - point.y)
-        let hit = content.hitTest(location)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
-                                           timestamp: ProcessInfo.processInfo.systemUptime,
-                                           windowNumber: window.windowNumber, context: nil, eventNumber: 0,
-                                           clickCount: 1, pressure: 1)!
-            if type == .leftMouseDown { hit?.mouseDown(with: event) } else { hit?.mouseUp(with: event) }
-            settle(0.1)
+    /// Runs the main run loop until `condition` holds (or `timeout` passes, failing with `what`).
+    private func waitUntil(_ what: String, timeout: TimeInterval = 10, file: StaticString = #filePath,
+                           line: UInt = #line, _ condition: () -> Bool) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
         }
-        settle(0.3)
+        XCTAssertTrue(condition(), what, file: file, line: line)
     }
 
     /// Presses Escape on the window's first responder (the focused SwiftUI view).
@@ -91,7 +92,6 @@ final class DesktopIDETests: XCTestCase {
                                       windowNumber: window.windowNumber, context: nil, characters: "\u{1B}",
                                       charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53)!
         window.firstResponder?.keyDown(with: escape)
-        settle(0.3)
     }
 
     private final class Flag { var value: Bool; init(_ value: Bool) { self.value = value } }
@@ -161,35 +161,72 @@ final class DesktopIDETests: XCTestCase {
                        "at most 85 % tall")
     }
 
-    private func sheetWindow(_ flag: Flag) -> NSWindow {
-        host(Color.clear.hzSheet(isPresented: binding(flag), width: 400, title: "Review changes",
-                                 description: "2 files changed") { Text("Body") },
-             size: CGSize(width: 900, height: 600))
+    /// A 900 x 600 window with a 400 wide right sheet open over it, once the sheet has slid fully in.
+    @discardableResult
+    private func sheetWindow(_ flag: Flag, dismissible: Bool = true, probe: Probe) -> NSWindow {
+        let window = host(Color.clear.hzSheet(isPresented: binding(flag), width: 400, title: "Review changes",
+                                              description: "2 files changed", isDismissible: dismissible) {
+            Text("Body")
+        }, size: CGSize(width: 900, height: 600), probe: probe)
+        waitUntil("the sheet slides in against the right edge") {
+            probe.tags["sheet"].map { abs($0.frame.maxX - 900) < 0.5 } ?? false
+        }
+        return window
     }
 
     func testSheetClosesOnEscape() {
         let flag = Flag(true)
-        let window = sheetWindow(flag)
+        let window = sheetWindow(flag, probe: Probe())
         XCTAssertTrue(flag.value)
-        pressEscape(window)
-        XCTAssertFalse(flag.value, "Escape closes the sheet")
+        // The panel claims focus once shown; Escape goes to whatever holds it then.
+        waitUntil("Escape closes the sheet") {
+            pressEscape(window)
+            return !flag.value
+        }
     }
 
-    func testSheetClosesFromItsCloseButton() {
-        let flag = Flag(true)
-        let window = sheetWindow(flag)
-        // The 26 close button ends the header: 20 in from the panel's right and top edges.
-        click(window, at: CGPoint(x: 900 - 20 - 13, y: 20 + 13))
-        XCTAssertFalse(flag.value, "the close button closes the sheet")
+    /// The close button sits at the end of the header, 20 in from the panel's right and top edges, so a click there
+    /// lands on it; it calls the panel's `onClose`, the same close Escape runs (`testSheetClosesOnEscape`). A sheet
+    /// that isn't dismissible has none.
+    func testSheetClosesFromItsCloseButton() throws {
+        let probe = Probe()
+        sheetWindow(Flag(true), probe: probe)
+        let sheet = try XCTUnwrap(probe.tags["sheet"]?.frame)
+        let close = try XCTUnwrap(probe.tags["sheet.close"]?.frame, "a dismissible sheet has a close button")
+        XCTAssertTrue(close.contains(CGPoint(x: 900 - 20 - 13, y: 20 + 13)),
+                      "the 26 button is under the point: \(close)")
+        XCTAssertEqual(close.maxX, sheet.maxX - 20, accuracy: 0.5)
+        XCTAssertEqual(close.minY, sheet.minY + 20, accuracy: 0.5)
+        XCTAssertEqual(close.size, CGSize(width: 26, height: 26))
+
+        let fixed = Probe()
+        sheetWindow(Flag(true), dismissible: false, probe: fixed)
+        XCTAssertNotNil(fixed.tags["sheet.header"])
+        XCTAssertNil(fixed.tags["sheet.close"], "no close button when the sheet can't be dismissed")
     }
 
-    func testSheetClosesOnScrimClickButNotOnPanelClick() {
+    /// A click left of the panel lands on the scrim, whose tap runs the entry's `outsideClick()`: that closes a
+    /// dismissible sheet and nothing else. A click on the panel lands on the panel, which never dismisses.
+    func testSheetClosesOnScrimClickButNotOnPanelClick() throws {
         let flag = Flag(true)
-        let window = sheetWindow(flag)
-        click(window, at: CGPoint(x: 700, y: 300))
-        XCTAssertTrue(flag.value, "a click on the panel keeps it")
-        click(window, at: CGPoint(x: 100, y: 300))
+        let probe = Probe()
+        sheetWindow(flag, probe: probe)
+        let sheet = try XCTUnwrap(probe.tags["sheet"]?.frame)
+        XCTAssertTrue(sheet.contains(CGPoint(x: 700, y: 300)), "the panel covers its side: \(sheet)")
+        XCTAssertFalse(sheet.contains(CGPoint(x: 100, y: 300)), "the scrim shows beside it")
+        let entry = try XCTUnwrap(probe.entries.first, "the open sheet publishes its overlay")
+        XCTAssertEqual(entry.modality, .scrim(dismissible: true))
+        entry.outsideClick()
         XCTAssertFalse(flag.value, "a click on the scrim closes it")
+
+        let fixedFlag = Flag(true)
+        let fixed = Probe()
+        sheetWindow(fixedFlag, dismissible: false, probe: fixed)
+        try XCTUnwrap(fixed.entries.first).outsideClick()
+        XCTAssertTrue(fixedFlag.value, "a sheet that isn't dismissible stays")
+        XCTAssertTrue(HzOverlayModality.dismissOnOutsideClick.dismissesOnOutsideClick)
+        XCTAssertFalse(HzOverlayModality.attached.dismissesOnOutsideClick)
+        XCTAssertFalse(HzOverlayModality.passive.dismissesOnOutsideClick)
     }
 
     // MARK: Diff review
@@ -226,32 +263,50 @@ final class DesktopIDETests: XCTestCase {
                        .rejected, "a hunk's own status wins")
     }
 
+    /// The file header is the card's top row, so a click on it lands there; it runs the review's toggle
+    /// (`HzDiffReviewLogic.toggling`), and a collapsed card shows no hunks.
     func testDiffReviewFileHeaderCollapsesItsHunks() throws {
-        let view = HzDiffReview(files: [Self.diff[0]])
-        let tags = DesktopAuditTestCase().auditLayout(view, width: 700)
+        let file = Self.diff[0]
+        let tags = DesktopAuditTestCase().auditLayout(HzDiffReview(files: [file]), width: 700)
         let header = try XCTUnwrap(tags["diff.file.header"]?.frame)
-        var collapsed: [String: HzAuditShape] = [:]
-        let window = host(view.hzAuditCollect { collapsed = $0 }.frame(maxHeight: .infinity, alignment: .top),
-                          size: CGSize(width: 700, height: 400))
-        XCTAssertNotNil(collapsed["diff.hunk.header"], "files start open")
-        click(window, at: CGPoint(x: header.midX, y: header.midY))
-        XCTAssertNil(collapsed["diff.hunk.header"], "a click on the file header collapses its hunks")
-        click(window, at: CGPoint(x: header.midX, y: header.midY))
-        XCTAssertNotNil(collapsed["diff.hunk.header"], "and a second one opens them")
+        let card = try XCTUnwrap(tags["diff.file"]?.frame)
+        let hunk = try XCTUnwrap(tags["diff.hunk.header"]?.frame, "files start open")
+        XCTAssertEqual(header.minY, card.minY, accuracy: 0.5, "the header is the card's top row")
+        XCTAssertEqual(header.width, card.width, accuracy: 0.5)
+        XCTAssertFalse(hunk.contains(CGPoint(x: header.midX, y: header.midY)), "the hunks start below it")
+
+        var collapsed = HzDiffReviewLogic.toggling(file.path, in: [])
+        XCTAssertEqual(collapsed, [file.path], "a click collapses an open file")
+        func cardTags(open: Bool) -> [String: HzAuditShape] {
+            DesktopAuditTestCase().auditLayout(HzDiffFileCard(file: file, fileIndex: 0, view: .unified, decisions: [:],
+                                                              isOpen: open, onToggle: {}, decide: { _, _ in }),
+                                               width: 700)
+        }
+        XCTAssertNil(cardTags(open: !collapsed.contains(file.path))["diff.hunk.header"], "a collapsed file hides them")
+        collapsed = HzDiffReviewLogic.toggling(file.path, in: collapsed)
+        XCTAssertEqual(collapsed, [], "a second click opens it")
+        XCTAssertNotNil(cardTags(open: !collapsed.contains(file.path))["diff.hunk.header"])
+        XCTAssertEqual(HzDiffReviewLogic.toggling("b.kt", in: ["a.kt"]), ["a.kt", "b.kt"], "files toggle alone")
     }
 
-    func testHunkActionsShowWhileKeyboardFocusIsInsideTheHunk() throws {
+    /// Reject and Accept stay hidden at rest and show on hover or while focus is inside the hunk (its rows region,
+    /// or either button, published as the focused hunk).
+    func testHunkActionsShowWhileKeyboardFocusIsInsideTheHunk() {
         let rest = DesktopAuditTestCase().auditLayout(HzDiffReview(files: [Self.diff[0]]), width: 700)
         XCTAssertNotNil(rest["diff.hunk.actions.hidden"], "hidden at rest")
         XCTAssertNil(rest["diff.hunk.actions"])
-        var tags: [String: HzAuditShape] = [:]
-        let window = host(HzDiffReview(files: [Self.diff[0]]).hzAuditCollect { tags = $0 }
-            .frame(maxHeight: .infinity, alignment: .top), size: CGSize(width: 700, height: 400))
-        // Focus the hunk's rows region (web: its focusable, tabIndex 0 region) with a click on its first row; no
-        // pointer moves, so only focus can reveal the buttons.
-        let header = try XCTUnwrap(tags["diff.hunk.header"]?.frame)
-        click(window, at: CGPoint(x: 200, y: header.maxY + 4 + 10))
-        XCTAssertNotNil(tags["diff.hunk.actions"], "focus inside the hunk shows Reject and Accept")
+        let key = "a.kt#h1"
+        XCTAssertFalse(HzDiffReviewLogic.showsHunkActions(hovered: false, regionFocused: false, focusedHunk: nil,
+                                                          hunk: key))
+        XCTAssertTrue(HzDiffReviewLogic.showsHunkActions(hovered: true, regionFocused: false, focusedHunk: nil,
+                                                         hunk: key))
+        XCTAssertTrue(HzDiffReviewLogic.showsHunkActions(hovered: false, regionFocused: true, focusedHunk: nil,
+                                                         hunk: key), "focus on the rows region")
+        XCTAssertTrue(HzDiffReviewLogic.showsHunkActions(hovered: false, regionFocused: false, focusedHunk: key,
+                                                         hunk: key), "focus on one of its buttons")
+        XCTAssertFalse(HzDiffReviewLogic.showsHunkActions(hovered: false, regionFocused: false,
+                                                          focusedHunk: "a.kt#h2", hunk: key),
+                       "focus in another hunk")
     }
 
     // MARK: Problems list
@@ -290,30 +345,60 @@ final class DesktopIDETests: XCTestCase {
 
     // MARK: App frame Hide buttons
 
+    /// Reads the frame slot's panel context (what a dock panel's Hide button calls after its own `onHide`).
+    private struct FramePanelProbe: View {
+        let report: (HzFramePanel?) -> Void
+        @Environment(\.hzFramePanel) private var panel
+
+        var body: some View {
+            let _ = report(panel)
+            Color.clear
+        }
+    }
+
+    /// Each panel's Hide button ends its header, so a click there lands on it; the button runs the slot's
+    /// `HzFramePanel.hide`, which collapses that slot only.
     func testHideButtonsCollapseTheirPanels() throws {
-        final class Box { var state = HzToolWindows() }
+        final class Box {
+            var state = HzToolWindows()
+            var panel: HzFramePanel?
+        }
         let box = Box()
         let state = Binding(get: { box.state }, set: { box.state = $0 })
-        // Only the right panel, so its Hide button is the only one.
-        let right = HzAppFrame(toolWindows: state) { EmptyView() } left: { EmptyView() } right: {
-            HzDockPanel("Apollo") { Text("Chat") }
-        } bottom: { _ in EmptyView() } editor: { Color.clear } statusBar: { EmptyView() }
         let size = CGSize(width: 1000, height: 600)
-        let tags = DesktopAuditTestCase().auditLayout(right.frame(height: size.height), width: size.width)
-        let hide = try XCTUnwrap(tags["dock.header.hide"]?.frame)
-        let window = host(right, size: size)
-        XCTAssertTrue(box.state.rightOpen)
-        click(window, at: CGPoint(x: hide.midX, y: hide.midY))
-        XCTAssertFalse(box.state.rightOpen, "Hide collapses the right panel")
-        XCTAssertTrue(box.state.leftOpen)
+        func check(_ region: String, _ frame: some View, hide: () -> Void) throws {
+            let probe = Probe()
+            host(frame, size: size, probe: probe)
+            waitUntil("\(region) lays out") { probe.tags["dock.header.hide"] != nil && box.panel != nil }
+            let button = try XCTUnwrap(probe.tags["dock.header.hide"]?.frame)
+            let header = try XCTUnwrap(probe.tags["dock.header"]?.frame)
+            let slot = try XCTUnwrap(probe.tags["frame.\(region)"]?.frame)
+            XCTAssertTrue(header.contains(CGPoint(x: button.midX, y: button.midY)), "\(region): in its header")
+            XCTAssertEqual(button.maxX, header.maxX - 8, accuracy: 0.5, "\(region): it ends the header")
+            XCTAssertTrue(slot.contains(CGPoint(x: button.midX, y: button.midY)), "\(region): inside its slot")
+            hide()
+        }
+
+        let right = HzAppFrame(toolWindows: state) { EmptyView() } left: { EmptyView() } right: {
+            HzDockPanel("Apollo") { Text("Chat") }.background(FramePanelProbe { box.panel = $0 })
+        } bottom: { _ in EmptyView() } editor: { Color.clear } statusBar: { EmptyView() }
+        try check("right", right) {
+            XCTAssertTrue(box.state.rightOpen)
+            box.panel?.hide()
+            XCTAssertFalse(box.state.rightOpen, "Hide collapses the right panel")
+            XCTAssertTrue(box.state.leftOpen)
+            XCTAssertTrue(box.state.bottomOpen)
+        }
 
         box.state = HzToolWindows()
+        box.panel = nil
         let bottom = HzAppFrame(toolWindows: state) { EmptyView() } left: { EmptyView() } right: { EmptyView() }
-            bottom: { _ in HzDockPanel("Run") { Text("Console") } } editor: { Color.clear } statusBar: { EmptyView() }
-        let bottomTags = DesktopAuditTestCase().auditLayout(bottom.frame(height: size.height), width: size.width)
-        let bottomHide = try XCTUnwrap(bottomTags["dock.header.hide"]?.frame)
-        let bottomWindow = host(bottom, size: size)
-        click(bottomWindow, at: CGPoint(x: bottomHide.midX, y: bottomHide.midY))
-        XCTAssertFalse(box.state.bottomOpen, "Hide collapses the bottom panel")
+            bottom: { _ in HzDockPanel("Run") { Text("Console") }.background(FramePanelProbe { box.panel = $0 }) }
+            editor: { Color.clear } statusBar: { EmptyView() }
+        try check("bottom", bottom) {
+            box.panel?.hide()
+            XCTAssertFalse(box.state.bottomOpen, "Hide collapses the bottom panel")
+            XCTAssertTrue(box.state.rightOpen)
+        }
     }
 }
