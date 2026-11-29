@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 public enum HzSheetStyle: Sendable {
@@ -87,3 +88,4 @@ private struct HzSheetPresenter<Sheet: View>: ViewModifier {
         }
     }
 }
+#endif

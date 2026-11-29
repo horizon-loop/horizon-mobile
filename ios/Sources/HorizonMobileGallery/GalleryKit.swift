@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import SwiftUI
 
@@ -160,3 +161,4 @@ struct FlowLayout: Layout {
         return rows
     }
 }
+#endif

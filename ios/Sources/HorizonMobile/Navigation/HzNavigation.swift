@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -51,3 +52,4 @@ private final class HzSwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
         (navigationController?.viewControllers.count ?? 0) > 1
     }
 }
+#endif

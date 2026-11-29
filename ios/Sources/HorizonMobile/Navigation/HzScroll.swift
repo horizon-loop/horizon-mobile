@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 private struct HzStaticRenderingKey: EnvironmentKey {
@@ -57,3 +58,4 @@ public struct HzScroll<Content: View>: View {
         }
     }
 }
+#endif

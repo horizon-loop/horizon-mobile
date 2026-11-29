@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// A sunken pill track with a raised thumb on the selected segment: 44 tall, 3 padding, 2 gap (19 = 22 − 3).
@@ -224,3 +225,4 @@ public struct HzField: View {
         .hzAuditTag("field", radius: shape == .pill ? HzTokens.Radius.pill : HzTokens.Radius.field)
     }
 }
+#endif

@@ -1,0 +1,31 @@
+name: GalleryMac
+options:
+  bundleIdPrefix: com.horizonloop.desktop
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  HorizonNative:
+    path: ..
+targets:
+  GalleryMac:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    dependencies:
+      - package: HorizonNative
+        product: HorizonDesktop
+      - package: HorizonNative
+        product: HorizonDesktopGallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.horizonloop.desktop.gallery
+        PRODUCT_NAME: Horizon Desktop Gallery
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Horizon Desktop Gallery
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "HorizonUI, Horizon Loop"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO

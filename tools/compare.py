@@ -6,9 +6,17 @@ Pairs `<native-dir>/<screen>-<theme>.png` with `docs/design/reference/<screen>-<
 phone screens), resizes the native image to the reference size, and prints the share of pixels whose largest channel
 difference exceeds 24/255. With --out, writes reference | native | diff sheets. Needs Pillow.
 
+Desktop: python3 tools/compare.py --desktop <native-dir> [--out <dir>]
+Pairs `<native-dir>/<story-id>-<theme>.png` with the web references in `docs/desktop/reference` (stories and screens
+listed in its manifest.json, 2x; see docs/desktop/README.md), scored the same way. Each line also shows the target
+(stories <= 3%, screens <= 5%) and, when the native shot's size differs from the reference, both sizes: shoot each
+story at the manifest's CSS size.
+
 Scores are a guide, not a gate: fonts hint differently per platform (2-6% is anti-aliasing and text metrics);
 a score above ~12% usually means a real layout or colour difference. Always open the sheet.
 """
+import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -16,6 +24,8 @@ from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "docs/design/reference"
+DESKTOP_REF = ROOT / "docs/desktop/reference"
+DESKTOP_TARGET = {"story": 0.03, "screen": 0.05}
 
 
 def score(ref, native):
@@ -26,29 +36,66 @@ def score(ref, native):
     return hits / (ref.width * ref.height), native, mask
 
 
+def write_sheet(out, stem, ref, native, mask):
+    sheet = Image.new("RGB", (ref.width * 3 + 40, ref.height), (128, 128, 128))
+    sheet.paste(ref.convert("RGB"), (0, 0))
+    sheet.paste(native, (ref.width + 20, 0))
+    sheet.paste(Image.merge("RGB", (mask, mask.point(lambda v: 0), mask.point(lambda v: 0))), (ref.width * 2 + 40, 0))
+    sheet.save(out / f"{stem}.sheet.png")
+
+
+def compare(ref_paths, native_dir, out):
+    """Scores each reference against the same-named native shot: [(stem, score or None, native size or None)]."""
+    rows = []
+    for ref_path in ref_paths:
+        native_path = native_dir / ref_path.name
+        if not native_path.exists():
+            rows.append((ref_path.stem, None, None))
+            continue
+        ref = Image.open(ref_path)
+        raw = Image.open(native_path)
+        s, native, mask = score(ref, raw)
+        rows.append((ref_path.stem, s, raw.size))
+        if out:
+            write_sheet(out, ref_path.stem, ref, native, mask)
+    return rows
+
+
+def desktop(native_dir, out):
+    manifest = json.loads((DESKTOP_REF / "manifest.json").read_text())
+    kinds, refs = {}, []
+    for story_id, entry in manifest["stories"].items():
+        for theme in manifest["themes"]:
+            path = DESKTOP_REF / entry["files"][theme]
+            kinds[path.stem] = "screen" if entry["wave"] == "screen" else "story"
+            refs.append(path)
+    over = 0
+    for stem, s, size in compare(refs, native_dir, out):
+        if s is None:
+            print(f"missing         {stem}")
+            continue
+        target = DESKTOP_TARGET[kinds[stem]]
+        ref_size = Image.open(DESKTOP_REF / f"{stem}.png").size
+        note = "" if size == ref_size else f"  (native {size[0]}x{size[1]}, reference {ref_size[0]}x{ref_size[1]})"
+        over += s > target
+        print(f"{s * 100:6.2f}% {'over' if s > target else 'ok  '}  {stem}{note}")
+    print(f"{over} over target (stories {DESKTOP_TARGET['story']:.0%}, screens {DESKTOP_TARGET['screen']:.0%})")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    native_dir = Path(sys.argv[1])
-    out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None
-    if out:
-        out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for ref_path in sorted(REF.glob("*.png")):
-        native_path = native_dir / ref_path.name
-        if not native_path.exists():
-            rows.append((ref_path.stem, None))
-            continue
-        ref = Image.open(ref_path)
-        s, native, mask = score(ref, Image.open(native_path))
-        rows.append((ref_path.stem, s))
-        if out:
-            sheet = Image.new("RGB", (ref.width * 3 + 40, ref.height), (128, 128, 128))
-            sheet.paste(ref.convert("RGB"), (0, 0))
-            sheet.paste(native, (ref.width + 20, 0))
-            sheet.paste(Image.merge("RGB", (mask, mask.point(lambda v: 0), mask.point(lambda v: 0))), (ref.width * 2 + 40, 0))
-            sheet.save(out / f"{ref_path.stem}.sheet.png")
-    for name, s in rows:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("native_dir", type=Path, help="directory of native shots (<screen>-<theme>.png, desktop: <story-id>-<theme>.png)")
+    parser.add_argument("--out", type=Path, help="write reference | native | diff sheets here")
+    parser.add_argument("--desktop", action="store_true", help="score against the desktop web references (docs/desktop/reference/manifest.json)")
+    args = parser.parse_args()
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    if args.desktop:
+        desktop(args.native_dir, args.out)
+        return
+    for name, s, _ in compare(sorted(REF.glob("*.png")), args.native_dir, args.out):
         print(f"{'missing' if s is None else f'{s * 100:6.2f}%'}  {name}")
 
 

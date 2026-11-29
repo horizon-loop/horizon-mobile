@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import SwiftUI
 import XCTest
@@ -118,3 +119,4 @@ final class PaddingAuditTests: XCTestCase {
         assertPadding("toast", tags, outer: "toast", items: ["toast.icon", "toast.text", "toast.action"], rule: .row)
     }
 }
+#endif

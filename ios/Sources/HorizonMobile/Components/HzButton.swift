@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 public enum HzButtonVariant: Sendable, CaseIterable {
@@ -117,3 +118,4 @@ public struct HzIconButton: View {
         }
     }
 }
+#endif

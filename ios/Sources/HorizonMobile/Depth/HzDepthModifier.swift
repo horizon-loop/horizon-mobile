@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 extension View {
@@ -75,3 +76,4 @@ public struct HzSurface<S: InsettableShape, Content: View>: View {
         content.hzDepth(depth, in: shape)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(iOS)
 @testable import HorizonMobile
 import XCTest
 
@@ -39,3 +40,4 @@ final class AuditAlgorithmTests: XCTestCase {
                        [.unbalanced(what: "top and bottom insets", a: 6, b: 8)])
     }
 }
+#endif

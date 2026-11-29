@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 // Padding audit: the measurable half of the HorizonUI padding rules (P2–P6), ported from
@@ -208,3 +209,4 @@ public enum HzPaddingAudit {
         return out
     }
 }
+#endif

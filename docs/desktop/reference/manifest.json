@@ -1,0 +1,1064 @@
+{
+  "about": "Web references for the desktop libraries: HorizonUI playground (single-section mode, reduced motion) at deviceScaleFactor 2. Regenerate with docs/desktop/render-references.mjs; score with tools/compare.py --desktop.",
+  "scale": 2,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "stories": {
+    "surface-levels": {
+      "component": "Surface",
+      "wave": 1,
+      "section": "foundations-elevation",
+      "frame": "specimen",
+      "specimen": "Levels 0 to 4 on canvas",
+      "css": {
+        "width": 1216,
+        "height": 278
+      },
+      "background": "surface",
+      "files": {
+        "light": "surface-levels-light.png",
+        "dark": "surface-levels-dark.png"
+      }
+    },
+    "card-elevations": {
+      "component": "Surface (Card)",
+      "wave": 1,
+      "section": "data-cards",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "css": ".grid.grid-cols-3",
+        "nth": 0
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 348
+      },
+      "background": "canvas",
+      "files": {
+        "light": "card-elevations-light.png",
+        "dark": "card-elevations-dark.png"
+      }
+    },
+    "tray-groove": {
+      "component": "Tray, Groove",
+      "wave": 1,
+      "section": "foundations-layout",
+      "frame": "specimen",
+      "specimen": "Tray, Groove and Kbd (tactile layer)",
+      "css": {
+        "width": 1216,
+        "height": 217
+      },
+      "background": "surface",
+      "files": {
+        "light": "tray-groove-light.png",
+        "dark": "tray-groove-dark.png"
+      }
+    },
+    "well": {
+      "component": "Well",
+      "wave": 1,
+      "section": "actions-toolbar",
+      "frame": "specimen",
+      "specimen": "Tactile toolbar",
+      "pick": {
+        "css": "[aria-label=\"Compact\"] .hz-well"
+      },
+      "pad": 8,
+      "css": {
+        "width": 176,
+        "height": 46
+      },
+      "background": "surface",
+      "files": {
+        "light": "well-light.png",
+        "dark": "well-dark.png"
+      }
+    },
+    "button-variants": {
+      "component": "Button",
+      "wave": 1,
+      "section": "actions-button",
+      "frame": "specimen",
+      "specimen": "Variants",
+      "css": {
+        "width": 1216,
+        "height": 100
+      },
+      "background": "surface",
+      "files": {
+        "light": "button-variants-light.png",
+        "dark": "button-variants-dark.png"
+      }
+    },
+    "button-sizes": {
+      "component": "Button",
+      "wave": 1,
+      "section": "actions-button",
+      "frame": "specimen",
+      "specimen": "Sizes (sm, md, lg)",
+      "css": {
+        "width": 392,
+        "height": 660
+      },
+      "background": "surface",
+      "files": {
+        "light": "button-sizes-light.png",
+        "dark": "button-sizes-dark.png"
+      }
+    },
+    "button-states": {
+      "component": "Button",
+      "wave": 1,
+      "section": "actions-button",
+      "frame": "specimen",
+      "specimen": "States (default, hover, pressed, focused, disabled, loading)",
+      "css": {
+        "width": 392,
+        "height": 660
+      },
+      "background": "surface",
+      "files": {
+        "light": "button-states-light.png",
+        "dark": "button-states-dark.png"
+      }
+    },
+    "button-leading-trailing": {
+      "component": "Button",
+      "wave": 1,
+      "section": "actions-button",
+      "frame": "specimen",
+      "specimen": "Leading and trailing",
+      "css": {
+        "width": 392,
+        "height": 660
+      },
+      "background": "surface",
+      "files": {
+        "light": "button-leading-trailing-light.png",
+        "dark": "button-leading-trailing-dark.png"
+      }
+    },
+    "icon-button": {
+      "component": "IconButton",
+      "wave": 1,
+      "section": "actions-button",
+      "frame": "specimen",
+      "specimen": "IconButton",
+      "css": {
+        "width": 392,
+        "height": 148
+      },
+      "background": "surface",
+      "files": {
+        "light": "icon-button-light.png",
+        "dark": "icon-button-dark.png"
+      }
+    },
+    "key": {
+      "component": "Key",
+      "wave": 1,
+      "section": "actions-toolbar",
+      "frame": "specimen",
+      "specimen": "Tactile toolbar",
+      "pick": {
+        "css": "[role=\"toolbar\"][aria-label=\"Run controls\"]"
+      },
+      "pad": 8,
+      "css": {
+        "width": 210,
+        "height": 72
+      },
+      "background": "surface",
+      "files": {
+        "light": "key-light.png",
+        "dark": "key-dark.png"
+      }
+    },
+    "key-states": {
+      "component": "Key",
+      "wave": 1,
+      "section": "actions-toolbar",
+      "frame": "specimen",
+      "specimen": "Tactile toolbar",
+      "pick": {
+        "css": "[role=\"toolbar\"][aria-label=\"Compact\"]"
+      },
+      "pad": 8,
+      "css": {
+        "width": 405,
+        "height": 58
+      },
+      "background": "surface",
+      "files": {
+        "light": "key-states-light.png",
+        "dark": "key-states-dark.png"
+      }
+    },
+    "toolbar": {
+      "component": "Toolbar",
+      "wave": 1,
+      "section": "actions-toolbar",
+      "frame": "specimen",
+      "specimen": "Tactile toolbar",
+      "css": {
+        "width": 1216,
+        "height": 256
+      },
+      "background": "surface",
+      "files": {
+        "light": "toolbar-light.png",
+        "dark": "toolbar-dark.png"
+      }
+    },
+    "split-button": {
+      "component": "SplitButton",
+      "wave": 1,
+      "section": "actions-split",
+      "frame": "specimen",
+      "specimen": "SplitButton, ButtonGroup, ToggleButton, Link",
+      "pick": {
+        "css": ":scope > div:nth-child(2) > div:nth-child(-n+2) > *"
+      },
+      "pad": 8,
+      "css": {
+        "width": 654,
+        "height": 98
+      },
+      "background": "surface",
+      "files": {
+        "light": "split-button-light.png",
+        "dark": "split-button-dark.png"
+      }
+    },
+    "button-group": {
+      "component": "ButtonGroup",
+      "wave": 1,
+      "section": "actions-split",
+      "frame": "specimen",
+      "specimen": "SplitButton, ButtonGroup, ToggleButton, Link",
+      "pick": {
+        "css": ":scope > div:nth-child(2) > div:nth-child(3) > [role=\"group\"]"
+      },
+      "pad": 8,
+      "css": {
+        "width": 351,
+        "height": 46
+      },
+      "background": "surface",
+      "files": {
+        "light": "button-group-light.png",
+        "dark": "button-group-dark.png"
+      }
+    },
+    "toggle-button": {
+      "component": "ToggleButton",
+      "wave": 1,
+      "section": "actions-split",
+      "frame": "specimen",
+      "specimen": "SplitButton, ButtonGroup, ToggleButton, Link",
+      "pick": {
+        "css": ":scope > div:nth-child(2) > div:nth-child(3) > button[aria-pressed]"
+      },
+      "pad": 8,
+      "css": {
+        "width": 194,
+        "height": 46
+      },
+      "background": "surface",
+      "files": {
+        "light": "toggle-button-light.png",
+        "dark": "toggle-button-dark.png"
+      }
+    },
+    "segmented-control": {
+      "component": "SegmentedControl",
+      "wave": 1,
+      "section": "actions-segmented",
+      "frame": "specimen",
+      "specimen": "SegmentedControl (sm, md, lg, icons, disabled)",
+      "css": {
+        "width": 1216,
+        "height": 190
+      },
+      "background": "surface",
+      "files": {
+        "light": "segmented-control-light.png",
+        "dark": "segmented-control-dark.png"
+      }
+    },
+    "text-field": {
+      "component": "TextField",
+      "wave": 1,
+      "section": "inputs-text",
+      "frame": "specimen",
+      "specimen": "TextField",
+      "css": {
+        "width": 392,
+        "height": 502
+      },
+      "background": "surface",
+      "files": {
+        "light": "text-field-light.png",
+        "dark": "text-field-dark.png"
+      }
+    },
+    "select-open": {
+      "component": "Select",
+      "wave": 1,
+      "section": "inputs-select",
+      "frame": "specimen",
+      "specimen": "Select (open)",
+      "css": {
+        "width": 392,
+        "height": 340
+      },
+      "background": "surface",
+      "files": {
+        "light": "select-open-light.png",
+        "dark": "select-open-dark.png"
+      }
+    },
+    "select-states": {
+      "component": "Select",
+      "wave": 1,
+      "section": "inputs-select",
+      "frame": "specimen",
+      "specimen": "Select states",
+      "css": {
+        "width": 392,
+        "height": 372
+      },
+      "background": "surface",
+      "files": {
+        "light": "select-states-light.png",
+        "dark": "select-states-dark.png"
+      }
+    },
+    "checkbox": {
+      "component": "Checkbox",
+      "wave": 1,
+      "section": "inputs-choice",
+      "frame": "specimen",
+      "specimen": "Checkbox",
+      "css": {
+        "width": 392,
+        "height": 348
+      },
+      "background": "surface",
+      "files": {
+        "light": "checkbox-light.png",
+        "dark": "checkbox-dark.png"
+      }
+    },
+    "switch": {
+      "component": "Switch",
+      "wave": 1,
+      "section": "inputs-choice",
+      "frame": "specimen",
+      "specimen": "Switch",
+      "css": {
+        "width": 392,
+        "height": 348
+      },
+      "background": "surface",
+      "files": {
+        "light": "switch-light.png",
+        "dark": "switch-dark.png"
+      }
+    },
+    "slider": {
+      "component": "Slider",
+      "wave": 1,
+      "section": "inputs-advanced",
+      "frame": "specimen",
+      "specimen": "Slider",
+      "css": {
+        "width": 392,
+        "height": 310
+      },
+      "background": "surface",
+      "files": {
+        "light": "slider-light.png",
+        "dark": "slider-dark.png"
+      }
+    },
+    "dropdown-menu": {
+      "component": "Menu (DropdownMenu)",
+      "wave": 1,
+      "section": "overlays-menus",
+      "frame": "theme-block",
+      "specimen": "DropdownMenu with submenu open, light and dark",
+      "pair": true,
+      "css": {
+        "width": 580,
+        "height": 432
+      },
+      "background": "canvas",
+      "files": {
+        "light": "dropdown-menu-light.png",
+        "dark": "dropdown-menu-dark.png"
+      }
+    },
+    "context-menu": {
+      "component": "ContextMenu",
+      "wave": 1,
+      "section": "overlays-menus",
+      "frame": "theme-block",
+      "specimen": "ContextMenu, light and dark",
+      "pair": true,
+      "css": {
+        "width": 580,
+        "height": 432
+      },
+      "background": "canvas",
+      "files": {
+        "light": "context-menu-light.png",
+        "dark": "context-menu-dark.png"
+      }
+    },
+    "popover": {
+      "component": "Popover",
+      "wave": 1,
+      "section": "overlays-popover",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Popover light",
+        "dark": "Popover dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 312
+      },
+      "background": "canvas",
+      "files": {
+        "light": "popover-light.png",
+        "dark": "popover-dark.png"
+      }
+    },
+    "tooltip": {
+      "component": "Tooltip",
+      "wave": 1,
+      "section": "data-tooltip",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "css": "button"
+      },
+      "pad": 8,
+      "css": {
+        "width": 220,
+        "height": 80
+      },
+      "background": "canvas",
+      "files": {
+        "light": "tooltip-light.png",
+        "dark": "tooltip-dark.png"
+      }
+    },
+    "dialog": {
+      "component": "Dialog",
+      "wave": 1,
+      "section": "overlays-dialog",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Dialog light",
+        "dark": "Dialog dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 452
+      },
+      "background": "canvas",
+      "files": {
+        "light": "dialog-light.png",
+        "dark": "dialog-dark.png"
+      }
+    },
+    "dialog-not-dismissible": {
+      "component": "Dialog",
+      "wave": 1,
+      "section": "overlays-dialog",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Dialog not dismissible, light",
+        "dark": "Dialog not dismissible, dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 412
+      },
+      "background": "canvas",
+      "files": {
+        "light": "dialog-not-dismissible-light.png",
+        "dark": "dialog-not-dismissible-dark.png"
+      }
+    },
+    "tabs": {
+      "component": "Tabs",
+      "wave": 1,
+      "section": "nav-tabs",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 252
+      },
+      "background": "canvas",
+      "files": {
+        "light": "tabs-light.png",
+        "dark": "tabs-dark.png"
+      }
+    },
+    "sidebar": {
+      "component": "Sidebar",
+      "wave": 1,
+      "section": "nav-sidebar",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 592
+      },
+      "background": "canvas",
+      "files": {
+        "light": "sidebar-light.png",
+        "dark": "sidebar-dark.png"
+      }
+    },
+    "tree": {
+      "component": "Tree",
+      "wave": 1,
+      "section": "data-tree",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "Default, focused selection"
+      },
+      "pad": 8,
+      "css": {
+        "width": 382,
+        "height": 392
+      },
+      "background": "canvas",
+      "files": {
+        "light": "tree-light.png",
+        "dark": "tree-dark.png"
+      }
+    },
+    "tree-vcs": {
+      "component": "Tree",
+      "wave": 1,
+      "section": "data-tree",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "VCS colours"
+      },
+      "pad": 8,
+      "css": {
+        "width": 382,
+        "height": 262
+      },
+      "background": "canvas",
+      "files": {
+        "light": "tree-vcs-light.png",
+        "dark": "tree-vcs-dark.png"
+      }
+    },
+    "app-frame": {
+      "component": "AppFrame",
+      "wave": "shell",
+      "section": "shell-app-frame",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 672
+      },
+      "background": "canvas",
+      "files": {
+        "light": "app-frame-light.png",
+        "dark": "app-frame-dark.png"
+      }
+    },
+    "title-bar-mac": {
+      "component": "TitleBar",
+      "wave": "shell",
+      "section": "shell-titlebar",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "mac, idle"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 60
+      },
+      "background": "canvas",
+      "files": {
+        "light": "title-bar-mac-light.png",
+        "dark": "title-bar-mac-dark.png"
+      }
+    },
+    "title-bar-mac-ai": {
+      "component": "TitleBar",
+      "wave": "shell",
+      "section": "shell-titlebar",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "mac, Apollo working"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 60
+      },
+      "background": "canvas",
+      "files": {
+        "light": "title-bar-mac-ai-light.png",
+        "dark": "title-bar-mac-ai-dark.png"
+      }
+    },
+    "title-bar-windows": {
+      "component": "TitleBar",
+      "wave": "shell",
+      "section": "shell-titlebar",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "windows, building"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 60
+      },
+      "background": "canvas",
+      "files": {
+        "light": "title-bar-windows-light.png",
+        "dark": "title-bar-windows-dark.png"
+      }
+    },
+    "dock-panel": {
+      "component": "DockPanel (with DockBar)",
+      "wave": "shell",
+      "section": "shell-toolwindow",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 416
+      },
+      "background": "canvas",
+      "files": {
+        "light": "dock-panel-light.png",
+        "dark": "dock-panel-dark.png"
+      }
+    },
+    "editor-tabs": {
+      "component": "EditorTabs",
+      "wave": "shell",
+      "section": "shell-editor",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "css": ".h-10:has([role=\"tablist\"][aria-label=\"Open files\"])",
+        "nth": 0
+      },
+      "pad": 0,
+      "css": {
+        "width": 1144,
+        "height": 40
+      },
+      "background": "surface",
+      "files": {
+        "light": "editor-tabs-light.png",
+        "dark": "editor-tabs-dark.png"
+      }
+    },
+    "status-bar": {
+      "component": "StatusBar",
+      "wave": "shell",
+      "section": "shell-statusbar",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 188
+      },
+      "background": "canvas",
+      "files": {
+        "light": "status-bar-light.png",
+        "dark": "status-bar-dark.png"
+      }
+    },
+    "split-pane": {
+      "component": "SplitPane",
+      "wave": "shell",
+      "section": "foundations-layout",
+      "frame": "specimen",
+      "specimen": "SplitPane",
+      "css": {
+        "width": 392,
+        "height": 198
+      },
+      "background": "surface",
+      "files": {
+        "light": "split-pane-light.png",
+        "dark": "split-pane-dark.png"
+      }
+    },
+    "data-grid": {
+      "component": "DataGrid",
+      "wave": 2,
+      "section": "data-grid",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "Sorted by duration"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 316
+      },
+      "background": "canvas",
+      "files": {
+        "light": "data-grid-light.png",
+        "dark": "data-grid-dark.png"
+      }
+    },
+    "data-grid-empty": {
+      "component": "DataGrid",
+      "wave": 2,
+      "section": "data-grid",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "Empty"
+      },
+      "pad": 8,
+      "css": {
+        "width": 576,
+        "height": 114
+      },
+      "background": "canvas",
+      "files": {
+        "light": "data-grid-empty-light.png",
+        "dark": "data-grid-empty-dark.png"
+      }
+    },
+    "list": {
+      "component": "List (TrackList)",
+      "wave": 2,
+      "section": "data-glide-list",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "css": {
+        "width": 1176,
+        "height": 248
+      },
+      "background": "canvas",
+      "files": {
+        "light": "list-light.png",
+        "dark": "list-dark.png"
+      }
+    },
+    "chat-thread": {
+      "component": "ChatThread",
+      "wave": 2,
+      "section": "ai-chat",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "default conversation"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1160,
+        "height": 656
+      },
+      "background": "surface",
+      "files": {
+        "light": "chat-thread-light.png",
+        "dark": "chat-thread-dark.png"
+      }
+    },
+    "prompt-composer": {
+      "component": "PromptComposer",
+      "wave": 2,
+      "section": "ai-composer",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "resting, empty"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 118
+      },
+      "background": "surface",
+      "files": {
+        "light": "prompt-composer-light.png",
+        "dark": "prompt-composer-dark.png"
+      }
+    },
+    "prompt-composer-slash": {
+      "component": "PromptComposer",
+      "wave": 2,
+      "section": "ai-composer",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "focused, with attachments, slash menu open"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 392
+      },
+      "background": "surface",
+      "files": {
+        "light": "prompt-composer-slash-light.png",
+        "dark": "prompt-composer-slash-dark.png"
+      }
+    },
+    "tool-run": {
+      "component": "ToolRun",
+      "wave": 2,
+      "section": "ai-tools",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "every status"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 220
+      },
+      "background": "surface",
+      "files": {
+        "light": "tool-run-light.png",
+        "dark": "tool-run-dark.png"
+      }
+    },
+    "tool-run-expanded": {
+      "component": "ToolRun",
+      "wave": 2,
+      "section": "ai-tools",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "expanded: args and a diff result"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 278
+      },
+      "background": "surface",
+      "files": {
+        "light": "tool-run-expanded-light.png",
+        "dark": "tool-run-expanded-dark.png"
+      }
+    },
+    "permission-prompt": {
+      "component": "PermissionPrompt",
+      "wave": 2,
+      "section": "ai-approval",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "pending (AI border"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 240
+      },
+      "background": "surface",
+      "files": {
+        "light": "permission-prompt-light.png",
+        "dark": "permission-prompt-dark.png"
+      }
+    },
+    "permission-prompt-high-risk": {
+      "component": "PermissionPrompt",
+      "wave": 2,
+      "section": "ai-approval",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "high risk, files listed"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 240
+      },
+      "background": "surface",
+      "files": {
+        "light": "permission-prompt-high-risk-light.png",
+        "dark": "permission-prompt-high-risk-dark.png"
+      }
+    },
+    "model-picker": {
+      "component": "ModelPicker",
+      "wave": 2,
+      "section": "ai-composer",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "model picker (open)"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 290
+      },
+      "background": "surface",
+      "files": {
+        "light": "model-picker-light.png",
+        "dark": "model-picker-dark.png"
+      }
+    },
+    "screen-ide": {
+      "component": "IDE screen (ADE with Apollo)",
+      "wave": "screen",
+      "section": "screens-ade",
+      "frame": "screen",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "css": {
+        "width": 1440,
+        "height": 900
+      },
+      "background": "canvas",
+      "files": {
+        "light": "screen-ide-light.png",
+        "dark": "screen-ide-dark.png"
+      }
+    },
+    "screen-agent-dashboard": {
+      "component": "Agent dashboard screen",
+      "wave": "screen",
+      "section": "screens-agent-dashboard",
+      "frame": "screen",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "css": {
+        "width": 1440,
+        "height": 900
+      },
+      "background": "canvas",
+      "files": {
+        "light": "screen-agent-dashboard-light.png",
+        "dark": "screen-agent-dashboard-dark.png"
+      }
+    },
+    "screen-settings": {
+      "component": "Settings screen",
+      "wave": "screen",
+      "section": "screens-settings",
+      "frame": "screen",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "css": {
+        "width": 1440,
+        "height": 900
+      },
+      "background": "canvas",
+      "files": {
+        "light": "screen-settings-light.png",
+        "dark": "screen-settings-dark.png"
+      }
+    }
+  }
+}

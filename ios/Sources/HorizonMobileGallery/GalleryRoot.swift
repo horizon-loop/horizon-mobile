@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import SwiftUI
 
@@ -80,3 +81,4 @@ public enum GalleryShot: String, CaseIterable, Sendable {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import SwiftUI
 
@@ -297,3 +298,4 @@ struct ReviewScreen: View {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 public enum HzDiffKind: Sendable {
@@ -117,3 +118,4 @@ public struct HzCodeBlock<Lines: View>: View {
         }
     }
 }
+#endif

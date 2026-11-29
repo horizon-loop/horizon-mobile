@@ -1,4 +1,4 @@
-Horizon Mobile
+horizon-native (Horizon Mobile and Horizon Desktop)
 Copyright 2026 HorizonLoop SRL
 
 This product includes software developed by HorizonLoop SRL.
@@ -10,3 +10,8 @@ readable copy of this NOTICE, crediting HorizonLoop SRL as the author.
 The Geist and Geist Mono fonts in fonts/geist/ are Copyright (c) 2023 Vercel, in
 collaboration with basement.studio, licensed under the SIL Open Font License 1.1
 (fonts/geist/OFL.txt).
+
+The Inter fonts in fonts/desktop/ are Copyright 2016 The Inter Project Authors, and the
+JetBrains Mono fonts are Copyright 2020 The JetBrains Mono Project Authors, both licensed
+under the SIL Open Font License 1.1 (fonts/desktop/Inter-OFL-1.1.txt,
+fonts/desktop/JetBrainsMono-OFL-1.1.txt).

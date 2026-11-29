@@ -1,22 +1,28 @@
-# Horizon Mobile: agent instructions
+# horizon-native: agent instructions
 
-Horizon Mobile is HorizonUI 1.1 rebuilt for phones, in two native libraries that must look the same:
-`android/` (Jetpack Compose) and `ios/` (SwiftUI). The approved design is `docs/design/horizon-mobile.bluedoc.json`
-(rev 2); its screens are `docs/design/horizon-mobile.design/*.html`, rendered to `docs/design/reference/*.png`
-(2x, dark and light). The references are the target.
+HorizonUI 1.1 as native libraries that must look the same as each other and as their target:
+
+- **Phone (Horizon Mobile):** `android/horizon` `androidMain` (Jetpack Compose) and `ios/` `HorizonMobile` (SwiftUI). The
+  approved design is `docs/design/horizon-mobile.bluedoc.json`; its screens are `docs/design/horizon-mobile.design/*.html`,
+  rendered to `docs/design/reference/*.png` (2x, dark and light). The references are the target.
+- **Desktop:** `android/horizon` `desktopMain` (Compose Desktop) and `ios/` `HorizonDesktop` (SwiftUI, macOS). The web
+  library (`../horizon-ui`) is the target: `docs/desktop/reference/*.png` are its playground stories at 2x. Plan:
+  `../plans/horizon-desktop.bluedoc.json`.
 
 ## Layout
 
 ```
-tokens/horizon-mobile.tokens.json   single source of colours (OKLCH), depth recipes, type, space, size, radius, motion
-tokens/generate.py                  writes HorizonTokens.kt and HorizonTokens.swift; `--check` fails if stale
-fonts/geist/                        Geist + Geist Mono static TTFs (OFL), bundled by both libraries
-android/                            Gradle: :horizon (library, com.horizonloop.mobile) + :gallery (app)
-ios/                                Swift package HorizonMobile (library + tests) + Gallery app (XcodeGen project.yml)
-tools/compare.py                    native screenshots vs references: score + sheets
+tokens/generate.py                  writes phone (HorizonTokens) and desktop (HzDesktopTokens) files; --check if stale
+tokens/horizon-mobile.tokens.json   phone tokens (colours OKLCH, depth recipes, type, space, size, radius, motion)
+fonts/geist/, fonts/desktop/        Geist (phone), Inter + JetBrains Mono (desktop); static TTFs, OFL
+android/                            :horizon (Compose Multiplatform: commonMain, androidMain, desktopMain), :gallery,
+                                    :gallery-desktop
+ios/                                Swift package: HorizonCore, HorizonMobile, HorizonDesktop + galleries + tests
+docs/desktop/                       web reference renders (render-references.mjs) and manifest.json
+tools/compare.py                    native screenshots vs references: score + sheets (phone, or --desktop)
 ```
 
-Never edit the generated token files; change the JSON and run `python3 tokens/generate.py`.
+Never edit the generated token files; change the source and run `python3 tokens/generate.py`.
 
 ## Rules (from the design, strict)
 
@@ -36,7 +42,7 @@ Never edit the generated token files; change the JSON and run `python3 tokens/ge
 ## Done means
 
 - Token files fresh (`python3 tokens/generate.py --check`).
-- Library builds, tests pass, gallery app runs on a simulator/emulator.
-- Screenshot tests render every reference screen in dark and light; `python3 tools/compare.py <shots>` reviewed and
-  the sheets looked at.
+- Library builds, tests pass, gallery app runs (simulator/emulator for phones, a window for desktop).
+- Screenshot tests render every reference in dark and light; `python3 tools/compare.py [--desktop] <shots>` reviewed
+  and the sheets looked at (desktop targets: stories ≤ 3%, screens ≤ 5%).
 - Padding audits pass for every container component.

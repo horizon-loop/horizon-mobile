@@ -1,4 +1,5 @@
-import CoreText
+#if os(iOS)
+import HorizonCore
 import SwiftUI
 import UIKit
 
@@ -9,21 +10,8 @@ public enum HzFonts {
     public static func register() { _ = registration }
 
     private static let registration: Void = {
-        let urls = Bundle.module.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts") ?? []
-        precondition(!urls.isEmpty, "HorizonMobile: no Geist TTFs in the package bundle (Fonts/)")
-        for url in urls {
-            var error: Unmanaged<CFError>?
-            if !CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
-                let cfError = error?.takeRetainedValue()
-                // Already registered (e.g. by a host app that bundles the same files) is fine.
-                let code = cfError.map { CFErrorGetCode($0) } ?? 0
-                precondition(code == CTFontManagerError.alreadyRegistered.rawValue,
-                             "HorizonMobile: cannot register \(url.lastPathComponent): \(String(describing: cfError))")
-            }
-        }
-        for name in postScriptNames {
-            precondition(UIFont(name: name, size: 12) != nil, "HorizonMobile: font \(name) did not load")
-        }
+        HzFontRegistry.register(bundle: .module, subdirectory: "Fonts", postScriptNames: postScriptNames,
+                                owner: "HorizonMobile")
     }()
 
     static let postScriptNames = [
@@ -130,3 +118,4 @@ private struct HzFontModifier: ViewModifier {
             .padding(.vertical, leading / 2)
     }
 }
+#endif

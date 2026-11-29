@@ -1,3 +1,5 @@
+#if os(iOS)
+import HorizonCore
 import SwiftUI
 
 /// The Lucide outline icons the Horizon screens use, drawn from the design's SVG sprites (24×24 viewBox,
@@ -161,3 +163,4 @@ public struct HzIconView: View {
             .accessibilityHidden(true)
     }
 }
+#endif

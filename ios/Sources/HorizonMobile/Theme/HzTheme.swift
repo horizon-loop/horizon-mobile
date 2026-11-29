@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// The resolved Horizon theme: colours and depth recipes for dark or light.
@@ -63,3 +64,4 @@ extension HzDepth {
         n <= 1 ? [0] : (0..<n).map { CGFloat($0) / CGFloat(n - 1) }
     }
 }
+#endif

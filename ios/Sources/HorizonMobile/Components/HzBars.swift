@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// A 44pt nav bar: optional back button, centred title (+ subtitle), trailing icon buttons. Padding 0 8, gap 4.
@@ -233,3 +234,4 @@ public struct HzActionBar: View {
         .hzAuditTag("actionbar", radius: HzTokens.Radius.pill)
     }
 }
+#endif

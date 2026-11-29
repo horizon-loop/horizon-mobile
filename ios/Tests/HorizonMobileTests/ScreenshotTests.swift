@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import HorizonMobileGallery
 import SwiftUI
@@ -38,3 +39,4 @@ final class ScreenshotTests: XCTestCase {
         return try XCTUnwrap(renderer.uiImage, "\(shot.rawValue) did not render")
     }
 }
+#endif

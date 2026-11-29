@@ -1,29 +1,63 @@
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
 }
 
-android {
-    namespace = "com.horizonloop.mobile"
-    compileSdk {
-        version = release(37) { minorApiLevel = 2 }
-    }
-
-    defaultConfig {
+/**
+ * One Compose Multiplatform library, three source sets:
+ * - commonMain (`com.horizonloop.core`): scale-agnostic engine shared by both targets.
+ * - androidMain (`com.horizonloop.mobile`): the phone library on androidx.compose (BOM-pinned), Geist as resources.
+ * - desktopMain (`com.horizonloop.desktop`): the desktop (web density) library, Inter and JetBrains Mono on the
+ *   classpath.
+ */
+kotlin {
+    android {
+        namespace = "com.horizonloop.mobile"
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
         minSdk = 26
+        androidResources { enable = true }
+        withHostTest {
+            isIncludeAndroidResources = true
+            targetSdk { version = release(36) }
+        }
     }
 
-    testOptions {
-        targetSdk = 36
-        unitTests {
-            isIncludeAndroidResources = true
+    jvm("desktop")
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.compose.mp.foundation)
+            api(libs.compose.mp.ui)
+        }
+        androidMain.dependencies {
+            val bom = project.dependencies.platform(libs.androidx.compose.bom)
+            implementation(bom)
+            api(libs.androidx.compose.foundation)
+            api(libs.androidx.compose.ui)
+            api(libs.androidx.compose.ui.graphics)
+            api(libs.androidx.compose.ui.text)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.navigationevent.compose)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(libs.junit)
+            implementation(libs.robolectric)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.test.ext.junit)
+            implementation(libs.androidx.compose.ui.test.junit4)
+            implementation(libs.androidx.compose.ui.test.manifest)
         }
     }
 }
 
 /**
  * Geist lives once, in `fonts/geist` at the repository root. Android font resources need lowercase snake-case
- * names, so this task copies the TTFs into a generated res directory that AGP adds to every variant.
+ * names, so this task copies the TTFs into a generated res directory that AGP adds to the Android variant.
  */
 abstract class GeistFontsTask : DefaultTask() {
     @get:InputDirectory
@@ -55,23 +89,17 @@ androidComponents {
     }
 }
 
-dependencies {
-    val bom = platform(libs.androidx.compose.bom)
-    implementation(bom)
-    api(libs.androidx.compose.foundation)
-    api(libs.androidx.compose.ui)
-    api(libs.androidx.compose.ui.graphics)
-    api(libs.androidx.compose.ui.text)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.navigationevent.compose)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    debugImplementation(libs.androidx.compose.ui.tooling)
+/**
+ * Inter and JetBrains Mono live once, in `fonts/desktop` at the repository root (shared with the Swift package).
+ * The desktop jar carries them, with their OFL texts, under `com/horizonloop/desktop/fonts` (see HzDesktopFonts).
+ */
+val desktopFonts = tasks.register<Sync>("desktopFonts") {
+    from(rootProject.layout.projectDirectory.dir("../fonts/desktop")) {
+        include("*.ttf", "*.txt")
+    }
+    into(layout.buildDirectory.dir("generated/desktopFonts/com/horizonloop/desktop/fonts"))
+}
 
-    testImplementation(bom)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.activity.compose)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+kotlin.sourceSets.named("desktopMain") {
+    resources.srcDir(desktopFonts.map { layout.buildDirectory.dir("generated/desktopFonts").get() })
 }

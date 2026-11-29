@@ -1,3 +1,4 @@
+#if os(iOS)
 import HorizonMobile
 import SwiftUI
 
@@ -145,3 +146,4 @@ struct ComponentsScreen: View {
         .background(theme.colors.bg.ignoresSafeArea())
     }
 }
+#endif

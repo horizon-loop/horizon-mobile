@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// The 32pt lead tile of a row (radius 10, 18pt icon), tinted by tone. `large` is the 44pt sheet header tile (r14).
@@ -251,3 +252,4 @@ public struct HzLargeTitle: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+#endif
