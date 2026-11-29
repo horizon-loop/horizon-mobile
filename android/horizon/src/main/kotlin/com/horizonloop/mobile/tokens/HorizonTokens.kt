@@ -267,6 +267,11 @@ object HzTokens {
         val sectionLabel = HzTypeStyle(HzFontFamily.Mono, 12.sp, 16.sp, FontWeight(500), 0.72.sp, true)
         val code = HzTypeStyle(HzFontFamily.Mono, 13.sp, 20.sp, FontWeight(400), 0.sp, false)
         val codeLarge = HzTypeStyle(HzFontFamily.Mono, 15.sp, 22.sp, FontWeight(500), 0.sp, false)
+        val buttonSmall = HzTypeStyle(HzFontFamily.Sans, 14.sp, 20.sp, FontWeight(600), 0.sp, false)
+        val badge = HzTypeStyle(HzFontFamily.Sans, 11.sp, 18.sp, FontWeight(600), 0.sp, false)
+        val navTitleStacked = HzTypeStyle(HzFontFamily.Sans, 16.sp, 20.sp, FontWeight(600), 0.sp, false)
+        val navSubtitle = HzTypeStyle(HzFontFamily.Sans, 12.sp, 16.sp, FontWeight(400), 0.sp, false)
+        val subheadStrong = HzTypeStyle(HzFontFamily.Sans, 15.sp, 20.sp, FontWeight(500), 0.sp, false)
     }
     object Space {
         val xxs: Dp = 2.dp
@@ -298,6 +303,17 @@ object HzTokens {
         val tabBar: Dp = 64.dp
         val tabBarInset: Dp = 16.dp
         val tabBarPadding: Dp = 6.dp
+        val tabBarGap: Dp = 4.dp
+        val segmentedPadding: Dp = 3.dp
+        val segmentedGap: Dp = 2.dp
+        val composer: Dp = 60.dp
+        val composerPadding: Dp = 8.dp
+        val actionBar: Dp = 68.dp
+        val actionBarPadding: Dp = 8.dp
+        val toast: Dp = 52.dp
+        val badge: Dp = 18.dp
+        val dot: Dp = 6.dp
+        val leadLarge: Dp = 44.dp
         val switchWidth: Dp = 38.dp
         val switchHeight: Dp = 22.dp
         val switchPadding: Dp = 3.dp
@@ -322,6 +338,7 @@ object HzTokens {
         val bubbleTail: Dp = 6.dp
         val code: Dp = 14.dp
         val pill: Dp = 999.dp
+        val leadLarge: Dp = 14.dp
     }
     object Motion {
         const val fastMs = 120

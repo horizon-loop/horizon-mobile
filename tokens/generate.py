@@ -190,7 +190,7 @@ def swift(tok):
                 f"            drops: [{', '.join(sh(s) for s in d['drops'])}])")
         L.append(",\n".join(parts))
         L.append("    )")
-    L.append("    public enum Type {")
+    L.append("    public enum Typography {  // `Type` is reserved in Swift (`X.Type` is the metatype)")
     for n, t in tok["type"].items():
         L.append(f"        public static let {n} = HzTypeStyle(family: .{t['font']}, size: {t['size']}, lineHeight: {t['line']}, "
                  f"weight: {t['weight']}, tracking: {t['tracking']}, uppercase: {str(t.get('uppercase', False)).lower()})")

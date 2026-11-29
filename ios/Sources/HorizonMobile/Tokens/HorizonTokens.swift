@@ -245,7 +245,7 @@ public enum HzTokens {
             inner: [],
             drops: [HzShadow(x: 0, y: -1, blur: 0, spread: 0, color: Color(.sRGB, red: 0.1039, green: 0.1135, blue: 0.1323, opacity: 0.060)), HzShadow(x: 0, y: -12, blur: 40, spread: 0, color: Color(.sRGB, red: 0.1039, green: 0.1135, blue: 0.1323, opacity: 0.140))])
     )
-    public enum Type {
+    public enum Typography {  // `Type` is reserved in Swift (`X.Type` is the metatype)
         public static let largeTitle = HzTypeStyle(family: .sans, size: 32, lineHeight: 38, weight: 700, tracking: -0.64, uppercase: false)
         public static let title = HzTypeStyle(family: .sans, size: 22, lineHeight: 28, weight: 700, tracking: -0.22, uppercase: false)
         public static let navTitle = HzTypeStyle(family: .sans, size: 17, lineHeight: 22, weight: 600, tracking: 0, uppercase: false)
@@ -260,6 +260,11 @@ public enum HzTokens {
         public static let sectionLabel = HzTypeStyle(family: .mono, size: 12, lineHeight: 16, weight: 500, tracking: 0.72, uppercase: true)
         public static let code = HzTypeStyle(family: .mono, size: 13, lineHeight: 20, weight: 400, tracking: 0, uppercase: false)
         public static let codeLarge = HzTypeStyle(family: .mono, size: 15, lineHeight: 22, weight: 500, tracking: 0, uppercase: false)
+        public static let buttonSmall = HzTypeStyle(family: .sans, size: 14, lineHeight: 20, weight: 600, tracking: 0, uppercase: false)
+        public static let badge = HzTypeStyle(family: .sans, size: 11, lineHeight: 18, weight: 600, tracking: 0, uppercase: false)
+        public static let navTitleStacked = HzTypeStyle(family: .sans, size: 16, lineHeight: 20, weight: 600, tracking: 0, uppercase: false)
+        public static let navSubtitle = HzTypeStyle(family: .sans, size: 12, lineHeight: 16, weight: 400, tracking: 0, uppercase: false)
+        public static let subheadStrong = HzTypeStyle(family: .sans, size: 15, lineHeight: 20, weight: 500, tracking: 0, uppercase: false)
     }
     public enum Space {
         public static let xxs: CGFloat = 2
@@ -291,6 +296,17 @@ public enum HzTokens {
         public static let tabBar: CGFloat = 64
         public static let tabBarInset: CGFloat = 16
         public static let tabBarPadding: CGFloat = 6
+        public static let tabBarGap: CGFloat = 4
+        public static let segmentedPadding: CGFloat = 3
+        public static let segmentedGap: CGFloat = 2
+        public static let composer: CGFloat = 60
+        public static let composerPadding: CGFloat = 8
+        public static let actionBar: CGFloat = 68
+        public static let actionBarPadding: CGFloat = 8
+        public static let toast: CGFloat = 52
+        public static let badge: CGFloat = 18
+        public static let dot: CGFloat = 6
+        public static let leadLarge: CGFloat = 44
         public static let switchWidth: CGFloat = 38
         public static let switchHeight: CGFloat = 22
         public static let switchPadding: CGFloat = 3
@@ -315,6 +331,7 @@ public enum HzTokens {
         public static let bubbleTail: CGFloat = 6
         public static let code: CGFloat = 14
         public static let pill: CGFloat = 999
+        public static let leadLarge: CGFloat = 14
     }
     public enum Motion {
         public static let fast: Double = 0.12

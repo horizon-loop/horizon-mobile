@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HorizonGallery" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hz_bg</item>
+    </style>
+    <color name="hz_bg">#FF0C0C0D</color>
+</resources>

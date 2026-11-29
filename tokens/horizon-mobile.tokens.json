@@ -118,6 +118,41 @@
    "line": 22,
    "weight": 500,
    "tracking": 0
+  },
+  "buttonSmall": {
+   "font": "sans",
+   "size": 14,
+   "line": 20,
+   "weight": 600,
+   "tracking": 0
+  },
+  "badge": {
+   "font": "sans",
+   "size": 11,
+   "line": 18,
+   "weight": 600,
+   "tracking": 0
+  },
+  "navTitleStacked": {
+   "font": "sans",
+   "size": 16,
+   "line": 20,
+   "weight": 600,
+   "tracking": 0
+  },
+  "navSubtitle": {
+   "font": "sans",
+   "size": 12,
+   "line": 16,
+   "weight": 400,
+   "tracking": 0
+  },
+  "subheadStrong": {
+   "font": "sans",
+   "size": 15,
+   "line": 20,
+   "weight": 500,
+   "tracking": 0
   }
  },
  "space": {
@@ -150,6 +185,17 @@
   "tabBar": 64,
   "tabBarInset": 16,
   "tabBarPadding": 6,
+  "tabBarGap": 4,
+  "segmentedPadding": 3,
+  "segmentedGap": 2,
+  "composer": 60,
+  "composerPadding": 8,
+  "actionBar": 68,
+  "actionBarPadding": 8,
+  "toast": 52,
+  "badge": 18,
+  "dot": 6,
+  "leadLarge": 44,
   "switchWidth": 38,
   "switchHeight": 22,
   "switchPadding": 3,
@@ -173,7 +219,8 @@
   "bubble": 20,
   "bubbleTail": 6,
   "code": 14,
-  "pill": 999
+  "pill": 999,
+  "leadLarge": 14
  },
  "motion": {
   "fastMs": 120,
