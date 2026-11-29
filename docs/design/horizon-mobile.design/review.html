@@ -42,6 +42,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/22px var(--font
 .lead{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--hover);color:var(--fg)}
 .lead.ok{background:var(--ok-tint);color:var(--ok-fg)}.lead.risk{background:var(--risk-tint);color:var(--risk-fg)}
 .lead.acc{background:var(--accent-tint);color:var(--accent-text)}.lead.ai{background:var(--ai-tint);color:var(--ai2)}
+/* tints carry no ring: the button variant classes (.acc, .ai) must not lend their fill shadow to tiles and tags */
+.lead.acc,.lead.ai,.tag.acc{box-shadow:none}
 .chev{color:var(--muted)}
 /* sunken track + raised thumb */
 .seg{display:flex;gap:2px;padding:3px;height:40px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
