@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
@@ -711,3 +712,4 @@ private struct HzMarkdownTable: View {
             .frame(maxWidth: .infinity, alignment: a == .center ? .center : a == .right ? .trailing : .leading)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -282,3 +283,4 @@ extension View {
             .accessibilityLabel(region.rawValue)
     }
 }
+#endif

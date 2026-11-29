@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -238,3 +239,4 @@ extension HzChatThread where Empty == HzChatEmptyState, Footer == EmptyView {
                   onFeedback: onFeedback, footer: { EmptyView() })
     }
 }
+#endif

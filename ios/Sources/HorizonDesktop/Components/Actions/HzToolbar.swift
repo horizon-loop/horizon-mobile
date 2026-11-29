@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -251,3 +252,4 @@ public struct HzToolbarSearch: View {
         .accessibilityLabel(placeholder)
     }
 }
+#endif

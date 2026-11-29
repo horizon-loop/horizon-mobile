@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 
 // In-window overlay layer for menus, popovers, select lists, tooltips and dialogs. A trigger publishes what it wants
@@ -273,3 +274,4 @@ struct HzAnchoredLayout: Layout {
         }
     }
 }
+#endif

@@ -1,1 +1,15 @@
 __pycache__/
+# SwiftPM (Package.swift is at the root; the shared schemes in .swiftpm/xcode/xcshareddata are tracked)
+/.build/
+/.swiftpm/configuration/
+/.swiftpm/xcode/package.xcworkspace/
+/.swiftpm/xcode/xcuserdata/
+/Package.resolved
+# Samples
+/samples/**/build/
+/samples/**/.gradle/
+/samples/**/.kotlin/
+/samples/**/.build/
+/samples/**/.swiftpm/
+/samples/**/local.properties
+xcuserdata/

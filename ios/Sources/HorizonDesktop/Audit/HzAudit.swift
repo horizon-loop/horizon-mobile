@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 
 // Padding audit for the desktop kit: the measurable half of the HorizonUI padding rules (P2–P6), ported from
@@ -209,3 +210,4 @@ public enum HzPaddingAudit {
         return out
     }
 }
+#endif

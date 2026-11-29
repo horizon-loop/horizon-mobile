@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -212,3 +213,4 @@ private struct PopoverSamples: View {
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 }
+#endif

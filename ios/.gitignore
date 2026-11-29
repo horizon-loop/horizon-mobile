@@ -1,7 +1,4 @@
 /build/
-/.build/
 /Gallery/Gallery.xcodeproj/
 /GalleryMac/GalleryMac.xcodeproj/
-/.swiftpm/xcode/package.xcworkspace/
-/.swiftpm/xcode/xcuserdata/
 xcuserdata/

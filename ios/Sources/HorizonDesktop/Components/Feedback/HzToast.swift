@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import Observation
 import SwiftUI
@@ -470,3 +471,4 @@ extension FocusedValues {
         set { self[HzToastFocusKey.self] = newValue }
     }
 }
+#endif

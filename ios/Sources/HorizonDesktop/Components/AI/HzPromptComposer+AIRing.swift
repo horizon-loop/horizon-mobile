@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -25,3 +26,4 @@ extension View {
         })
     }
 }
+#endif

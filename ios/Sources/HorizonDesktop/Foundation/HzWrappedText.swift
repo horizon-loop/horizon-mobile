@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
@@ -117,3 +118,4 @@ private struct HzExactWidth: Layout {
         subviews.first?.place(at: bounds.origin, proposal: .unspecified)
     }
 }
+#endif

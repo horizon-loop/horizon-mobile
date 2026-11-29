@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -101,3 +102,4 @@ extension View {
         environment(\.hzDesktopSizes, .of(density))
     }
 }
+#endif

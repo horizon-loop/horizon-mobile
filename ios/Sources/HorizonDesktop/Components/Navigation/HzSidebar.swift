@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -336,3 +337,4 @@ public struct HzSidebar<Header: View, Footer: View>: View {
         return .handled
     }
 }
+#endif

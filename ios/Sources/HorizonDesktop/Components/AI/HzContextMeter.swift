@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -218,3 +219,4 @@ struct HzContextRing: View {
         .accessibilityHidden(true)
     }
 }
+#endif

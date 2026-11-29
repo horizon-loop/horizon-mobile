@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -58,3 +59,4 @@ extension HzToolRunData {
                                         result: HzToolRunData.demoEditDiff, resultKind: .diff, status: .success,
                                         durationMs: 340)
 }
+#endif

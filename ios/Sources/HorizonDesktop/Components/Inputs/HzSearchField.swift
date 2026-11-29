@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -126,3 +127,4 @@ public struct HzSearchField: View {
         .accessibilityAction { onOpen(HzSearchFieldLogic.clickQuery) }
     }
 }
+#endif

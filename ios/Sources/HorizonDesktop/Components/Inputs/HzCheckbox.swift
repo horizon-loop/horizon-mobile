@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -131,3 +132,4 @@ private struct HzCheckMark: View {
         }
     }
 }
+#endif

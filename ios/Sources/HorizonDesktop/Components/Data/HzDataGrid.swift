@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -651,3 +652,4 @@ struct HzSkeletonBar: View {
         }
     }
 }
+#endif

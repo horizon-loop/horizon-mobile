@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -264,3 +265,4 @@ public struct HzSettingsLayout<Content: View>: View {
         .hzAuditTag("settings.footer")
     }
 }
+#endif

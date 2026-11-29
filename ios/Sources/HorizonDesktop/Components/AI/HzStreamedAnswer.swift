@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -94,3 +95,4 @@ public struct HzStreamedAnswer: View {
         }
     }
 }
+#endif

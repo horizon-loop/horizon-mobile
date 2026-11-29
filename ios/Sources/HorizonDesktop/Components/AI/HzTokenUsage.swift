@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -102,3 +103,4 @@ public struct HzTokenUsage: View {
         .frame(maxWidth: 384) // web: max-w-sm
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -193,3 +194,4 @@ struct Inline: Layout {
         return lines.filter { !$0.items.isEmpty }
     }
 }
+#endif

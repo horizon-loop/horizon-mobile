@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -239,3 +240,4 @@ private struct DashboardRow: Layout {
                           proposal: ProposedViewSize(width: b, height: bounds.height))
     }
 }
+#endif

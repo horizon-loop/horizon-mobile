@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -288,3 +289,4 @@ struct HzTabCounter: View {
             .background(Capsule().fill(theme.colors.hover2))
     }
 }
+#endif

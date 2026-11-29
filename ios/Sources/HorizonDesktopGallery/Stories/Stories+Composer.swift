@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -87,3 +88,4 @@ private struct ModelPickerSample: View {
         HzModelPicker(selection: $selection, isPresented: $open, compact: compact)
     }
 }
+#endif

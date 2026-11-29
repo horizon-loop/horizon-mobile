@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -79,3 +80,4 @@ public struct HzStat: View {
         .accessibilityElement(children: .combine)
     }
 }
+#endif

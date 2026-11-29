@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything; the window background is Horizon's light `bg` to avoid a flash on start. -->
+    <style name="Theme.HorizonSample" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hz_bg</item>
+    </style>
+    <color name="hz_bg">#FFF2F3F4</color>
+</resources>

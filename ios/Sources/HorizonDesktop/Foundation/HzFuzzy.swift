@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// A fuzzy match of a query in a text (web `FuzzyMatch`): its score and the matched character spans.
@@ -86,3 +87,4 @@ public enum HzFuzzy {
         return ranges
     }
 }
+#endif

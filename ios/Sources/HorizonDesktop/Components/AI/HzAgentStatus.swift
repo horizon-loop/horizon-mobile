@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -164,3 +165,4 @@ public struct HzAgentStatus: View {
             .background(Circle().fill(theme.colors.surface).padding(-2))
     }
 }
+#endif

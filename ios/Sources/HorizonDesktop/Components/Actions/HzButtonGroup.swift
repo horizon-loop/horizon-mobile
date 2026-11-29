@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -245,3 +246,4 @@ public struct HzSegmentedControl<Value: Hashable>: View {
         }
     }
 }
+#endif

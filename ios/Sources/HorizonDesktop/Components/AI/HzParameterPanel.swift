@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -179,3 +180,4 @@ public struct HzParameterPanel: View {
         }), size: .sm)
     }
 }
+#endif

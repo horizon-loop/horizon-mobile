@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
@@ -187,4 +188,5 @@ private struct HzSecondaryClickCatcher: NSViewRepresentable {
         }
     }
 }
+#endif
 #endif

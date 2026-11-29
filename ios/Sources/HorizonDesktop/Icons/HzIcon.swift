@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -71,3 +72,4 @@ struct HzPointSnap: Layout {
                               proposal: ProposedViewSize(bounds.size))
     }
 }
+#endif

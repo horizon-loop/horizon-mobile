@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// A slash command offered when a line starts with "/" (web `SlashCommand`): its name (without the slash), a
@@ -313,3 +314,4 @@ public struct HzPromptComposerLogic: Equatable, Sendable {
         return .ignored
     }
 }
+#endif

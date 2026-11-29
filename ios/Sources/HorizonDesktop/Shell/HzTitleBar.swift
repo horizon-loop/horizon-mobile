@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 #if canImport(AppKit)
@@ -321,3 +322,4 @@ extension HzTitleBar where RunWidget == EmptyView, Actions == EmptyView {
                   actions: { EmptyView() })
     }
 }
+#endif

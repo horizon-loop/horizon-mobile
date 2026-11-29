@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -309,3 +310,4 @@ struct DepthPage: View {
             .hzBoxShadow(shadows, fill: fill, in: RoundedRectangle(cornerRadius: T.Radius.control))
     }
 }
+#endif

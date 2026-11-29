@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 packages:
   HorizonMobile:
-    path: ..
+    path: ../..
 targets:
   Gallery:
     type: application

@@ -1,3 +1,4 @@
+#if os(macOS)
 import Observation
 import SwiftUI
 
@@ -138,3 +139,4 @@ private struct HzFocusScopeItem: ViewModifier {
         if isEnabled { scope.register(id, origin: origin, isField: isField) } else { scope.unregister(id) }
     }
 }
+#endif

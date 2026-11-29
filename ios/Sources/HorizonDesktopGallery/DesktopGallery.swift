@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonDesktop
 import SwiftUI
 
@@ -268,3 +269,4 @@ private struct DesktopGalleryDetail: View {
         .background(theme.colors.canvas)
     }
 }
+#endif

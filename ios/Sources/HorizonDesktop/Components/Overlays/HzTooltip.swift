@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -84,3 +85,4 @@ private struct HzTooltipModifier: ViewModifier {
             }
     }
 }
+#endif

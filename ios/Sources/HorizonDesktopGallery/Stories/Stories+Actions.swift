@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -332,3 +333,4 @@ struct SplitButtonRows: View {
         }
     }
 }
+#endif

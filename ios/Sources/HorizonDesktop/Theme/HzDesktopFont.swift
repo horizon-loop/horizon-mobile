@@ -1,9 +1,10 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
 
-/// Inter and JetBrains Mono (the web's faces, static TTFs, OFL 1.1), bundled as package resources (`Fonts/`, from
-/// `fonts/desktop`) and registered for the process on first use.
+/// Inter and JetBrains Mono (the web's faces, static TTFs, OFL 1.1), bundled as package resources (`Fonts/`, the one
+/// copy, which the Gradle build also reads) and registered for the process on first use.
 public enum HzDesktopFonts {
     /// Registers every bundled TTF. Idempotent; a missing face traps (no silent system-font fallback).
     public static func register() { _ = registration }
@@ -166,3 +167,4 @@ struct HzCSSLineBox: Layout {
                     proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }
+#endif

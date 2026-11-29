@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -199,3 +200,4 @@ private struct NoOptionsPage: View {
             .foregroundStyle(theme.colors.fgMuted)
     }
 }
+#endif

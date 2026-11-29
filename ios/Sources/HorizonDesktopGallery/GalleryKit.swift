@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -152,3 +153,4 @@ extension HzDesktopTextStyle {
     static let base = HzDesktopTextStyle(T.Typography.base)
     static let md = HzDesktopTextStyle(T.Typography.md)
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -338,3 +339,4 @@ extension HzChatMessageData {
                           createdAt: "10:42", model: "Apollo Deep"),
     ]
 }
+#endif

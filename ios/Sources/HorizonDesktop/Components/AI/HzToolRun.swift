@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -378,3 +379,4 @@ extension HzToolRunData {
     +        ?: throw MissingRateException(invoice.currency)
     """
 }
+#endif

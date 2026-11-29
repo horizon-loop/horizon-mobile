@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
@@ -256,3 +257,4 @@ extension View {
         environment(\.hzStaticRendering, isStatic)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -278,3 +279,4 @@ public struct HzFormField<Content: View>: View {
         }
     }
 }
+#endif

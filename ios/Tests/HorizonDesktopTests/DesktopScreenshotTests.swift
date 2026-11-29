@@ -8,8 +8,8 @@ import XCTest
 ///   - every reference story at its manifest crop size, as `<story-id>-<theme>.png` (score them with
 ///     `python3 tools/compare.py --desktop ios/build/hz-desktop-shots --out <dir>`);
 ///   - every token page 1280 wide at its natural height, as `<page>-<theme>.png`.
-/// Run: `cd ios && xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'`. To render only some stories,
-/// pass id prefixes: `TEST_RUNNER_HZ_STORY=button,key xcodebuild test …`.
+/// Run from the repository root: `xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'`. To render
+/// only some stories, pass id prefixes: `TEST_RUNNER_HZ_STORY=button,key xcodebuild test …`.
 @MainActor
 final class DesktopScreenshotTests: XCTestCase {
     static let iosDirectory = URL(fileURLWithPath: #filePath)

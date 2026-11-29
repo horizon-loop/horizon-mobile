@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -399,3 +400,4 @@ final class HzPermissionChordWatch {
         monitor = nil
     }
 }
+#endif

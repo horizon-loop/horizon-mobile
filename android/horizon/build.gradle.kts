@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.maven.publish)
+    alias(libs.plugins.dokka)
 }
 
 /**
@@ -26,7 +28,14 @@ kotlin {
         }
     }
 
-    jvm("desktop")
+    // Published bytecode for Java 17 (class version 61) and only JDK 17 APIs (`-Xjdk-release`), so desktop apps on
+    // JDK 17+ can use it; the build itself and the gallery run on JDK / JBR 21.
+    jvm("desktop") {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.add("-Xjdk-release=17")
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -34,8 +43,9 @@ kotlin {
             api(libs.compose.mp.ui)
         }
         androidMain.dependencies {
-            val bom = project.dependencies.platform(libs.androidx.compose.bom)
-            implementation(bom)
+            // api, so the published API variant (the consumer's compile classpath) carries the BOM's versions for
+            // the versionless androidx.compose dependencies below, not only the runtime variant.
+            api(project.dependencies.platform(libs.androidx.compose.bom))
             api(libs.androidx.compose.foundation)
             api(libs.androidx.compose.ui)
             api(libs.androidx.compose.ui.graphics)
@@ -64,8 +74,9 @@ kotlin {
 }
 
 /**
- * Geist lives once, in `fonts/geist` at the repository root. Android font resources need lowercase snake-case
- * names, so this task copies the TTFs into a generated res directory that AGP adds to the Android variant.
+ * Geist lives once, in the Swift package's `ios/Sources/HorizonMobile/Fonts` (SwiftPM needs real files inside the
+ * target). Android font resources need lowercase snake-case names, so this task copies the TTFs into a generated res
+ * directory that AGP adds to the Android variant.
  */
 abstract class GeistFontsTask : DefaultTask() {
     @get:InputDirectory
@@ -87,7 +98,7 @@ abstract class GeistFontsTask : DefaultTask() {
 }
 
 val geistFonts = tasks.register<GeistFontsTask>("geistFonts") {
-    fontDir.set(rootProject.layout.projectDirectory.dir("../fonts/geist"))
+    fontDir.set(rootProject.layout.projectDirectory.dir("../ios/Sources/HorizonMobile/Fonts"))
     resDir.set(layout.buildDirectory.dir("generated/geist/res"))
 }
 
@@ -98,11 +109,11 @@ androidComponents {
 }
 
 /**
- * Inter and JetBrains Mono live once, in `fonts/desktop` at the repository root (shared with the Swift package).
- * The desktop jar carries them, with their OFL texts, under `com/horizonloop/desktop/fonts` (see HzDesktopFonts).
+ * Inter and JetBrains Mono live once, in the Swift package's `ios/Sources/HorizonDesktop/Fonts`. The desktop jar
+ * carries them, with their OFL texts, under `com/horizonloop/desktop/fonts` (see HzDesktopFonts).
  */
 val desktopFonts = tasks.register<Sync>("desktopFonts") {
-    from(rootProject.layout.projectDirectory.dir("../fonts/desktop")) {
+    from(rootProject.layout.projectDirectory.dir("../ios/Sources/HorizonDesktop/Fonts")) {
         include("*.ttf", "*.txt")
     }
     into(layout.buildDirectory.dir("generated/desktopFonts/com/horizonloop/desktop/fonts"))
@@ -110,4 +121,58 @@ val desktopFonts = tasks.register<Sync>("desktopFonts") {
 
 kotlin.sourceSets.named("desktopMain") {
     resources.srcDir(desktopFonts.map { layout.buildDirectory.dir("generated/desktopFonts").get() })
+}
+
+dokka {
+    moduleName.set("horizon-compose")
+}
+
+/**
+ * Published as `com.horizonloop:horizon-compose` (docs/RELEASING.md): the root module's Gradle metadata points
+ * Android consumers at `horizon-compose-android` (AAR) and JVM consumers at `horizon-compose-desktop` (jar), so an
+ * app adds the one root coordinate. GROUP and VERSION_NAME come from `android/gradle.properties`. Sources jars come
+ * from KMP, the javadoc jar from Dokka (HTML). The Central Portal upload needs `mavenCentralUsername` and
+ * `mavenCentralPassword` (a portal user token); `publishAndReleaseToMavenCentral` uploads and releases (the release
+ * workflow), `publishToMavenCentral` only uploads for review in the portal. Signing uses the in-memory key from
+ * `signingInMemoryKey` (+ `signingInMemoryKeyPassword`), which the release workflow passes; without one (local
+ * `publishToMavenLocal`, CI) the artifacts are left unsigned, and the portal rejects an unsigned upload.
+ */
+mavenPublishing {
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+    // groupId and version: the plugin reads GROUP and VERSION_NAME itself.
+    coordinates(artifactId = "horizon-compose")
+    pom {
+        name.set("Horizon Compose")
+        description.set(
+            "HorizonUI for Jetpack Compose (Horizon Mobile, Android) and Compose Desktop (macOS, Windows, Linux).",
+        )
+        inceptionYear.set("2026")
+        url.set("https://github.com/horizon-loop/horizon-native")
+        licenses {
+            license {
+                name.set("Apache-2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
+            }
+            license {
+                name.set("OFL-1.1")
+                url.set("https://openfontlicense.org/open-font-license-official-text/")
+                distribution.set("repo")
+                comments.set("The bundled Geist, Inter and JetBrains Mono fonts.")
+            }
+        }
+        developers {
+            developer {
+                id.set("horizonloop")
+                name.set("HorizonLoop SRL")
+                url.set("https://horizonloop.com")
+            }
+        }
+        scm {
+            url.set("https://github.com/horizon-loop/horizon-native")
+            connection.set("scm:git:https://github.com/horizon-loop/horizon-native.git")
+            developerConnection.set("scm:git:ssh://git@github.com/horizon-loop/horizon-native.git")
+        }
+    }
 }

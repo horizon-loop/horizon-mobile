@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
@@ -179,3 +180,4 @@ private struct HzAIShimmer: ViewModifier {
         }
     }
 }
+#endif

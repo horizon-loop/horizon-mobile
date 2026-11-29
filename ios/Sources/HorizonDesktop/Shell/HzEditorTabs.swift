@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -349,3 +350,4 @@ public struct HzPathBar: View {
         .accessibilityLabel("Code path: " + segments.map(\.label).joined(separator: ", "))
     }
 }
+#endif

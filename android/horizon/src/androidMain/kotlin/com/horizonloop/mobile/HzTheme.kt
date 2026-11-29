@@ -22,7 +22,10 @@ import com.horizonloop.mobile.tokens.HzFontFamily
 import com.horizonloop.mobile.tokens.HzTokens
 import com.horizonloop.mobile.tokens.HzTypeStyle
 
-/** Geist, bundled from `fonts/geist` (see the `geistFonts` task). No system fallback: a missing file fails the build. */
+/**
+ * Geist, bundled from `ios/Sources/HorizonMobile/Fonts` (see the `geistFonts` task). No system fallback: a missing
+ * file fails the build.
+ */
 val GeistSans = FontFamily(
     Font(R.font.geist_regular, FontWeight.Normal),
     Font(R.font.geist_medium, FontWeight.Medium),

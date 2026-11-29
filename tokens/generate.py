@@ -553,7 +553,8 @@ def desktop_swift(d):
                 + ["", "    /// Every token with its CSS name, in source order.", f"    public var all: [(String, {typ})] {{", "        ["]
                 + [f'            ("{f}", {ident(f, "elevation")}),' for f in fields] + ["        ]", "    }", "}", ""])
 
-    L = [f"// {DESKTOP_HEADER}", "", "import HorizonCore", "import SwiftUI", ""]
+    # macOS only: on iOS the HorizonDesktop target compiles empty, like HorizonMobile's code on macOS.
+    L = [f"// {DESKTOP_HEADER}", "", "#if os(macOS)", "import HorizonCore", "import SwiftUI", ""]
     L += struct("HzDesktopColors", "One theme's colours (web `--color-hz-*`).", color_names, "Color")
     L += struct("HzDesktopShadows", "One theme's shadow tokens (web `--hz-shadow-*`; `1`...`4` are elevation1...4), each a "
                 "list of `HzShadowLayer` in CSS order (the first paints on top).", shadow_names, "[HzShadowLayer]")
@@ -637,7 +638,7 @@ def desktop_swift(d):
     L += [f"        public static let {ident(n, 'd')}: Double = {num(v / 1000)}" for n, v in d["duration"].items()]
     L += [f"        public static let {ident(n)} = HzCubicBezier(x1: {num(v[0])}, y1: {num(v[1])}, x2: {num(v[2])}, y2: {num(v[3])})"
           for n, v in d["easing"].items()]
-    L += ["    }", "}", ""]
+    L += ["    }", "}", "#endif", ""]
     return "\n".join(L)
 
 

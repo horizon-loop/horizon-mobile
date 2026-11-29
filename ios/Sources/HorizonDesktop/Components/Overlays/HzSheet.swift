@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -224,3 +225,4 @@ private struct HzSheetCover<Panel: View>: View {
             }
     }
 }
+#endif

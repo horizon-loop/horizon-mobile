@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -326,3 +327,4 @@ final class HzTextAreaNSTextView: NSTextView {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 #if canImport(AppKit)
 import AppKit
@@ -233,4 +234,5 @@ struct HzWindowReader: NSViewRepresentable {
     }
 }
 
+#endif
 #endif

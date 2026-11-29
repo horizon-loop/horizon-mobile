@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -538,3 +539,4 @@ struct HzFlowNodeView: View {
         .accessibilityValue([node.detail, node.status.label].compactMap { $0 }.joined(separator: ", "))
     }
 }
+#endif

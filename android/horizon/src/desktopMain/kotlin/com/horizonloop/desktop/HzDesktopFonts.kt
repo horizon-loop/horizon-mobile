@@ -7,8 +7,8 @@ import androidx.compose.ui.text.platform.Font
 
 /**
  * The web's type for desktop: Inter (400–700) and JetBrains Mono (400, 500), static faces, SIL OFL 1.1. The TTFs
- * live once in `fonts/desktop` at the repository root; the build copies them (and their licences) onto the
- * classpath under [DIR].
+ * live once in the Swift package's `ios/Sources/HorizonDesktop/Fonts`; the build copies them (and their licences)
+ * onto the classpath under [DIR].
  */
 object HzDesktopFonts {
     /** Classpath directory of the bundled faces and their OFL texts. */

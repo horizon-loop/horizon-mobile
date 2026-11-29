@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import SwiftUI
 
@@ -232,3 +233,4 @@ public enum HzCodeDemo {
     public static let caretLine = 11
     public static let breakpoints: Set<Int> = [8]
 }
+#endif

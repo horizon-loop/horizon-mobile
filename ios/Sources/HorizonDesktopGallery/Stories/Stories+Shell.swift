@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -220,3 +221,4 @@ private struct SplitPaneDemo: View {
         .clipShape(RoundedRectangle(cornerRadius: T.Radius.field))
     }
 }
+#endif

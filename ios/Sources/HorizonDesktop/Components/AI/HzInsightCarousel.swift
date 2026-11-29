@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -166,3 +167,4 @@ struct HzEqualColumns: Layout {
         }
     }
 }
+#endif

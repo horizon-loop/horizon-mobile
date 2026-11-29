@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -173,3 +174,4 @@ private struct SidebarDemo: View {
         }
     }
 }
+#endif

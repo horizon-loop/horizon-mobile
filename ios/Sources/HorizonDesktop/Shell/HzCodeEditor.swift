@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
@@ -307,3 +308,4 @@ public struct HzCodeHint {
         self.content = AnyView(content().accessibilityHidden(true))
     }
 }
+#endif

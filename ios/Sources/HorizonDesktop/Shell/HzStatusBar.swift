@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -187,3 +188,4 @@ public struct HzStatusBarDefaultItems: View {
         HzStatusBarItem(HzStatusBarDemo.agent) { HzStatusDot(.idle, pulse: false) }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -325,3 +326,4 @@ struct HzTypeahead {
         return rotated.first { $0.label.lowercased().hasPrefix(search) }?.value
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -259,3 +260,4 @@ extension HzDockPanel where Actions == EmptyView {
                   actions: { EmptyView() }, content: content, onHide: onHide)
     }
 }
+#endif

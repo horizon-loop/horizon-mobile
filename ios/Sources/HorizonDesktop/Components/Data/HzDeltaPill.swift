@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -91,3 +92,4 @@ public struct HzDeltaPill: View {
             .compactMap { $0 }.joined(separator: " "))
     }
 }
+#endif

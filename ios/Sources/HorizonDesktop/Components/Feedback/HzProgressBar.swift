@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -206,3 +207,4 @@ private struct HzRingPulse: ViewModifier {
         }
     }
 }
+#endif

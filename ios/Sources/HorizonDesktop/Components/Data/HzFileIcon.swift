@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -112,3 +113,4 @@ public struct HzFileIcon: View {
         .accessibilityHidden(true)
     }
 }
+#endif

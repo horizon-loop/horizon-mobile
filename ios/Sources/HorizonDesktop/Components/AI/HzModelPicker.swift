@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -267,3 +268,4 @@ struct HzModelMeter: View {
         .accessibilityLabel("\(label) \(value) of 3")
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -207,3 +208,4 @@ public struct HzSlider: View {
         if next != values { values = next }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -438,3 +439,4 @@ public enum HzTreeKeyboard {
         return order.first { $0.label.lowercased().hasPrefix(typed) }?.id
     }
 }
+#endif

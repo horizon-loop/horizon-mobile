@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -221,3 +222,4 @@ public struct HzKbd: View {
         .accessibilityLabel(keys.joined(separator: " "))
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -155,3 +156,4 @@ public struct HzTerminal: View {
         .frame(minHeight: 16, alignment: .topLeading) // web: min-h-4, an empty line still takes room
     }
 }
+#endif

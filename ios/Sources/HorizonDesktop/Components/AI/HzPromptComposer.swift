@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -551,3 +552,4 @@ struct AnyInsettableShape: InsettableShape {
         return copy
     }
 }
+#endif

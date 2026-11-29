@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -103,3 +104,4 @@ extension DesktopStories {
         ]
     }
 }
+#endif

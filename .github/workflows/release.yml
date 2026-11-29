@@ -1,0 +1,113 @@
+name: Release
+
+# Push a tag vX.Y.Z (X.Y.Z = VERSION_NAME in android/gradle.properties): publishes com.horizonloop:horizon-compose to
+# Maven Central and checks that SwiftPM resolves the same tag. docs/RELEASING.md has the one-time setup.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Tag matches VERSION_NAME
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^VERSION_NAME=//p' android/gradle.properties)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match VERSION_NAME=$version in android/gradle.properties"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  maven-central:
+    name: Publish to Maven Central
+    needs: version
+    runs-on: ubuntu-24.04
+    environment: release
+    defaults:
+      run:
+        working-directory: android
+    env:
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Secrets are set
+        run: |
+          missing=""
+          for name in ORG_GRADLE_PROJECT_mavenCentralUsername ORG_GRADLE_PROJECT_mavenCentralPassword \
+                      ORG_GRADLE_PROJECT_signingInMemoryKey ORG_GRADLE_PROJECT_signingInMemoryKeyPassword; do
+            [ -n "${!name}" ] || missing="$missing ${name#ORG_GRADLE_PROJECT_}"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release secrets for:$missing (see docs/RELEASING.md)"
+            exit 1
+          fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - name: Publish and release (signed)
+        run: ./gradlew :horizon:publishAndReleaseToMavenCentral
+
+  swiftpm:
+    name: SwiftPM resolves the tag
+    needs: version
+    runs-on: macos-26
+    steps:
+      # The way apps add it: a multiplatform target takes both products; each compiles empty on the other platform.
+      - name: Build a package that depends on this tag by URL (macOS and iOS)
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          mkdir -p consumer/Sources/Consumer && cd consumer
+          cat > Package.swift <<EOF
+          // swift-tools-version: 5.9
+          import PackageDescription
+
+          let package = Package(
+              name: "Consumer",
+              platforms: [.iOS(.v17), .macOS(.v14)],
+              dependencies: [.package(url: "$REPO", exact: "$VERSION")],
+              targets: [
+                  .target(name: "Consumer", dependencies: [
+                      .product(name: "HorizonDesktop", package: "horizon-native"),
+                      .product(name: "HorizonMobile", package: "horizon-native"),
+                  ]),
+              ]
+          )
+          EOF
+          cat > Sources/Consumer/Consumer.swift <<'EOF'
+          #if os(macOS)
+          import HorizonDesktop
+
+          public let theme = HzDesktopTheme.light
+          #else
+          import HorizonMobile
+          import SwiftUI
+
+          public let button = HzButton("Start") {}
+          #endif
+          EOF
+          swift package resolve
+          swift build
+          xcodebuild build -scheme Consumer-Package -destination 'generic/platform=iOS Simulator'

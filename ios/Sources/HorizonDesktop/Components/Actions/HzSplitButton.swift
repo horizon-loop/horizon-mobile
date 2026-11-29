@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -58,3 +59,4 @@ public struct HzSplitButton: View {
         .accessibilityHidden(true)
     }
 }
+#endif

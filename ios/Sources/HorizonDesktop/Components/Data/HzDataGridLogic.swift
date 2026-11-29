@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import SwiftUI
 
@@ -168,3 +169,4 @@ public enum HzDataGridLogic {
         return out
     }
 }
+#endif

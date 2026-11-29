@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -569,3 +570,4 @@ private struct HzCommandPaletteStage<Content: View>: View {
             .frame(width: host.width, height: host.height, alignment: .top)
     }
 }
+#endif

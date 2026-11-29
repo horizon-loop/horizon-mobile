@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -82,3 +83,4 @@ public struct HzAvatar: View {
         .accessibilityLabel(name)
     }
 }
+#endif

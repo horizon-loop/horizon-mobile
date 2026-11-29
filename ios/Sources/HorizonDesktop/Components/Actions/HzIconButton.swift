@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 
 /// The variants an icon button takes (web `IconButton` `variant`).
@@ -75,3 +76,4 @@ extension HzIconButton: HzGroupableButton {
         return copy
     }
 }
+#endif

@@ -6,7 +6,7 @@ options:
   createIntermediateGroups: true
 packages:
   HorizonNative:
-    path: ..
+    path: ../..
 targets:
   GalleryMac:
     type: application

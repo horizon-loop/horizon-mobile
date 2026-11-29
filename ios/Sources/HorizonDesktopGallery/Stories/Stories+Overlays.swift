@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import HorizonDesktop
 import SwiftUI
@@ -285,3 +286,4 @@ private struct TabsSample: View {
         }
     }
 }
+#endif

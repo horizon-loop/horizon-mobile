@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -552,3 +553,4 @@ private struct HzAtLeastProposedWidth: Layout {
                     proposal: ProposedViewSize(width: max(bounds.width, ideal.width), height: bounds.height))
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -200,3 +201,4 @@ private struct HzDialogModifier<Panel: View>: ViewModifier {
                        modality: .scrim(dismissible: isDismissible), order: 100, content: panel)
     }
 }
+#endif

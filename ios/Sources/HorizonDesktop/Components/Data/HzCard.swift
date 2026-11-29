@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -120,3 +121,4 @@ public struct HzCard<Content: View, Actions: View, Header: View>: View {
         .animation(.easeOut(duration: 0.15), value: interaction)
     }
 }
+#endif

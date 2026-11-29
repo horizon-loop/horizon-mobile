@@ -1,3 +1,4 @@
+#if os(macOS)
 import Observation
 import SwiftUI
 
@@ -80,3 +81,4 @@ extension View {
         environment(\.hzRovingFocus, group)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import HorizonCore
 import SwiftUI
@@ -207,3 +208,4 @@ public struct HzCodeBlock: View {
         }
     }
 }
+#endif

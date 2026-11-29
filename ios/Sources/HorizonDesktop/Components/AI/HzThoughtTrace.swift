@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -372,3 +373,4 @@ struct HzChipFlow: Layout {
         }
     }
 }
+#endif

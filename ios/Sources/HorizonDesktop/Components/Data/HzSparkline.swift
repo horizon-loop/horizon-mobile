@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -138,3 +139,4 @@ public struct HzSparkline: View {
         .frame(width: w, height: height, alignment: .topLeading)
     }
 }
+#endif

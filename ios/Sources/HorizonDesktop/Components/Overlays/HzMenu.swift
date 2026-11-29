@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 #if canImport(AppKit)
@@ -450,3 +451,4 @@ public struct HzMenuPanel: View {
         return .handled
     }
 }
+#endif

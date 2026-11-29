@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -323,3 +324,4 @@ public struct HzSpinner: View {
         }
     }
 }
+#endif

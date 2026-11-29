@@ -14,6 +14,9 @@ robolectric = "4.18.1"
 roborazzi = "1.79.0"
 # JetBrains Runtime API (custom title bar on macOS); a no-op on other JDKs.
 jbrApi = "1.12.0"
+# Publishing :horizon as com.horizonloop:horizon-compose (Maven Central Portal, signed; javadoc jar from Dokka).
+mavenPublish = "0.37.0"
+dokka = "2.3.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -47,3 +50,5 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

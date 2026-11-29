@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -200,3 +201,4 @@ public struct HzSplitPane<First: View, Second: View>: View {
         .hzAuditTag("split.divider")
     }
 }
+#endif

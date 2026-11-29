@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -77,3 +78,4 @@ extension HzDesktopTheme {
         HzShadowLayer(x: dx, y: dy, blur: 0, color: colors.line, inset: true)
     }
 }
+#endif

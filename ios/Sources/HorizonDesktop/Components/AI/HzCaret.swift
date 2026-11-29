@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -44,3 +45,4 @@ public struct HzCaret: View {
 
     private var bar: some View { theme.colors.ai2.frame(width: 2, height: 16) }
 }
+#endif

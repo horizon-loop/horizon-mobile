@@ -14,10 +14,12 @@ HorizonUI 1.1 as native libraries that must look the same as each other and as t
 ```
 tokens/generate.py                  writes phone (HorizonTokens) and desktop (HzDesktopTokens) files; --check if stale
 tokens/horizon-mobile.tokens.json   phone tokens (colours OKLCH, depth recipes, type, space, size, radius, motion)
-fonts/geist/, fonts/desktop/        Geist (phone), Inter + JetBrains Mono (desktop); static TTFs, OFL
+ios/Sources/*/Fonts/                Geist (phone), Inter + JetBrains Mono (desktop); static TTFs, OFL (Gradle reads them here)
 android/                            :horizon (Compose Multiplatform: commonMain, androidMain, desktopMain), :gallery,
                                     :gallery-desktop
-ios/                                Swift package: HorizonCore, HorizonMobile, HorizonDesktop + galleries + tests
+Package.swift (root) + ios/         Swift package: HorizonCore, HorizonMobile, HorizonDesktop + galleries + tests
+samples/                            android-only, desktop-jvm and macos apps consuming the published libraries
+linux/                              Docker run of the Compose Desktop tests on Linux (run.sh, --compare)
 docs/desktop/                       web reference renders (render-references.mjs) and manifest.json
 tools/compare.py                    native screenshots vs references: score + sheets (phone, or --desktop)
 ```

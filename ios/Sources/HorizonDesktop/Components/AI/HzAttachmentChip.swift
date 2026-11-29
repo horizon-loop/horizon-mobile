@@ -1,3 +1,4 @@
+#if os(macOS)
 import CoreText
 import HorizonCore
 import SwiftUI
@@ -119,3 +120,4 @@ func hzTabularWidth(_ text: String, style: HzDesktopTextStyle) -> CGFloat {
         string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
     return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) + style.tracking * style.size * CGFloat(text.count)
 }
+#endif

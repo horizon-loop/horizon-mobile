@@ -1,5 +1,6 @@
 // Generated from lucide-react 1.49.0 (ISC) for the names HorizonUI exports in
 // horizon-ui/src/icons/index.ts (170 icons). Do not edit: run ios/Scripts/generate-desktop-icons.mjs.
+#if os(macOS)
 import Foundation
 
 extension HzIcon {
@@ -179,3 +180,4 @@ extension HzIcon {
         }
     }
 }
+#endif

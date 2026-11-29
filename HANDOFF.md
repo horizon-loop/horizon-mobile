@@ -11,8 +11,10 @@ Repo: `horizon-native` (this repository, formerly `horizon-mobile`; siblings `..
 | Phone visual target | `docs/design/reference/<screen>-<theme>.png` (2x; agents, session, approve, review, runs, settings, components; dark and light) |
 | Desktop visual target | `docs/desktop/reference/<story-id>-<theme>.png` + `manifest.json`: the web playground at 2x (`docs/desktop/README.md`) |
 | Tokens | `python3 tokens/generate.py` writes both scales (`tokens/README.md`): phone from `tokens/horizon-mobile.tokens.json`, desktop from `../horizon-ui/src/tokens/` |
-| Fonts | `fonts/geist/` (phone: Geist, Geist Mono) and `fonts/desktop/` (desktop: Inter, JetBrains Mono), OFL |
+| Fonts | `ios/Sources/HorizonMobile/Fonts/` (phone: Geist, Geist Mono) and `ios/Sources/HorizonDesktop/Fonts/` (desktop: Inter, JetBrains Mono), OFL; the one copy, the Gradle build reads them from there |
 | Screenshot scoring | phone: `python3 tools/compare.py <shots>`; desktop: `python3 tools/compare.py --desktop <shots>` |
+| Publishing | `com.horizonloop:horizon-compose` (version `VERSION_NAME` in `android/gradle.properties`; `cd android && ./gradlew :horizon:publishToMavenLocal`), the Swift package by URL at tag `vX.Y.Z`; samples in `samples/` (android-only, desktop-jvm, macos); CI `.github/workflows/ci.yml`, release `.github/workflows/release.yml`; owner steps `docs/RELEASING.md` |
+| Linux | `linux/run.sh` runs the Compose Desktop tests in Docker (`--compare` scores them); shots in `android/gallery-desktop/build/linux/hz-shots` |
 
 ## Libraries (landed; use them, don't fork them)
 
@@ -20,8 +22,8 @@ Repo: `horizon-native` (this repository, formerly `horizon-mobile`; siblings `..
 | --- | --- | --- | --- |
 | Android | `android/horizon` (Compose Multiplatform module; `androidMain`, package `com.horizonloop.mobile`, minSdk 26) | `android/gallery` | `cd android && ./gradlew :horizon:check :gallery:assembleDebug :gallery:testDebugUnitTest` |
 | Desktop (JVM) | `android/horizon` (`desktopMain`, package `com.horizonloop.desktop`) | `android/gallery-desktop` (`./gradlew :gallery-desktop:run`) | `cd android && ./gradlew :gallery-desktop:test` (shots in `gallery-desktop/build/hz-shots`) |
-| iOS | Swift package `ios/` → product `HorizonMobile` (iOS 17+) | `ios/Sources/HorizonMobileGallery` + app `ios/Gallery` (`xcodegen`) | `cd ios && xcodebuild test -scheme HorizonMobile -destination 'platform=iOS Simulator,name=<an installed iPhone>'` |
-| macOS | Swift package `ios/` → product `HorizonDesktop` (macOS 14+), shared `HorizonCore` | `ios/Sources/HorizonDesktopGallery` + app `ios/GalleryMac` (`xcodegen`) | `cd ios && xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'` (shots in `ios/build/hz-desktop-shots`) |
+| iOS | Swift package (root `Package.swift`, sources in `ios/`) → product `HorizonMobile` (iOS 17+) | `ios/Sources/HorizonMobileGallery` + app `ios/Gallery` (`xcodegen`) | `xcodebuild test -scheme HorizonMobile -destination 'platform=iOS Simulator,id=<udid>'` (repo root) |
+| macOS | Swift package (root `Package.swift`) → product `HorizonDesktop` (macOS 14+), shared `HorizonCore` | `ios/Sources/HorizonDesktopGallery` + app `ios/GalleryMac` (`xcodegen`) | `xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'` (repo root; shots in `ios/build/hz-desktop-shots`) |
 
 Phone components, same names on both platforms: HzTheme, hzDepth (surface modifier), HzButton (primary, secondary,
 ghost, danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, HzTag, HzSwitch, HzField, HzListGroup +
@@ -50,8 +52,8 @@ JBR hit-testing (`org.jetbrains.runtime:jbr-api`); on stock JDKs full-window con
 on Windows/Linux (or `-Phz.chrome=drawn`) an undecorated window with drawn buttons and resize edges. The gallery runs and
 packages on JBR; `./gradlew :gallery-desktop:jbrTest` (macOS with a display) checks the JBR title bar.
 
-Missing a component or token? Add it to the library (and the token source), not to your app. `swift test` can't run
-the desktop tests (it copies the `Fonts` symlink instead of following it): use `xcodebuild`.
+Missing a component or token? Add it to the library (and the token source), not to your app. `swift build` and
+`swift test` work from the repository root (fonts are real files in the targets).
 
 ## Rules that bite
 

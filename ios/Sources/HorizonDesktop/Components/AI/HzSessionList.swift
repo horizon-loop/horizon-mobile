@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -269,3 +270,4 @@ public struct HzSessionList: View {
         return .handled
     }
 }
+#endif

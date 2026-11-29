@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -70,3 +71,4 @@ extension HzGradient {
     /// This gradient as a fill.
     var hzFill: HzFill { .gradient(self) }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import HorizonCore
 import SwiftUI
 
@@ -368,3 +369,4 @@ public struct HzProblemsList: View {
         .accessibilityValue("\(problem.file) \(problem.source ?? "") \(problem.line):\(problem.column ?? 1)")
     }
 }
+#endif
