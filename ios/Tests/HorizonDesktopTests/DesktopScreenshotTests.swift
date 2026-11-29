@@ -36,15 +36,15 @@ final class DesktopScreenshotTests: XCTestCase {
         }
     }
 
-    /// Every story renders at the crop size the reference manifest gives it, and every wave 1 story exists.
+    /// Every story renders at the crop size the reference manifest gives it, and every wave 1 and shell story exists.
     func testStoriesMatchManifest() throws {
         let data = try Data(contentsOf: Self.manifest)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let stories = try XCTUnwrap(json["stories"] as? [String: [String: Any]])
         let native = Dictionary(uniqueKeysWithValues: DesktopStories.all.map { ($0.id, $0) })
-        for (id, entry) in stories where entry["wave"] as? Int == 1 {
+        for (id, entry) in stories where entry["wave"] as? Int == 1 || entry["wave"] as? String == "shell" {
             guard let story = native[id] else {
-                XCTFail("wave 1 story \(id) has no native rendering")
+                XCTFail("\(entry["wave"] ?? "") story \(id) has no native rendering")
                 continue
             }
             XCTAssertEqual(story.section, entry["section"] as? String, id)

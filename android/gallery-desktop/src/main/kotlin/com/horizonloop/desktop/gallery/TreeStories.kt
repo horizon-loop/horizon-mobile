@@ -10,8 +10,8 @@ import com.horizonloop.desktop.HzTreeStatus
 
 private const val P = "kotlin-service/src/main/kotlin/com/horizonloop/billing"
 
-/** Web `Tree` `DEFAULT_NODES`. */
-private val DEFAULT_NODES = listOf(
+/** Web `Tree` `DEFAULT_NODES` (also the shell's Files panel). */
+internal val DEFAULT_NODES = listOf(
     HzTreeNode(
         "kotlin-service", "kotlin-service", HzFileKind.Module,
         children = listOf(
@@ -56,9 +56,12 @@ private val DEFAULT_NODES = listOf(
     ),
 )
 
-private val DEFAULT_EXPANDED = setOf(
+internal val DEFAULT_EXPANDED = setOf(
     "kotlin-service", "kotlin-service/src", "kotlin-service/src/main", "kotlin-service/src/main/kotlin", "kotlin-service/src/main/resources",
 )
+
+/** Web `Tree` `DEFAULT_SELECTED`. */
+internal const val DEFAULT_SELECTED = "$P/InvoiceService.kt"
 
 /** The playground's `TREE_NODES` (data section). */
 private val TREE_NODES = listOf(

@@ -76,7 +76,8 @@ struct GalleryGrid: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? minColumn
+        // An unbounded (nil or infinite) proposal asks for the ideal size: one column.
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? minColumn
         let rows = place(subviews, width: width)
         return CGSize(width: width, height: rows.last.map { $0.frame.maxY } ?? 0)
     }

@@ -26,11 +26,14 @@ public struct HzIconButton: View {
     var position: HzButtonGroupPosition?
     let isLoading: Bool
     let tooltip: Bool
+    let tint: Color?
     let action: () -> Void
 
+    /// `tint` colours the icon at rest (hover and press show the variant's own foreground), as the web's
+    /// `className="text-hz-danger"` on the run control's Stop.
     public init(_ icon: HzIcon, label: String, variant: HzIconButtonVariant = .ghost, size: HzControlSize = .md,
                 state: HzControlState? = nil, isSelected: Bool = false, isLoading: Bool = false,
-                tooltip: Bool = true, action: @escaping () -> Void = {}) {
+                tooltip: Bool = true, tint: Color? = nil, action: @escaping () -> Void = {}) {
         self.icon = icon
         self.label = label
         self.variant = variant
@@ -39,14 +42,21 @@ public struct HzIconButton: View {
         self.isSelected = isSelected
         self.isLoading = isLoading
         self.tooltip = tooltip
+        self.tint = tint
         self.action = action
     }
 
-    public var body: some View {
-        let button = HzButton(nil, variant: variant.button, size: size, state: state, isLoading: isLoading,
+    private var base: HzButton {
+        var button = HzButton(nil, variant: variant.button, size: size, state: state, isLoading: isLoading,
                               fullWidth: false,
                               leadingView: isLoading ? nil : AnyView(HzButtonIcon(icon, size: size)),
                               trailingView: nil, shape: .square, isSelected: isSelected, action: action)
+        button.restTint = tint
+        return button
+    }
+
+    public var body: some View {
+        let button = base
             .placed(position)
             .accessibilityLabel(label)
             .accessibilityAddTraits(isSelected ? .isSelected : [])

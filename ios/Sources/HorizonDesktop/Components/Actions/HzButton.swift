@@ -25,6 +25,9 @@ public struct HzButton: View {
     /// Set by `HzButtonGroup` / `HzSplitButton` (environment values do not reach builder children one by one).
     var position: HzButtonGroupPosition?
     let action: () -> Void
+    /// The foreground at rest (not hovered or pressed), replacing the variant's (web: a `text-hz-*` class on a
+    /// ghost icon button, like the run control's danger Stop).
+    var restTint: Color?
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzDesktopSizes) private var sizes
@@ -69,7 +72,8 @@ public struct HzButton: View {
         let shape = effectiveShape
         return HzPressable(state: state, cursor: isLoading ? .progress : .arrow,
                            action: { if !isLoading { action() } }) { interaction in
-            let look = HzButtonLook(variant: variant, theme: theme, interaction: interaction, selected: isSelected)
+            let look = tinted(HzButtonLook(variant: variant, theme: theme, interaction: interaction,
+                                           selected: isSelected), interaction)
             let height = sizes.control(size)
             let outline = shape.shape(height: height)
             content(look: look, shape: shape)
@@ -88,6 +92,13 @@ public struct HzButton: View {
                 .zIndex(interaction.isHovered || interaction.isFocused ? 1 : 0)
         }
         .accessibilityLabel(title ?? "")
+    }
+
+    private func tinted(_ look: HzButtonLook, _ interaction: HzInteraction) -> HzButtonLook {
+        guard let restTint, !interaction.isHovered && !interaction.isPressed else { return look }
+        var out = look
+        out.foreground = restTint
+        return out
     }
 
     /// The outline, squared toward its neighbours inside an attached `HzButtonGroup` or a split button.

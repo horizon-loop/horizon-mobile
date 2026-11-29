@@ -94,7 +94,8 @@ private fun metrics(variant: HzTabsVariant, size: HzTabsSize) = when (variant) {
  * Value: controlled ([value]) or uncontrolled ([defaultValue], else the first item). Keys (Radix tabs, automatic
  * activation): one tab stop; Left/Right move to the previous/next enabled tab (wrapping) and select it, Home/End the
  * first/last; Enter/Space select; Delete or Backspace on a closable tab call [onClose]. Disabled tabs are skipped and
- * faded to 45%.
+ * faded to 45%. [listInset] pads the underline list's triggers in from its ends while its hairline spans the width
+ * (a dock panel's `px-2.5` tab list).
  */
 @Composable
 fun HzTabs(
@@ -107,6 +108,7 @@ fun HzTabs(
     variant: HzTabsVariant = HzTabsVariant.Pill,
     size: HzTabsSize = HzTabsSize.Md,
     label: String? = null,
+    listInset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     var own by remember { mutableStateOf(defaultValue ?: items.firstOrNull()?.value.orEmpty()) }
@@ -176,7 +178,11 @@ fun HzTabs(
                     .onGloballyPositioned { origin = it.positionInRoot() },
             ) {
                 HzTabsIndicator(boxes[current]?.translate(-origin), variant)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) { row() }
+                Row(
+                    Modifier.padding(horizontal = listInset),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) { row() }
             }
         }
         CompositionLocalProvider(LocalHzTabsValue provides current) { content() }

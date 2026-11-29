@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzText
 import com.horizonloop.desktop.HzTheme
+import com.horizonloop.desktop.LocalHzWindowControls
+import androidx.compose.runtime.CompositionLocalProvider
 import com.horizonloop.desktop.HzType
 import com.horizonloop.desktop.hzDepth
 import com.horizonloop.desktop.tokens.HzDesktopColors
@@ -164,7 +167,11 @@ fun StoriesPage(title: String, description: String, stories: List<Story>) {
         for (story in stories) {
             Column(verticalArrangement = Arrangement.spacedBy(HzDesktopTokens.Space.s8)) {
                 Caps(story.id)
-                Box(Modifier.size(story.width.dp, story.height.dp)) { story.content() }
+                // A story is a specimen at its reference size (wider ones run past a narrow page), never the window's
+                // chrome (its title bars draw their own mock lights).
+                Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).size(story.width.dp, story.height.dp)) {
+                    CompositionLocalProvider(LocalHzWindowControls provides null) { story.content() }
+                }
             }
         }
     }

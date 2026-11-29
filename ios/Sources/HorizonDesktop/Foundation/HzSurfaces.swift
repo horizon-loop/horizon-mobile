@@ -167,14 +167,19 @@ public struct HzTrayShape: InsettableShape {
 public struct HzGroove: View {
     public enum Orientation: Sendable { case vertical, horizontal }
     let orientation: Orientation
+    let length: CGFloat
     @Environment(\.hzDesktopTheme) private var theme
 
-    public init(_ orientation: Orientation = .vertical) { self.orientation = orientation }
+    /// `length` is a vertical groove's height (web default h-[18px]; the title bar's is h-4, 16).
+    public init(_ orientation: Orientation = .vertical, length: CGFloat = 18) {
+        self.orientation = orientation
+        self.length = length
+    }
 
     public var body: some View {
         Group {
             if orientation == .vertical {
-                Color.clear.frame(width: 1, height: 18)
+                Color.clear.frame(width: 1, height: length)
                     .hzBoxShadow([], fill: .gradient(theme.gradients.groove), in: Capsule())
             } else {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 1)

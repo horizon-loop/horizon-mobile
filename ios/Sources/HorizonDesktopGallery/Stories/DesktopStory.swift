@@ -38,11 +38,18 @@ public struct DesktopStory: Identifiable {
 
 /// Every story, in manifest order per family.
 public enum DesktopStories {
-    @MainActor public static var all: [DesktopStory] {
+    @MainActor public static var all: [DesktopStory] { components + shellStories }
+
+    /// The wave 1 component stories (the component pages show them by playground section).
+    @MainActor static var components: [DesktopStory] {
         dataStories + actionStories + inputStories + overlayStories
     }
 
-    @MainActor public static func section(_ id: String) -> [DesktopStory] { all.filter { $0.section == id } }
+    /// The wave 1 component stories of one playground section.
+    @MainActor public static func section(_ id: String) -> [DesktopStory] { components.filter { $0.section == id } }
+
+    /// The shell stories (the Shell page), in manifest order.
+    @MainActor public static var shell: [DesktopStory] { shellStories }
 }
 
 // MARK: Frames

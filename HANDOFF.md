@@ -33,8 +33,16 @@ SwiftUI macOS (`HorizonDesktop`): tokens `HzDesktopTokens`, HzTheme (density, re
 wave 1: HzSurface/HzCard, HzTray, HzGroove, well, HzKbd, HzSpinner, HzButton, HzIconButton, HzKey, HzToolbar (+
 separator, search), HzButtonGroup, HzSplitButton, HzToggleButton, HzSegmentedControl, HzTextField/HzFormField,
 HzSelect, HzCheckbox, HzSwitch, HzSlider, HzMenu/HzDropdownMenu/HzContextMenu, HzPopover, HzTooltip, HzDialog, HzTabs,
-HzSidebar, HzTree. Shell and wave 2 follow. Each desktop gallery page renders the web stories; scores live in
-`tools/compare.py --desktop` (all ≤ 3% except toggle-button, 3.3–3.9%: text rasterisation, accepted).
+HzSidebar, HzTree; the shell: HzAppFrame, HzTitleBar (+ HzRunControl), HzDockBar/HzDockPanel, HzEditorTabs, HzStatusBar
+(+ items), HzSplitPane, with HzCodeEditor, HzTerminal, HzPathBar, HzBreadcrumbs, HzProgressBar, HzStatusDot. Wave 2
+follows. Each desktop gallery page renders the web stories; scores live in `tools/compare.py --desktop` (all ≤ 3% except
+toggle-button, 3.3–3.9%: text rasterisation, accepted).
+
+Window chrome: SwiftUI windows call `hzWindowChrome()` (full-size content, native lights moved onto the web's dot
+positions). Compose Desktop opens `HzWindow`: on JetBrains Runtime a 44pt custom title bar with the lights centred and
+JBR hit-testing (`org.jetbrains.runtime:jbr-api`); on stock JDKs full-window content with the lights in AppKit's band;
+on Windows/Linux (or `-Phz.chrome=drawn`) an undecorated window with drawn buttons and resize edges. The gallery runs and
+packages on JBR; `./gradlew :gallery-desktop:jbrTest` (macOS with a display) checks the JBR title bar.
 
 Missing a component or token? Add it to the library (and the token source), not to your app. `swift test` can't run
 the desktop tests (it copies the `Fonts` symlink instead of following it): use `xcodebuild`.

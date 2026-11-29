@@ -32,6 +32,17 @@ fun HzCounter(
     modifier: Modifier = Modifier,
     max: Int = 99,
     tone: HzCounterTone = HzCounterTone.Neutral,
+) = HzCounterBubble(count, modifier, max, tone, 16.dp, 4.dp)
+
+/** [HzCounter] at [edge] high and at least [edge] wide with [pad] padding (the dock bar badge: 14 and 2). */
+@Composable
+internal fun HzCounterBubble(
+    count: Int,
+    modifier: Modifier,
+    max: Int,
+    tone: HzCounterTone,
+    edge: androidx.compose.ui.unit.Dp,
+    pad: androidx.compose.ui.unit.Dp,
 ) {
     val c = HzTheme.colors
     val (bg: Color, fg: Color) = when (tone) {
@@ -41,10 +52,10 @@ fun HzCounter(
     }
     Box(
         modifier
-            .height(16.dp)
-            .defaultMinSize(minWidth = 16.dp)
+            .height(edge)
+            .defaultMinSize(minWidth = edge)
             .background(bg, CircleShape)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = pad),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(

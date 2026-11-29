@@ -26,6 +26,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
     case tabs = "components-tabs"
     case sidebar = "components-sidebar"
     case tree = "components-tree"
+    case shell = "shell"
 
     public var id: String { rawValue }
 
@@ -52,10 +53,12 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .tabs: return "Tabs"
         case .sidebar: return "Sidebar"
         case .tree: return "Tree"
+        case .shell: return "Shell: AppFrame, TitleBar, DockPanel, EditorTabs, StatusBar, SplitPane"
         }
     }
 
-    /// The playground sections whose stories a component page shows (empty for token pages).
+    /// The playground sections whose stories a component page shows (empty for token pages). The Shell page shows
+    /// the shell stories of these sections (SplitPane's specimen sits in the layout foundations).
     public var storySections: [String] {
         switch self {
         case .colors, .type, .elevation, .depth: return []
@@ -76,11 +79,22 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .tabs: return ["nav-tabs"]
         case .sidebar: return ["nav-sidebar"]
         case .tree: return ["data-tree"]
+        case .shell:
+            return ["shell-app-frame", "shell-titlebar", "shell-toolwindow", "shell-editor", "shell-statusbar",
+                    "foundations-layout"]
         }
     }
 
     /// The sidebar group.
-    public var section: String { storySections.isEmpty ? "Tokens" : "Components" }
+    public var section: String {
+        if self == .shell { return "Shell" }
+        return storySections.isEmpty ? "Tokens" : "Components"
+    }
+
+    /// The reference stories a component page shows.
+    @MainActor var stories: [DesktopStory] {
+        self == .shell ? DesktopStories.shell : storySections.flatMap { DesktopStories.section($0) }
+    }
 
     /// The page's content at its natural height (no scrolling): the app scrolls it, the screenshot tests render
     /// it whole.
@@ -90,7 +104,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .type: TypePage()
         case .elevation: ElevationPage()
         case .depth: DepthPage()
-        default: StoryPage(title: title, sections: storySections)
+        default: StoryPage(title: title, stories: stories)
         }
     }
 
@@ -98,10 +112,10 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
     public static let shotWidth: CGFloat = 1280
 }
 
-/// A component page: each story of its sections under its id, at the reference crop size, in the page's theme.
+/// A component page: each story under its id, at the reference crop size, in the page's theme.
 struct StoryPage: View {
     let title: String
-    let sections: [String]
+    let stories: [DesktopStory]
     @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
@@ -109,7 +123,7 @@ struct StoryPage: View {
             Text(title)
                 .hzFont(HzDesktopTextStyle(T.Typography.xl, weight: T.Typography.Weight.semibold))
                 .foregroundStyle(theme.colors.fg)
-            ForEach(sections.flatMap { DesktopStories.section($0) }) { story in
+            ForEach(stories) { story in
                 VStack(alignment: .leading, spacing: T.Space.s8) {
                     Text(story.id).hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
                         .foregroundStyle(theme.colors.fgSubtle)
@@ -146,54 +160,88 @@ public enum DesktopGalleryAppearance: String, CaseIterable, Identifiable, Sendab
     }
 }
 
-/// The gallery window: a sidebar of pages grouped by section, the selected page scrolling in the detail column, and
-/// an appearance picker in the toolbar.
+/// The gallery window, in the shell it shows: a title bar (the real traffic lights at its start under
+/// `hzWindowChrome()`, the appearance switch at its end), a resizable tree of pages grouped by section, the selected
+/// page scrolling beside it, and a status bar with the page's path.
 public struct DesktopGalleryRoot: View {
-    @State private var selection: DesktopGalleryPage? = .colors
+    @State private var selection: String? = DesktopGalleryPage.colors.rawValue
+    @State private var expanded: Set<String> = Set(DesktopGalleryRoot.groups.map(\.name))
     @AppStorage("hz.gallery.appearance") private var appearance: DesktopGalleryAppearance = .system
+    @Environment(\.colorScheme) private var scheme
 
     public init() {}
 
+    static let groups: [(name: String, pages: [DesktopGalleryPage])] = ["Tokens", "Components", "Shell"].map { group in
+        (group, DesktopGalleryPage.allCases.filter { $0.section == group })
+    }
+
+    private var nodes: [HzTreeNode] {
+        Self.groups.map { group in
+            HzTreeNode(group.name, label: group.name, kind: .folder, children: group.pages.map { page in
+                HzTreeNode(page.rawValue, label: page.title, kind: .file,
+                           icon: page.section == "Tokens" ? .palette : page == .shell ? .layout : .layers)
+            })
+        }
+    }
+
+    private var page: DesktopGalleryPage {
+        selection.flatMap(DesktopGalleryPage.init(rawValue:)) ?? .colors
+    }
+
     public var body: some View {
-        NavigationSplitView {
-            List(selection: $selection) {
-                let sections = Dictionary(grouping: DesktopGalleryPage.allCases, by: \.section)
-                ForEach(sections.keys.sorted(), id: \.self) { section in
-                    Section(section) {
-                        ForEach(sections[section] ?? []) { page in
-                            Text(page.title).tag(page)
-                        }
-                    }
-                }
+        let theme = HzDesktopTheme.of(appearance.colorScheme ?? scheme)
+        VStack(spacing: 0) {
+            HzTitleBar(project: "Horizon Desktop Gallery", lights: .native) {
+                EmptyView()
+            } actions: {
+                HzSegmentedControl(DesktopGalleryAppearance.allCases.map { HzSegmentedOption($0, label: $0.title) },
+                                   selection: $appearance, size: .sm, label: "Appearance")
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 220)
-        } detail: {
-            DesktopGalleryDetail(page: selection ?? .colors)
-        }
-        .toolbar {
-            ToolbarItem {
-                Picker("Appearance", selection: $appearance) {
-                    ForEach(DesktopGalleryAppearance.allCases) { Text($0.title).tag($0) }
+            HzSplitPane(defaultSize: 260, min: 200, max: 420, bare: true, label: "Resize pages") {
+                ScrollView {
+                    HzTree(nodes: nodes, expanded: $expanded, selected: $selection.onlyPages)
+                        .padding(.horizontal, T.Space.s6)
                 }
-                .pickerStyle(.segmented)
+            } second: {
+                DesktopGalleryDetail(page: page)
+                    .clipShape(RoundedRectangle(cornerRadius: T.Radius.card))
+                    .hzSurface(.card)
+                    .padding(.trailing, T.Space.s6)
+            }
+            HzStatusBar {
+                HzBreadcrumbs([HzBreadcrumbItem(page.section), HzBreadcrumbItem(page.title)], size: .sm)
+            } trailing: {
+                HzStatusBarItem(page.rawValue, tooltip: "Page id and screenshot stem", mono: true)
+                HzStatusBarItem(appearance == .system ? "System (\(theme.name))" : appearance.title,
+                                icon: theme.isDark ? .moon : .sun)
             }
         }
+        .background(theme.colors.canvas)
+        .hzOverlayHost()
+        .hzDesktopTheme(theme)
+        .hzWindowChrome()
         .preferredColorScheme(appearance.colorScheme)
+    }
+}
+
+extension Binding where Value == String? {
+    /// Selecting a group row keeps the current page (groups only open and close).
+    fileprivate var onlyPages: Binding<String?> {
+        Binding(get: { wrappedValue }, set: { new in
+            if let new, DesktopGalleryPage(rawValue: new) != nil { wrappedValue = new }
+        })
     }
 }
 
 private struct DesktopGalleryDetail: View {
     let page: DesktopGalleryPage
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let theme = HzDesktopTheme.of(scheme)
         ScrollView {
             page.view
         }
         .hzOverlayHost()
         .background(theme.colors.canvas)
-        .navigationTitle(page.title)
-        .hzDesktopTheme(theme)
     }
 }

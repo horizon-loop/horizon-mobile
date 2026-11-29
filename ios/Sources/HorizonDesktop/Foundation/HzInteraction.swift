@@ -44,6 +44,8 @@ public struct HzInteraction: Sendable, Equatable {
 /// The pointer the web shows over a control (Tailwind's preflight: buttons keep the arrow).
 public enum HzCursor: Sendable {
     case arrow, pointer, text, notAllowed, progress
+    /// A split pane divider: `col-resize` (side by side) and `row-resize` (stacked).
+    case resizeLeftRight, resizeUpDown
 
     #if canImport(AppKit)
     var nsCursor: NSCursor {
@@ -52,6 +54,8 @@ public enum HzCursor: Sendable {
         case .pointer: return .pointingHand
         case .text: return .iBeam
         case .notAllowed: return .operationNotAllowed
+        case .resizeLeftRight: return .resizeLeftRight
+        case .resizeUpDown: return .resizeUpDown
         }
     }
     #endif

@@ -60,6 +60,8 @@ public struct HzTabs<Panels: View>: View {
     let label: String?
     let onClose: ((String) -> Void)?
     let panels: Panels
+    /// Sideways padding inside the underline list: the hairline still runs edge to edge (a dock panel's tabs).
+    var listInset: CGFloat = 0
 
     @Environment(\.hzDesktopTheme) private var theme
     @Environment(\.hzStaticRendering) private var isStatic
@@ -104,6 +106,7 @@ public struct HzTabs<Panels: View>: View {
                     .hzAuditTag("tabs.list", radius: .infinity)
             } else {
                 tabs
+                    .padding(.horizontal, listInset)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .hzBoxShadow([theme.hairline(dy: -1)], fill: .none, in: Rectangle())
                     .hzAuditTag("tabs.list")
@@ -116,6 +119,14 @@ public struct HzTabs<Panels: View>: View {
         .onKeyPress(phases: .down) { press in key(press) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label ?? "Tabs")
+    }
+
+    /// Pads the underline list `inset` from its edges while its hairline keeps the full width (web
+    /// `[&>[role=tablist]]:px-2.5` in a dock panel).
+    public func listInset(_ inset: CGFloat) -> Self {
+        var copy = self
+        copy.listInset = inset
+        return copy
     }
 
     // MARK: Tab

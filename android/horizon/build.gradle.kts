@@ -52,6 +52,10 @@ kotlin {
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
         }
+        getByName("desktopMain").dependencies {
+            // JetBrains Runtime's public API: the macOS custom title bar when the app runs on JBR (HzWindow).
+            implementation(libs.jbr.api)
+        }
         getByName("desktopTest").dependencies {
             implementation(libs.compose.mp.ui.test)
             implementation(libs.junit)

@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzDesktopFonts
 import com.horizonloop.desktop.HzTheme
+import com.horizonloop.desktop.HzTitleBar
+import com.horizonloop.desktop.LocalHzWindowControls
 import com.horizonloop.desktop.hzDepth
 import com.horizonloop.desktop.tokens.HzDesktopColors
 import com.horizonloop.desktop.tokens.HzDesktopGradients
@@ -80,6 +82,7 @@ enum class GalleryPage(
     Tabs("page-tabs", "Tabs", "Navigation", { tabsStories }),
     Sidebar("page-sidebar", "Sidebar", "Navigation", { sidebarStories }),
     Tree("page-tree", "Tree", "Navigation", { treeStories }),
+    Shell("page-shell", "App frame, title bar, docks", "Shell", { shellStories }),
 }
 
 /** The desktop token set for one theme. */
@@ -92,22 +95,31 @@ class GalleryTheme(val dark: Boolean) {
 
 val LocalGallery = staticCompositionLocalOf { GalleryTheme(dark = false) }
 
+/**
+ * The gallery: sidebar of pages and the page. In an [com.horizonloop.desktop.HzWindow] (the app) a title bar row runs
+ * across the top: the window's own chrome (macOS traffic lights over the full-size content; drawn window buttons,
+ * drag area and resize edges elsewhere). Shots render without a window, so without it.
+ */
 @Composable
 fun GalleryApp(initialPage: GalleryPage = GalleryPage.Colours, initialDark: Boolean = false) {
     var page by remember { mutableStateOf(initialPage) }
     var dark by remember { mutableStateOf(initialDark) }
     val theme = remember(dark) { GalleryTheme(dark) }
+    val window = LocalHzWindowControls.current
     CompositionLocalProvider(LocalGallery provides theme) {
         HzTheme(dark = dark) {
-            Row(Modifier.fillMaxSize().background(theme.colors.canvas)) {
-                Sidebar(page, { page = it }, dark, { dark = it })
-                Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                    when (page) {
-                        GalleryPage.Colours -> ColoursPage()
-                        GalleryPage.Depth -> DepthPage()
-                        GalleryPage.Type -> TypePage()
-                        GalleryPage.Metrics -> MetricsPage()
-                        else -> StoriesPage(page.title, "Web playground stories at their reference size.", page.stories())
+            Column(Modifier.fillMaxSize().background(theme.colors.canvas)) {
+                if (window != null) HzTitleBar(actions = {})
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Sidebar(page, { page = it }, dark, { dark = it })
+                    Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                        when (page) {
+                            GalleryPage.Colours -> ColoursPage()
+                            GalleryPage.Depth -> DepthPage()
+                            GalleryPage.Type -> TypePage()
+                            GalleryPage.Metrics -> MetricsPage()
+                            else -> StoriesPage(page.title, "Web playground stories at their reference size.", page.stories())
+                        }
                     }
                 }
             }
