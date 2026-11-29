@@ -12,15 +12,18 @@ Repo: `horizon-mobile`. Read `AGENTS.md` first (rules and done criteria).
 | Fonts | `fonts/geist/` (Geist 400–700, Geist Mono 400/500, OFL) |
 | Screenshot scoring | `python3 tools/compare.py <dir of <screen>-<theme>.png> --out <dir>/sheets` |
 
-## In progress (do not edit; APIs may still move)
+## Libraries (landed; use them, don't fork them)
 
-- `android/`: Compose library `:horizon` (`com.horizonloop.mobile`) + `:gallery` app.
-- `ios/`: Swift package `HorizonMobile` + `Gallery` app (XcodeGen).
+| Platform | Library | Gallery (working examples of every screen) | Check |
+| --- | --- | --- | --- |
+| Android | `android/horizon` (`com.horizonloop.mobile`, Compose 1.13, minSdk 26) | `android/gallery` | `cd android && ./gradlew :horizon:check :gallery:assembleDebug :gallery:testDebugUnitTest` |
+| iOS | Swift package `ios/` → product `HorizonMobile` (iOS 17+) | `ios/Sources/HorizonMobileGallery` + app `ios/Gallery` (`xcodegen` in `ios/Gallery`) | `cd ios && xcodebuild test -scheme HorizonMobile -destination 'platform=iOS Simulator,name=iPhone 16'` |
 
-Planned component names, same on both platforms: HzTheme, hzDepth (surface modifier), HzButton (primary, secondary,
-ghost, danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, HzTag, HzSwitch, HzField, HzListGroup +
-HzRow, HzCard, HzSectionLabel, HzLargeTitle, HzNavBar, HzTabBar, HzSheet, HzToast, HzComposer, HzActionBar,
-HzCodeBlock. Code against these names; signatures are final only when the library lands.
+Components, same names on both platforms: HzTheme, hzDepth (surface modifier), HzButton (primary, secondary, ghost,
+danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, HzTag, HzSwitch, HzField, HzListGroup + HzRow,
+HzCard, HzSectionLabel, HzLargeTitle, HzNavBar, HzTabBar, HzSheet, HzToast, HzComposer, HzActionBar, HzCodeBlock.
+Read the gallery screens for usage. Swift type styles are `HzTokens.Typography` (Kotlin: `HzTokens.Type`).
+Missing a component or token? Add it to the library (and the token JSON), not to your app.
 
 ## Rules that bite
 
