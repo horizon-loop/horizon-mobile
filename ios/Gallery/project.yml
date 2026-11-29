@@ -1,0 +1,32 @@
+name: Gallery
+options:
+  bundleIdPrefix: com.horizonloop.mobile
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  HorizonMobile:
+    path: ..
+targets:
+  Gallery:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: HorizonMobile
+        product: HorizonMobile
+      - package: HorizonMobile
+        product: HorizonMobileGallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.horizonloop.mobile.gallery
+        PRODUCT_NAME: Horizon Gallery
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: Horizon
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
