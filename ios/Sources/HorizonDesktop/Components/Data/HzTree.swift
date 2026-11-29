@@ -1,0 +1,328 @@
+import HorizonCore
+import SwiftUI
+
+/// Version-control status of a tree entry: the label colour (deleted is also struck through, ignored is subtle).
+public enum HzTreeStatus: String, Sendable, CaseIterable { case none, modified, added, deleted, conflict, ignored }
+
+/// One entry of an `HzTree` (web `TreeNode`). `children` non-empty makes it expandable.
+public struct HzTreeNode: Identifiable, Sendable, Equatable {
+    public var id: String
+    public var label: String
+    public var kind: HzFileKind
+    public var icon: HzIcon?
+    public var children: [HzTreeNode]
+    public var status: HzTreeStatus
+    public var meta: String?
+    public var badge: String?
+    public var disabled: Bool
+
+    public init(_ id: String, label: String, kind: HzFileKind = .file, icon: HzIcon? = nil,
+                children: [HzTreeNode] = [], status: HzTreeStatus = .none, meta: String? = nil,
+                badge: String? = nil, disabled: Bool = false) {
+        self.id = id
+        self.label = label
+        self.kind = kind
+        self.icon = icon
+        self.children = children
+        self.status = status
+        self.meta = meta
+        self.badge = badge
+        self.disabled = disabled
+    }
+}
+
+extension HzTreeNode {
+    private static let p = "kotlin-service/src/main/kotlin/com/horizonloop/billing"
+
+    /// The web's demo project (`DEFAULT_NODES`).
+    public static let demo: [HzTreeNode] = [
+        HzTreeNode("kotlin-service", label: "kotlin-service", kind: .module, children: [
+            HzTreeNode("kotlin-service/src", label: "src", kind: .folder, children: [
+                HzTreeNode("kotlin-service/src/main", label: "main", kind: .folder, children: [
+                    HzTreeNode("kotlin-service/src/main/kotlin", label: "kotlin", kind: .sourceFolder, children: [
+                        HzTreeNode("\(p)/Application.kt", label: "Application.kt", kind: .kotlin),
+                        HzTreeNode("\(p)/InvoiceService.kt", label: "InvoiceService.kt", kind: .kotlin,
+                                   status: .modified),
+                        HzTreeNode("\(p)/PaymentGateway.kt", label: "PaymentGateway.kt", kind: .kotlin,
+                                   status: .added),
+                        HzTreeNode("\(p)/LegacyClient.kt", label: "LegacyClient.kt", kind: .kotlin, status: .deleted),
+                    ]),
+                    HzTreeNode("kotlin-service/src/main/resources", label: "resources", kind: .resources, children: [
+                        HzTreeNode("kotlin-service/src/main/resources/application.yaml", label: "application.yaml",
+                                   kind: .yaml),
+                    ]),
+                ]),
+                HzTreeNode("kotlin-service/src/test", label: "test", kind: .testFolder, children: [
+                    HzTreeNode("kotlin-service/src/test/InvoiceServiceTest.kt", label: "InvoiceServiceTest.kt",
+                               kind: .kotlin, status: .conflict),
+                ]),
+            ]),
+            HzTreeNode("kotlin-service/build", label: "build", kind: .folder, children: [
+                HzTreeNode("kotlin-service/build/classes", label: "classes", kind: .folder),
+            ], status: .ignored),
+            HzTreeNode("kotlin-service/build.config", label: "build.config", kind: .config),
+            HzTreeNode("kotlin-service/README.md", label: "README.md", kind: .md),
+        ]),
+    ]
+    /// The demo's expanded folders (`DEFAULT_EXPANDED`).
+    public static let demoExpanded: Set<String> = [
+        "kotlin-service", "kotlin-service/src", "kotlin-service/src/main", "kotlin-service/src/main/kotlin",
+        "kotlin-service/src/main/resources",
+    ]
+    /// The demo's selected file (`DEFAULT_SELECTED`).
+    public static let demoSelected = "\(p)/InvoiceService.kt"
+}
+
+/// File and project tree (web `Tree`): rows `sizes.row` tall indented 12 + 16 per level, a chevron, the file icon, the
+/// label in its VCS colour, meta and badge on the right; indent guides under open folders; a raised highlight under
+/// the hovered row; the selection in `selected` (focused) or `selected-inactive` (`focused: false`).
+/// Keyboard (selection follows focus): Up/Down, Home/End, Right opens or enters, Left closes or goes to the parent,
+/// Return activates, Space selects, typing jumps to a matching label.
+public struct HzTree: View {
+    let nodes: [HzTreeNode]
+    let externalExpanded: Binding<Set<String>>?
+    let externalSelected: Binding<String?>?
+    let focused: Bool
+    let indentGuides: Bool
+    let highlighted: String?
+    let onActivate: (HzTreeNode) -> Void
+
+    @State private var ownExpanded: Set<String>
+    @State private var ownSelected: String?
+    @State private var hovered: String?
+    /// One raised highlight that glides from row to row (web `useGlide`).
+    @Namespace private var glide
+    @State private var keyboardFocus = false
+    @State private var typed = (text: "", at: Date.distantPast)
+    @FocusState private var hasFocus: Bool
+    @Environment(\.hzDesktopTheme) private var theme
+    @Environment(\.hzDesktopSizes) private var sizes
+    @Environment(\.hzStaticRendering) private var isStatic
+
+    /// - Parameters:
+    ///   - expanded / selected: controlled state; when nil the tree keeps its own, starting at the defaults.
+    ///   - highlighted: pins the hover highlight on a row (static mocks and screenshots).
+    public init(nodes: [HzTreeNode], expanded: Binding<Set<String>>? = nil, defaultExpanded: Set<String> = [],
+                selected: Binding<String?>? = nil, defaultSelected: String? = nil, focused: Bool = true,
+                indentGuides: Bool = true, highlighted: String? = nil,
+                onActivate: @escaping (HzTreeNode) -> Void = { _ in }) {
+        self.nodes = nodes
+        self.externalExpanded = expanded
+        self.externalSelected = selected
+        self.focused = focused
+        self.indentGuides = indentGuides
+        self.highlighted = highlighted
+        self.onActivate = onActivate
+        _ownExpanded = State(initialValue: defaultExpanded)
+        _ownSelected = State(initialValue: defaultSelected)
+    }
+
+    private var expanded: Set<String> { externalExpanded?.wrappedValue ?? ownExpanded }
+    private var selected: String? { externalSelected?.wrappedValue ?? ownSelected }
+    private func setExpanded(_ value: Set<String>) {
+        if let externalExpanded { externalExpanded.wrappedValue = value } else { ownExpanded = value }
+    }
+    private func select(_ id: String) {
+        if let externalSelected { externalSelected.wrappedValue = id } else { ownSelected = id }
+    }
+
+    struct Flat { let node: HzTreeNode; let depth: Int; let parent: String?; let y: CGFloat }
+    struct Guide { let x: CGFloat; let top: CGFloat; let bottom: CGFloat }
+
+    private func isOpen(_ node: HzTreeNode) -> Bool {
+        !node.children.isEmpty && !node.disabled && expanded.contains(node.id)
+    }
+
+    /// The visible rows with their tops, and the indent guides.
+    private func layout() -> ([Flat], [Guide]) {
+        var rows: [Flat] = []
+        var guides: [Guide] = []
+        var y: CGFloat = 0
+        func walk(_ list: [HzTreeNode], _ depth: Int, _ parent: String?) {
+            for (i, node) in list.enumerated() {
+                if depth == 0 && i > 0 { y += 1 } // web: gap-px between top-level entries
+                rows.append(Flat(node: node, depth: depth, parent: parent, y: y))
+                y += sizes.row
+                if isOpen(node) {
+                    let top = y
+                    walk(node.children, depth + 1, node.id)
+                    guides.append(Guide(x: Self.padLeft(depth) + 8, top: top, bottom: y))
+                }
+            }
+        }
+        walk(nodes, 0, nil)
+        return (rows, guides)
+    }
+
+    static func padLeft(_ depth: Int) -> CGFloat { 12 + 16 * CGFloat(depth) } // web: INDENT_BASE + INDENT_STEP
+
+    public var body: some View {
+        let (rows, guides) = layout()
+        ZStack(alignment: .topLeading) {
+            if indentGuides {
+                ForEach(Array(guides.enumerated()), id: \.offset) { _, g in
+                    theme.colors.lineSoft.frame(width: 1, height: g.bottom - g.top).offset(x: g.x, y: g.top)
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.node.id) { index, flat in
+                    row(flat).padding(.top, flat.depth == 0 && index > 0 ? 1 : 0)
+                }
+            }
+        }
+        .padding(T.Space.s6)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .focusable(interactions: .edit)
+        .focused($hasFocus)
+        .hzFocusScopeItem($hasFocus)
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down) { press in handleKey(press, rows) }
+        .onChange(of: hasFocus) { _, f in if !f { keyboardFocus = false } }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Tree")
+    }
+
+    private func row(_ flat: Flat) -> some View {
+        let node = flat.node
+        let open = isOpen(node)
+        let isSel = selected == node.id
+        let lit = !node.disabled && (highlighted ?? hovered) == node.id
+        let shape = RoundedRectangle(cornerRadius: T.Radius.chip)
+        let color: Color = {
+            switch node.status {
+            case .none: return theme.colors.fg
+            case .modified: return theme.colors.vcsModified
+            case .added: return theme.colors.vcsAdded
+            case .deleted: return theme.colors.vcsDeleted
+            case .conflict: return theme.colors.vcsConflict
+            case .ignored: return theme.colors.fgSubtle
+            }
+        }()
+        return HStack(spacing: T.Space.s6) {
+            Group {
+                if !node.children.isEmpty {
+                    HzIconView(.chevronRight, size: 12)
+                        .foregroundStyle(theme.colors.fgSubtle)
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                        .frame(width: 16, height: 16)
+                        .contentShape(Rectangle())
+                        .onTapGesture { if !node.disabled { toggle(node.id, !open) } }
+                } else {
+                    Color.clear.frame(width: 16, height: 16)
+                }
+            }
+            Group {
+                if let icon = node.icon {
+                    HzIconView(icon, size: 16)
+                } else {
+                    HzFileIcon(open && node.kind == .folder ? .folderOpen : node.kind)
+                }
+            }
+            .hzAuditTag("tree.icon")
+            Text(node.label).strikethrough(node.status == .deleted).lineLimit(1)
+                .hzFont(HzDesktopTextStyle(T.Typography.base))
+                .foregroundStyle(color)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .hzAuditTag("tree.label")
+            if let meta = node.meta {
+                Text(meta).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgSubtle)
+            }
+            if let badge = node.badge {
+                Text(badge).hzFont(HzDesktopTextStyle(T.Typography.xs)).foregroundStyle(theme.colors.fgMuted)
+            }
+        }
+        .padding(.leading, Self.padLeft(flat.depth))
+        .padding(.trailing, T.Space.s8)
+        .frame(height: sizes.row)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if isSel { shape.fill(focused ? theme.colors.selected : theme.colors.selectedInactive) }
+        }
+        .background {
+            if lit {
+                Color.clear.hzRaisedHighlight(in: shape).matchedGeometryEffect(id: "hz.glide", in: glide)
+            }
+        }
+        .hzAuditTag("tree.row", radius: T.Radius.chip)
+        .hzFocusRing(isSel && hasFocus && keyboardFocus, in: shape)
+        .hzDisabledLook(node.disabled)
+        .contentShape(Rectangle())
+        .onHover { inside in
+            // Leaving a row clears the highlight only if no other row took it in the same pass, so moving
+            // between rows glides instead of hiding and reappearing.
+            if inside {
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: T.Motion.d2)) { hovered = node.id }
+            } else {
+                DispatchQueue.main.async { if hovered == node.id { hovered = nil } }
+            }
+        }
+        .gesture(TapGesture(count: 2).onEnded {
+            guard !node.disabled else { return }
+            if !node.children.isEmpty { toggle(node.id, !open) }
+            onActivate(node)
+        })
+        .simultaneousGesture(TapGesture().onEnded {
+            guard !node.disabled else { return }
+            keyboardFocus = false
+            hasFocus = true
+            select(node.id)
+        })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(node.status == .none ? node.label : "\(node.label) (\(node.status.rawValue))")
+        .accessibilityAddTraits(isSel ? [.isSelected, .isButton] : .isButton)
+        .accessibilityValue(node.children.isEmpty ? "" : open ? "expanded" : "collapsed")
+    }
+
+    private func toggle(_ id: String, _ open: Bool) {
+        var set = expanded
+        if open { set.insert(id) } else { set.remove(id) }
+        if isStatic { setExpanded(set) } else { withAnimation(.easeOut(duration: 0.15)) { setExpanded(set) } }
+    }
+
+    private func handleKey(_ press: KeyPress, _ rows: [Flat]) -> KeyPress.Result {
+        if press.modifiers.contains(.command) || press.modifiers.contains(.control) || press.modifiers.contains(.option) {
+            return .ignored
+        }
+        let enabled = rows.filter { !$0.node.disabled }
+        guard !enabled.isEmpty else { return .ignored }
+        keyboardFocus = true
+        let cur = enabled.firstIndex { $0.node.id == selected }
+        func go(_ i: Int) { select(enabled[max(0, min(enabled.count - 1, i))].node.id) }
+        switch press.key {
+        case .downArrow: go(cur.map { $0 + 1 } ?? 0); return .handled
+        case .upArrow: go(cur.map { $0 - 1 } ?? 0); return .handled
+        case .home: go(0); return .handled
+        case .end: go(enabled.count - 1); return .handled
+        default: break
+        }
+        guard let cur else {
+            if press.key == .return || press.key == .space { go(0); return .handled }
+            return .ignored
+        }
+        let f = enabled[cur]
+        let kids = !f.node.children.isEmpty
+        let open = isOpen(f.node)
+        switch press.key {
+        case .rightArrow:
+            if kids && !open { toggle(f.node.id, true) } else if kids, let i = rows.firstIndex(where: { $0.node.id == f.node.id }),
+                i + 1 < rows.count, !rows[i + 1].node.disabled { select(rows[i + 1].node.id) }
+            return .handled
+        case .leftArrow:
+            if kids && open { toggle(f.node.id, false) } else if let parent = f.parent { select(parent) }
+            return .handled
+        case .return: onActivate(f.node); return .handled
+        case .space: return .handled
+        default:
+            let ch = press.characters.lowercased()
+            guard ch.count == 1, ch.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return .ignored }
+            let now = Date()
+            typed.text = now.timeIntervalSince(typed.at) > 0.7 ? ch : typed.text + ch
+            typed.at = now
+            let start = cur + (typed.text.count == 1 ? 1 : 0)
+            let order = Array(enabled[min(start, enabled.count)...]) + Array(enabled[..<min(start, enabled.count)])
+            if let hit = order.first(where: { $0.node.label.lowercased().hasPrefix(typed.text) }) { select(hit.node.id) }
+            return .handled
+        }
+    }
+}

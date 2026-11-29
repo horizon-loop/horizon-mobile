@@ -1,4 +1,4 @@
-package com.horizonloop.mobile.audit
+package com.horizonloop.core.audit
 
 import androidx.compose.ui.geometry.Rect
 import kotlin.math.abs

@@ -66,13 +66,6 @@ struct ColorsPage: View {
     }
 }
 
-extension HzDesktopTheme {
-    /// The web's `bg-hz-ai`: `linear-gradient(110deg, ai-1, ai-2 55%, ai-3)`.
-    var aiGradient: HzGradient {
-        HzGradient(angle: 110, stops: [.init(colors.ai1, 0), .init(colors.ai2, 0.55), .init(colors.ai3, 1)])
-    }
-}
-
 // MARK: Type
 
 private let typeRows: [(step: String, text: HzTextStep, weight: Int)] = [

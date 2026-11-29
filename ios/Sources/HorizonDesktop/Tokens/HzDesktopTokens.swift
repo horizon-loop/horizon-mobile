@@ -757,7 +757,7 @@ public enum HzDesktopTokens {
         /// The web's CSS font stacks, for reference.
         public static let fontSansCss = "\"Inter Variable\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         public static let fontMonoCss = "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
-        /// OpenType feature tags the web root enables (each set to 1).
+        /// OpenType feature tags the web root asks for. Not applied: the web's bundled Inter subset lacks them, so the web renders without them.
         public static let fontFeatures = ["cv11", "ss01"]
     }
 

@@ -52,6 +52,10 @@ kotlin {
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
         }
+        getByName("desktopTest").dependencies {
+            implementation(libs.compose.mp.ui.test)
+            implementation(libs.junit)
+        }
     }
 }
 

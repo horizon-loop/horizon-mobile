@@ -1,3 +1,4 @@
+import CoreText
 import HorizonCore
 import SwiftUI
 
@@ -16,6 +17,14 @@ public enum HzDesktopFonts {
         "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold", "JetBrainsMono-Regular",
         "JetBrainsMono-Medium",
     ]
+
+    /// Draws this app's text the way the web root asks the browser to (`-webkit-font-smoothing: antialiased`):
+    /// grayscale anti-aliasing without CoreText's stem darkening, which otherwise makes Inter a shade heavier than
+    /// the references. Process-wide (the `AppleFontSmoothing` default in the app's own domain): call it once at
+    /// launch, before any window draws. Libraries never call it on a host app's behalf.
+    public static func useWebFontSmoothing() {
+        UserDefaults.standard.set(0, forKey: "AppleFontSmoothing")
+    }
 }
 
 /// The two desktop families: Inter for UI text, JetBrains Mono for code, paths and figures.
@@ -83,22 +92,77 @@ public struct HzDesktopTextStyle: Sendable, Hashable {
         }
     }
 
-    /// The font at its fixed size with the web root's OpenType features (desktop text does not scale with Dynamic
-    /// Type; the web's px are points).
+    /// The font at its fixed size (desktop text does not scale with Dynamic Type; the web's px are points).
+    ///
+    /// The web root asks for `cv11` and `ss01` (`HzDesktopTokens.Typography.fontFeatures`), but the Inter Variable
+    /// subset it bundles does not carry them: Chrome renders the default double-story `a` and closed digits, and its
+    /// advances equal CoreText's without features (measured: "default" 43.48 in both, 44.00 with `cv11`). The
+    /// target is what the browser draws, so the bundled Inter is used with its defaults.
     public var font: Font {
         HzDesktopFonts.register()
-        return HzFontRegistry.font(postScriptName: postScriptName, size: size,
-                                   features: HzDesktopTokens.Typography.fontFeatures)
+        return HzFontRegistry.font(postScriptName: postScriptName, size: size)
     }
 }
 
 extension View {
-    /// Sets a desktop text style with CSS line-height semantics (one line is exactly `lineHeight` tall) and the web
-    /// root's OpenType features.
+    /// Sets a desktop text style with Chrome's CSS line boxes: every line is exactly `lineHeight` tall and the
+    /// baseline sits where Blink puts it at 2x (ascent and descent rounded to device pixels, the half-leading
+    /// above them).
     public func hzFont(_ style: HzDesktopTextStyle) -> some View {
         HzDesktopFonts.register()
-        return hzCSSText(postScriptName: style.postScriptName, size: style.size, lineHeight: style.lineHeight,
-                         tracking: style.tracking * style.size, uppercase: style.uppercase,
-                         features: HzDesktopTokens.Typography.fontFeatures)
+        let box = HzCSSLineMetrics(style)
+        return HzCSSLineBox(metrics: box) {
+            font(style.font)
+                .tracking(style.tracking * style.size)
+                .textCase(style.uppercase ? .uppercase : nil)
+                .lineSpacing(box.lineSpacing)
+        }
+    }
+}
+
+/// How SwiftUI and Chrome lay out one line of a face, and the shift that makes them agree.
+struct HzCSSLineMetrics: Equatable {
+    /// CSS line height.
+    let lineHeight: CGFloat
+    /// SwiftUI's single-line text height: the face's ascent and descent each rounded to a point.
+    let swiftUILine: CGFloat
+    /// SwiftUI's first baseline from the top of the text.
+    let swiftUIBaseline: CGFloat
+    /// Chrome's baseline from the top of the line box at 2x: ascent and descent rounded to device pixels, the
+    /// half-leading (floored) above.
+    let cssBaseline: CGFloat
+
+    init(_ style: HzDesktopTextStyle) {
+        let font = CTFontCreateWithName(style.postScriptName as CFString, style.size, nil)
+        let ascent = CTFontGetAscent(font), descent = CTFontGetDescent(font)
+        lineHeight = style.lineHeight
+        swiftUILine = ascent.rounded() + descent.rounded()
+        swiftUIBaseline = ascent.rounded()
+        let a2 = (ascent * 2).rounded(), d2 = (descent * 2).rounded()
+        cssBaseline = (a2 + ((style.lineHeight * 2 - a2 - d2) / 2).rounded(.down)) / 2
+    }
+
+    /// Extra space between wrapped lines so each advances by exactly the line height.
+    var lineSpacing: CGFloat { max(0, lineHeight - swiftUILine) }
+}
+
+/// Wraps styled text in CSS line boxes: the reported height is a whole number of lines and the text moves so its
+/// first baseline lands on Chrome's.
+struct HzCSSLineBox: Layout {
+    let metrics: HzCSSLineMetrics
+
+    private var shift: CGFloat { metrics.cssBaseline - metrics.swiftUIBaseline }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let size = child.sizeThatFits(proposal)
+        let lines = max(1, ((size.height - metrics.swiftUILine) / metrics.lineHeight).rounded() + 1)
+        return CGSize(width: size.width, height: max(lines * metrics.lineHeight, size.height + shift))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        child.place(at: CGPoint(x: bounds.minX, y: bounds.minY + shift),
+                    proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }

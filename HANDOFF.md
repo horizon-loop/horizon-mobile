@@ -28,8 +28,13 @@ ghost, danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, Hz
 HzRow, HzCard, HzSectionLabel, HzLargeTitle, HzNavBar, HzTabBar, HzSheet, HzToast, HzComposer, HzActionBar,
 HzCodeBlock. Read the gallery screens for usage. Swift type styles are `HzTokens.Typography` (Kotlin: `HzTokens.Type`).
 
-Desktop (in progress, plan `../plans/horizon-desktop.bluedoc.json`): tokens `HzDesktopTokens` (Kotlin and Swift),
-desktop fonts and the token pages of both galleries have landed; components follow in waves.
+Desktop (plan `../plans/horizon-desktop.bluedoc.json`), same names on Compose Desktop (`com.horizonloop.desktop`) and
+SwiftUI macOS (`HorizonDesktop`): tokens `HzDesktopTokens`, HzTheme (density, reduced motion), HzText, 170 icons, and
+wave 1: HzSurface/HzCard, HzTray, HzGroove, well, HzKbd, HzSpinner, HzButton, HzIconButton, HzKey, HzToolbar (+
+separator, search), HzButtonGroup, HzSplitButton, HzToggleButton, HzSegmentedControl, HzTextField/HzFormField,
+HzSelect, HzCheckbox, HzSwitch, HzSlider, HzMenu/HzDropdownMenu/HzContextMenu, HzPopover, HzTooltip, HzDialog, HzTabs,
+HzSidebar, HzTree. Shell and wave 2 follow. Each desktop gallery page renders the web stories; scores live in
+`tools/compare.py --desktop` (all ≤ 3% except toggle-button, 3.3–3.9%: text rasterisation, accepted).
 
 Missing a component or token? Add it to the library (and the token source), not to your app. `swift test` can't run
 the desktop tests (it copies the `Fonts` symlink instead of following it): use `xcodebuild`.

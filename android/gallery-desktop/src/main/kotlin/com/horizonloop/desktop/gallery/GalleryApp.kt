@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzDesktopFonts
+import com.horizonloop.desktop.HzTheme
 import com.horizonloop.desktop.hzDepth
 import com.horizonloop.desktop.tokens.HzDesktopColors
 import com.horizonloop.desktop.tokens.HzDesktopGradients
@@ -53,12 +54,32 @@ import com.horizonloop.desktop.tokens.HzTextStep
 const val GALLERY_WIDTH = 1280
 const val GALLERY_HEIGHT = 800
 
-/** Sidebar pages; [id] names the screenshot (`<id>-<theme>.png`). */
-enum class GalleryPage(val id: String, val title: String, val section: String) {
+/**
+ * Sidebar pages; [id] names the page screenshot (`<id>-<theme>.png`; component pages are `page-*`, apart from the
+ * story ids). Component pages list the web playground [stories] of their family, each also shot on its own at the
+ * reference size.
+ */
+enum class GalleryPage(
+    val id: String,
+    val title: String,
+    val section: String,
+    val stories: () -> List<Story> = { emptyList() },
+) {
     Colours("tokens-colours", "Colour", "Tokens"),
     Depth("tokens-depth", "Depth", "Tokens"),
     Type("tokens-type", "Type", "Tokens"),
     Metrics("tokens-metrics", "Radius, space, size", "Tokens"),
+    Surfaces("page-surfaces", "Surface, Tray, Well", "Foundations", { surfaceStories }),
+    Buttons("page-buttons", "Button, IconButton", "Actions", { buttonStories }),
+    Toolbar("page-toolbar", "Toolbar, Key", "Actions", { toolbarStories }),
+    Groups("page-groups", "Split, group, toggle, segmented", "Actions", { groupStories }),
+    Fields("page-fields", "TextField, Select", "Inputs", { fieldStories }),
+    Choice("page-choice", "Checkbox, Switch, Slider", "Inputs", { choiceStories }),
+    Menus("page-menus", "Menu, ContextMenu, Tooltip", "Overlays", { menuStories }),
+    Overlays("page-overlays", "Popover, Dialog", "Overlays", { overlayStories }),
+    Tabs("page-tabs", "Tabs", "Navigation", { tabsStories }),
+    Sidebar("page-sidebar", "Sidebar", "Navigation", { sidebarStories }),
+    Tree("page-tree", "Tree", "Navigation", { treeStories }),
 }
 
 /** The desktop token set for one theme. */
@@ -77,14 +98,17 @@ fun GalleryApp(initialPage: GalleryPage = GalleryPage.Colours, initialDark: Bool
     var dark by remember { mutableStateOf(initialDark) }
     val theme = remember(dark) { GalleryTheme(dark) }
     CompositionLocalProvider(LocalGallery provides theme) {
-        Row(Modifier.fillMaxSize().background(theme.colors.canvas)) {
-            Sidebar(page, { page = it }, dark, { dark = it })
-            Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                when (page) {
-                    GalleryPage.Colours -> ColoursPage()
-                    GalleryPage.Depth -> DepthPage()
-                    GalleryPage.Type -> TypePage()
-                    GalleryPage.Metrics -> MetricsPage()
+        HzTheme(dark = dark) {
+            Row(Modifier.fillMaxSize().background(theme.colors.canvas)) {
+                Sidebar(page, { page = it }, dark, { dark = it })
+                Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    when (page) {
+                        GalleryPage.Colours -> ColoursPage()
+                        GalleryPage.Depth -> DepthPage()
+                        GalleryPage.Type -> TypePage()
+                        GalleryPage.Metrics -> MetricsPage()
+                        else -> StoriesPage(page.title, "Web playground stories at their reference size.", page.stories())
+                    }
                 }
             }
         }

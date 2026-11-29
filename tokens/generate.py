@@ -533,7 +533,7 @@ def desktop_kotlin(d):
           "        /** The web's CSS font stacks, for reference. */",
           f"        const val fontSansCss = {kt_str(d['fontCss']['sans'])}",
           f"        const val fontMonoCss = {kt_str(d['fontCss']['mono'])}",
-          "        /** OpenType features the web root enables (CSS syntax, as Compose's fontFeatureSettings takes it). */",
+          "        /** OpenType features the web root asks for (CSS syntax). Not applied: the web's bundled Inter subset lacks them, so the web renders without them. */",
           f"        const val fontFeatureSettings = {kt_str(d['fontFeatureSettings'])}", "    }", "",
           "    /** Durations (web `--hz-dur-*`) and easings (web `--hz-ease-*`). */", "    object Motion {"]
     L += [f"        const val {ident(n, 'd')}Ms = {v}" for n, v in d["duration"].items()]
@@ -631,7 +631,7 @@ def desktop_swift(d):
           "        /// The web's CSS font stacks, for reference.",
           f"        public static let fontSansCss = {json.dumps(d['fontCss']['sans'])}",
           f"        public static let fontMonoCss = {json.dumps(d['fontCss']['mono'])}",
-          "        /// OpenType feature tags the web root enables (each set to 1).",
+          "        /// OpenType feature tags the web root asks for. Not applied: the web's bundled Inter subset lacks them, so the web renders without them.",
           "        public static let fontFeatures = [" + ", ".join(f'"{f}"' for f in d["fontFeatures"]) + "]", "    }", "",
           "    /// Durations in seconds (web `--hz-dur-*`) and easings (web `--hz-ease-*`).", "    public enum Motion {"]
     L += [f"        public static let {ident(n, 'd')}: Double = {num(v / 1000)}" for n, v in d["duration"].items()]

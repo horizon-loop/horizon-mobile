@@ -16,9 +16,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.horizonloop.mobile.audit.AuditShape
-import com.horizonloop.mobile.audit.PaddingRule
-import com.horizonloop.mobile.audit.assertPadding
+import com.horizonloop.core.audit.AuditShape
+import com.horizonloop.core.audit.PaddingRule
+import com.horizonloop.core.audit.assertPadding
 import com.horizonloop.mobile.tokens.HzTokens
 import org.junit.Rule
 import org.junit.Test

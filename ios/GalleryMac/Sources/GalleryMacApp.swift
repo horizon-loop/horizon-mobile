@@ -4,7 +4,10 @@ import SwiftUI
 
 @main
 struct GalleryMacApp: App {
-    init() { HzDesktopFonts.register() }
+    init() {
+        HzDesktopFonts.register()
+        HzDesktopFonts.useWebFontSmoothing()
+    }
 
     var body: some Scene {
         WindowGroup("Horizon Desktop Gallery") {

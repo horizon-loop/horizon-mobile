@@ -760,7 +760,7 @@ object HzDesktopTokens {
         /** The web's CSS font stacks, for reference. */
         const val fontSansCss = "\"Inter Variable\", Inter, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         const val fontMonoCss = "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
-        /** OpenType features the web root enables (CSS syntax, as Compose's fontFeatureSettings takes it). */
+        /** OpenType features the web root asks for (CSS syntax). Not applied: the web's bundled Inter subset lacks them, so the web renders without them. */
         const val fontFeatureSettings = "\"cv11\" 1, \"ss01\" 1"
     }
 
