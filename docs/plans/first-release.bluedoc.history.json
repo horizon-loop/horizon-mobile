@@ -5,7 +5,7 @@
   {
    "rev": "1",
    "date": "2026-11-30",
-   "built": "2026-11-30T09:58:11+00:00",
+   "built": "2026-11-30T12:05:06+00:00",
    "head": {
     "id": "first-release",
     "title": "horizon-native: first release to Maven Central and SwiftPM",
@@ -35,7 +35,7 @@
      "title": "Open questions",
      "lead": "Three picks; the defaults are the recommendations.",
      "blocks": [
-      "9f3af6f7d9b9c315"
+      "13bf3a8652ddefa6"
      ]
     },
     {
@@ -43,7 +43,7 @@
      "title": "Your steps (one time)",
      "lead": "Six steps, about an hour, mostly waiting for DNS.",
      "blocks": [
-      "f12edf584f4cd3f5"
+      "9c00e70ec4220655"
      ]
     },
     {
@@ -114,51 +114,6 @@
   "8e5ef087c392bc9f": {
    "type": "text",
    "md": "The full procedure, including what to do when something fails, is in `docs/RELEASING.md`."
-  },
-  "f12edf584f4cd3f5": {
-   "type": "checklist",
-   "id": "owner",
-   "title": "One-time setup",
-   "owner": "you",
-   "items": [
-    {
-     "id": "portal",
-     "text": "Create a Central Portal account at central.sonatype.com",
-     "sub": "Sign in with the HorizonLoop GitHub or e-mail account.",
-     "md": "Details: `docs/RELEASING.md` §1."
-    },
-    {
-     "id": "namespace",
-     "text": "Verify the com.horizonloop namespace with a DNS TXT record",
-     "sub": "Portal → Namespaces → Add; put the key in a TXT record on horizonloop.com.",
-     "code": "dig +short TXT horizonloop.com",
-     "md": "When `dig` shows the key, press **Verify Namespace**. The record can go afterwards. `docs/RELEASING.md` §2."
-    },
-    {
-     "id": "token",
-     "text": "Generate a portal user token",
-     "sub": "Its username and password become two GitHub secrets.",
-     "md": "Portal → View Account → Generate User Token. Never use the account login itself. §3."
-    },
-    {
-     "id": "gpg",
-     "text": "Create the release GPG key and upload it to both key servers",
-     "sub": "Keep the private key only in the secret and an offline backup.",
-     "code": "gpg --full-generate-key && gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID> && gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>",
-     "md": "Also confirm the keys.openpgp.org e-mail, and save a revocation certificate offline. §4."
-    },
-    {
-     "id": "secrets",
-     "text": "Add the release environment and its four secrets on GitHub",
-     "sub": "MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, SIGNING_KEY, SIGNING_KEY_PASSWORD.",
-     "md": "Settings → Environments → New environment `release`; add required reviewers if you picked the manual gate. §5."
-    },
-    {
-     "id": "tellme",
-     "text": "Tell the agent the secrets are in",
-     "sub": "That starts the agent's steps below."
-    }
-   ]
   },
   "1677489c230718cd": {
    "type": "steps",
@@ -244,68 +199,6 @@
     }
    ]
   },
-  "9f3af6f7d9b9c315": {
-   "type": "checklist",
-   "id": "decisions",
-   "title": "Open questions",
-   "numbered": false,
-   "items": [
-    {
-     "id": "firstver",
-     "text": "Which version is the first release?",
-     "sub": "Recommend 0.1.0: the native libraries start their own line.",
-     "recommend": "v010",
-     "choices": [
-      {
-       "id": "v010",
-       "label": "0.1.0",
-       "md": "What the build and README already say; no change before tagging. The native and web versions move independently."
-      },
-      {
-       "id": "v020",
-       "label": "0.2.0, matching the web",
-       "md": "Lines up with `@horizonloop/ui` 0.2.0 (soft depth 1.1). Needs the version step and a CI run first, and later releases must keep the two in step or drift anyway."
-      }
-     ]
-    },
-    {
-     "id": "gate",
-     "text": "Should publishing wait for your approval after the tag?",
-     "sub": "Recommend yes: Maven Central versions can never be changed or removed.",
-     "recommend": "gate",
-     "choices": [
-      {
-       "id": "gate",
-       "label": "Required reviewer",
-       "md": "The `release` environment requires your approval before the upload job runs, so a wrong tag can still be stopped. You click Approve in the Actions tab each release."
-      },
-      {
-       "id": "auto",
-       "label": "Publish on tag",
-       "md": "Pushing the tag publishes straight away. Faster, but a mistaken tag goes out irreversibly."
-      }
-     ]
-    },
-    {
-     "id": "key",
-     "text": "Whose key signs the artifacts?",
-     "sub": "Recommend a dedicated release key: it can be rotated without touching anyone's personal key.",
-     "recommend": "release",
-     "choices": [
-      {
-       "id": "release",
-       "label": "Dedicated release key",
-       "md": "`HorizonLoop SRL <releases@horizonloop.com>`, used only by CI. Needs that mailbox (or an alias) for the keys.openpgp.org confirmation."
-      },
-      {
-       "id": "personal",
-       "label": "Your personal key",
-       "md": "No new key, but your personal private key would live in a GitHub secret and every artifact names you as the signer."
-      }
-     ]
-    }
-   ]
-  },
   "c4b6aa0fefdc8db5": {
    "type": "table",
    "columns": [
@@ -372,6 +265,117 @@
      "text": "Resolve the Swift package by URL and tag",
      "code": "swift package resolve",
      "verify": "horizon-native at 0.1.0; builds HorizonMobile and HorizonDesktop"
+    }
+   ]
+  },
+  "9c00e70ec4220655": {
+   "type": "checklist",
+   "id": "owner",
+   "title": "One-time setup",
+   "owner": "you",
+   "items": [
+    {
+     "id": "portal",
+     "text": "Create a Central Portal account at central.sonatype.com",
+     "sub": "Sign in with the HorizonLoop GitHub or e-mail account.",
+     "md": "Details: `docs/RELEASING.md` §1."
+    },
+    {
+     "id": "namespace",
+     "text": "Verify the com.horizonloop namespace with a DNS TXT record",
+     "sub": "Portal → Namespaces → Add; put the key in a TXT record on horizonloop.com.",
+     "code": "dig +short TXT horizonloop.com",
+     "md": "When `dig` shows the key, press **Verify Namespace**. The record can go afterwards. `docs/RELEASING.md` §2."
+    },
+    {
+     "id": "token",
+     "text": "Generate a portal user token",
+     "sub": "Its username and password become two GitHub secrets.",
+     "md": "Portal → View Account → Generate User Token. Never use the account login itself. §3."
+    },
+    {
+     "id": "gpg",
+     "text": "Create the release GPG key and upload it to both key servers",
+     "sub": "Done by the agent: key 3A20 EE5D 27DA 36C1 C35B A021 C8CD 33E9 3472 27CA, on both key servers.",
+     "code": "gpg --full-generate-key && gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID> && gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>",
+     "md": "RSA 4096, no expiry, \"HorizonLoop Releases <andrei@horizonloop.com>\". Passphrase in the macOS Keychain (\"horizon-native release signing key passphrase\"); private key, public key and revocation certificate in `~/.horizonloop-release/` (mode 600). Move that folder to your password manager or an offline backup. keys.openpgp.org sent a confirmation e-mail to andrei@horizonloop.com: clicking it only makes the key searchable by address; Central finds it by fingerprint either way.",
+     "done": true
+    },
+    {
+     "id": "secrets",
+     "text": "Add the two portal-token secrets to the release environment",
+     "sub": "The agent created the environment (your approval, v* tags only) and the two signing secrets.",
+     "md": "Each command asks for the value, so the token never goes through chat or shell history.",
+     "code": "gh secret set MAVEN_CENTRAL_USERNAME --repo horizon-loop/horizon-native --env release && gh secret set MAVEN_CENTRAL_PASSWORD --repo horizon-loop/horizon-native --env release"
+    },
+    {
+     "id": "tellme",
+     "text": "Tell the agent the secrets are in",
+     "sub": "That starts the agent's steps below."
+    }
+   ]
+  },
+  "13bf3a8652ddefa6": {
+   "type": "checklist",
+   "id": "decisions",
+   "title": "Open questions",
+   "numbered": false,
+   "items": [
+    {
+     "id": "firstver",
+     "text": "Which version is the first release?",
+     "sub": "Recommend 0.1.0: the native libraries start their own line.",
+     "recommend": "v010",
+     "choices": [
+      {
+       "id": "v010",
+       "label": "0.1.0",
+       "md": "What the build and README already say; no change before tagging. The native and web versions move independently."
+      },
+      {
+       "id": "v020",
+       "label": "0.2.0, matching the web",
+       "md": "Lines up with `@horizonloop/ui` 0.2.0 (soft depth 1.1). Needs the version step and a CI run first, and later releases must keep the two in step or drift anyway."
+      }
+     ]
+    },
+    {
+     "id": "gate",
+     "text": "Should publishing wait for your approval after the tag?",
+     "sub": "Recommend yes: Maven Central versions can never be changed or removed.",
+     "recommend": "gate",
+     "choices": [
+      {
+       "id": "gate",
+       "label": "Required reviewer",
+       "md": "The `release` environment requires your approval before the upload job runs, so a wrong tag can still be stopped. You click Approve in the Actions tab each release."
+      },
+      {
+       "id": "auto",
+       "label": "Publish on tag",
+       "md": "Pushing the tag publishes straight away. Faster, but a mistaken tag goes out irreversibly."
+      }
+     ],
+     "choice": "gate"
+    },
+    {
+     "id": "key",
+     "text": "Whose key signs the artifacts?",
+     "sub": "Recommend a dedicated release key: it can be rotated without touching anyone's personal key.",
+     "recommend": "release",
+     "choices": [
+      {
+       "id": "release",
+       "label": "Dedicated release key",
+       "md": "`HorizonLoop SRL <releases@horizonloop.com>`, used only by CI. Needs that mailbox (or an alias) for the keys.openpgp.org confirmation."
+      },
+      {
+       "id": "personal",
+       "label": "Your personal key",
+       "md": "No new key, but your personal private key would live in a GitHub secret and every artifact names you as the signer."
+      }
+     ],
+     "choice": "release"
     }
    ]
   }
