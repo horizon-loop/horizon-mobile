@@ -6,8 +6,7 @@ HorizonUI 1.1 as native libraries that must look the same as each other and as t
   approved design is `docs/design/horizon-mobile.bluedoc.json`; its screens are `docs/design/horizon-mobile.design/*.html`,
   rendered to `docs/design/reference/*.png` (2x, dark and light). The references are the target.
 - **Desktop:** `android/horizon` `desktopMain` (Compose Desktop) and `ios/` `HorizonDesktop` (SwiftUI, macOS). The web
-  library (`../horizon-ui`) is the target: `docs/desktop/reference/*.png` are its playground stories at 2x. Plan:
-  `../plans/horizon-desktop.bluedoc.json`.
+  library (`../horizon-ui`) is the target: `docs/desktop/reference/*.png` are its playground stories at 2x.
 
 ## Layout
 

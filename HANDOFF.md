@@ -30,7 +30,7 @@ ghost, danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, Hz
 HzRow, HzCard, HzSectionLabel, HzLargeTitle, HzNavBar, HzTabBar, HzSheet, HzToast, HzComposer, HzActionBar,
 HzCodeBlock. Read the gallery screens for usage. Swift type styles are `HzTokens.Typography` (Kotlin: `HzTokens.Type`).
 
-Desktop (plan `../plans/horizon-desktop.bluedoc.json`), same names on Compose Desktop (`com.horizonloop.desktop`) and
+Desktop, same names on Compose Desktop (`com.horizonloop.desktop`) and
 SwiftUI macOS (`HorizonDesktop`): tokens `HzDesktopTokens`, HzTheme (density, reduced motion), HzText, 170 icons, and
 wave 1: HzSurface/HzCard, HzTray, HzGroove, well, HzKbd, HzSpinner, HzButton, HzIconButton, HzKey, HzToolbar (+
 separator, search), HzButtonGroup, HzSplitButton, HzToggleButton, HzSegmentedControl, HzTextField/HzFormField,

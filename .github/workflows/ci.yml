@@ -10,6 +10,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) keeps them current.
 permissions:
   contents: read
 
@@ -19,13 +20,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       # The generator reads the desktop tokens from the web library next to this repository (../horizon-ui).
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: horizon-native
-      - uses: actions/checkout@v5
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: horizon-loop/horizon-ui
           path: horizon-ui
+          persist-credentials: false
       - run: python3 horizon-native/tokens/generate.py --check
 
   android:
@@ -35,26 +38,28 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Install Xvfb
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
       # :horizon:check also runs the desktop unit tests (Compose Desktop): under Xvfb for AWT.
       - run: xvfb-run -a ./gradlew :horizon:check :gallery:assembleDebug :gallery:testDebugUnitTest
       - name: Upload phone screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-hz-shots
           path: android/build/hz-shots
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-test-reports
           path: android/*/build/reports/tests
@@ -66,12 +71,14 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Install Xvfb and Skiko's shared libraries
         run: |
           sudo apt-get update
@@ -80,14 +87,14 @@ jobs:
       - run: xvfb-run -a -s "-screen 0 2560x1600x24" ./gradlew :gallery-desktop:test
       - name: Upload desktop screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: desktop-linux-hz-shots
           path: android/gallery-desktop/build/hz-shots
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: desktop-test-reports
           path: android/gallery-desktop/build/reports/tests
@@ -96,7 +103,9 @@ jobs:
     name: macOS and iOS (xcodebuild), macOS sample
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Swift package builds for SwiftPM consumers
         run: swift build
       - name: macOS tests
@@ -112,7 +121,7 @@ jobs:
         run: swift build
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: apple-hz-shots
           path: |
@@ -124,12 +133,14 @@ jobs:
     name: Samples on the published artifact (Maven Local)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Publish com.horizonloop:horizon-compose to Maven Local
         working-directory: android
         run: ./gradlew :horizon:publishToMavenLocal

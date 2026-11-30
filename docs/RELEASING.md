@@ -51,9 +51,9 @@ Central looks the public key up on those key servers; check it is there (`gpg --
 
 ### 5. GitHub secrets
 
-Repository → **Settings** → **Environments** → **New environment** `release` (the publishing job runs in it; add
-required reviewers and limit it to tags `v*` if you want a manual gate). Add these as environment (or repository)
-secrets:
+Repository → **Settings** → **Environments** → **New environment** `release` (the publishing job runs in it). Add
+yourself as a required reviewer and limit it to tags `v*`: every publish then waits for your approval. Add these as
+**environment** secrets, never repository secrets (those would reach jobs outside the gate):
 
 | Secret | Value |
 |---|---|
@@ -62,15 +62,19 @@ secrets:
 | `SIGNING_KEY` | the ASCII-armored private key, the whole block (step 4) |
 | `SIGNING_KEY_PASSWORD` | its passphrase |
 
-The workflow passes them to Gradle as `ORG_GRADLE_PROJECT_mavenCentralUsername`, `…mavenCentralPassword`,
-`…signingInMemoryKey` and `…signingInMemoryKeyPassword`, and fails before building if one is empty. Nothing else
-stores them.
+The workflow hands them only to the publish step, as `ORG_GRADLE_PROJECT_mavenCentralUsername`,
+`…mavenCentralPassword`, `…signingInMemoryKey` and `…signingInMemoryKeyPassword`, and fails before building if one is
+empty. Nothing else stores them.
+
+A repository ruleset (**Settings** → **Rules** → **Rulesets**, "Release tags") lets only admins create, move or
+delete `v*` tags, and the workflow refuses a tag whose commit is not on `main` (a tag runs the workflow as it exists
+at that commit).
 
 The repository must stay public: SwiftPM clones it by URL.
 
 ## Each release
 
-1. On `main`, with CI green: set `VERSION_NAME=X.Y.Z` in `android/gradle.properties` and the version in the README's
+1. On `main`, with CI green: set `VERSION_NAME=X.Y.Z` in `android/gradle.properties`, the version in the README's
    Install section (the samples read `VERSION_NAME` themselves). Commit.
 2. Optional dry run: `cd android && ./gradlew :horizon:publishToMavenLocal`, then look at
    `~/.m2/repository/com/horizonloop/horizon-compose/X.Y.Z/` (POM, `.module`); the samples build against it

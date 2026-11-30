@@ -21,7 +21,8 @@ public enum HzDesktopFonts {
 
     /// Draws this app's text the way the web root asks the browser to (`-webkit-font-smoothing: antialiased`):
     /// grayscale anti-aliasing without CoreText's stem darkening, which otherwise makes Inter a shade heavier than
-    /// the references. Process-wide (the `AppleFontSmoothing` default in the app's own domain): call it once at
+    /// the references. It sets the `AppleFontSmoothing` default in the app's own preferences domain, so it applies to
+    /// this app only and persists across launches (other apps and the system setting are untouched). Call it once at
     /// launch, before any window draws. Libraries never call it on a host app's behalf.
     public static func useWebFontSmoothing() {
         UserDefaults.standard.set(0, forKey: "AppleFontSmoothing")

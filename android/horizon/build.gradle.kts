@@ -123,6 +123,32 @@ kotlin.sourceSets.named("desktopMain") {
     resources.srcDir(desktopFonts.map { layout.buildDirectory.dir("generated/desktopFonts").get() })
 }
 
+/**
+ * LICENSE, NOTICE and the Geist OFL text ride in every published jar under `META-INF/horizon-compose/` (a path of
+ * its own, so apps that merge several libraries' `META-INF` files see no clash): the Apache-2.0 NOTICE asks
+ * redistributions to carry it, and the OFL asks each copy of the fonts to carry its licence. commonMain resources
+ * reach the AAR's classes.jar and the desktop jar; the sources, javadoc and root metadata jars add them below. (Inter
+ * and JetBrains Mono already carry their OFL texts next to the fonts in the desktop jar.) `withType` names the
+ * org.gradle.jvm.tasks.Jar type explicitly: the Kotlin DSL's bare `Jar` matches none of KMP's or the plugin's tasks.
+ */
+val legalFiles = tasks.register<Sync>("legalFiles") {
+    val repo = rootProject.layout.projectDirectory.dir("..")
+    from(repo.file("LICENSE"), repo.file("NOTICE"))
+    from(repo.file("ios/Sources/HorizonMobile/Fonts/OFL.txt")) { rename { "Geist-OFL-1.1.txt" } }
+    into(layout.buildDirectory.dir("generated/legal/META-INF/horizon-compose"))
+}
+
+kotlin.sourceSets.named("commonMain") {
+    resources.srcDir(legalFiles.map { layout.buildDirectory.dir("generated/legal").get() })
+}
+
+tasks.withType<org.gradle.jvm.tasks.Jar>()
+    .matching { t -> listOf("sourcesJar", "javadoc", "allMetadataJar").any { t.name.contains(it, ignoreCase = true) } }
+    .configureEach {
+        from(legalFiles) { into("META-INF/horizon-compose") }
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
 dokka {
     moduleName.set("horizon-compose")
 }
