@@ -16,10 +16,10 @@ One dependency per app, for its platform; an app gets only that platform's libra
 
 | App | Add | You get |
 |---|---|---|
-| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.1.0")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
-| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.1.0")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
-| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.1.0`, product `HorizonMobile` | Horizon Mobile |
-| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.1.0`, product `HorizonDesktop` | Horizon Desktop |
+| Android (plain Android, no Kotlin Multiplatform needed) | `implementation("com.horizonloop:horizon-compose:0.2.0")` | Horizon Mobile, `com.horizonloop.mobile` (the AAR) |
+| Desktop JVM (Compose Desktop: macOS, Windows, Linux) | `implementation("com.horizonloop:horizon-compose:0.2.0")` | Horizon Desktop, `com.horizonloop.desktop` (the JVM jar) |
+| iOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.2.0`, product `HorizonMobile` | Horizon Mobile |
+| macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.2.0`, product `HorizonDesktop` | Horizon Desktop |
 
 **Gradle.** The artifact is on Maven Central (`mavenCentral()`). Its Gradle module metadata picks the Android AAR for
 Android apps and the JVM jar for desktop apps, so both use the same line (a Kotlin Multiplatform app with Android and
@@ -32,7 +32,7 @@ and `implementation(compose.desktop.currentOs)`; open windows with `HzWindow` an
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.1.0"),
+    .package(url: "https://github.com/horizon-loop/horizon-native", from: "0.2.0"),
 ],
 targets: [
     .target(name: "MyMacApp", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),
