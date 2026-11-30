@@ -5,7 +5,7 @@
   {
    "rev": "1",
    "date": "2026-11-30",
-   "built": "2026-11-30T12:05:06+00:00",
+   "built": "2026-11-30T12:26:29+00:00",
    "head": {
     "id": "first-release",
     "title": "horizon-native: first release to Maven Central and SwiftPM",
@@ -43,7 +43,7 @@
      "title": "Your steps (one time)",
      "lead": "Six steps, about an hour, mostly waiting for DNS.",
      "blocks": [
-      "9c00e70ec4220655"
+      "cd033c75c5451ce9"
      ]
     },
     {
@@ -268,53 +268,6 @@
     }
    ]
   },
-  "9c00e70ec4220655": {
-   "type": "checklist",
-   "id": "owner",
-   "title": "One-time setup",
-   "owner": "you",
-   "items": [
-    {
-     "id": "portal",
-     "text": "Create a Central Portal account at central.sonatype.com",
-     "sub": "Sign in with the HorizonLoop GitHub or e-mail account.",
-     "md": "Details: `docs/RELEASING.md` §1."
-    },
-    {
-     "id": "namespace",
-     "text": "Verify the com.horizonloop namespace with a DNS TXT record",
-     "sub": "Portal → Namespaces → Add; put the key in a TXT record on horizonloop.com.",
-     "code": "dig +short TXT horizonloop.com",
-     "md": "When `dig` shows the key, press **Verify Namespace**. The record can go afterwards. `docs/RELEASING.md` §2."
-    },
-    {
-     "id": "token",
-     "text": "Generate a portal user token",
-     "sub": "Its username and password become two GitHub secrets.",
-     "md": "Portal → View Account → Generate User Token. Never use the account login itself. §3."
-    },
-    {
-     "id": "gpg",
-     "text": "Create the release GPG key and upload it to both key servers",
-     "sub": "Done by the agent: key 3A20 EE5D 27DA 36C1 C35B A021 C8CD 33E9 3472 27CA, on both key servers.",
-     "code": "gpg --full-generate-key && gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID> && gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>",
-     "md": "RSA 4096, no expiry, \"HorizonLoop Releases <andrei@horizonloop.com>\". Passphrase in the macOS Keychain (\"horizon-native release signing key passphrase\"); private key, public key and revocation certificate in `~/.horizonloop-release/` (mode 600). Move that folder to your password manager or an offline backup. keys.openpgp.org sent a confirmation e-mail to andrei@horizonloop.com: clicking it only makes the key searchable by address; Central finds it by fingerprint either way.",
-     "done": true
-    },
-    {
-     "id": "secrets",
-     "text": "Add the two portal-token secrets to the release environment",
-     "sub": "The agent created the environment (your approval, v* tags only) and the two signing secrets.",
-     "md": "Each command asks for the value, so the token never goes through chat or shell history.",
-     "code": "gh secret set MAVEN_CENTRAL_USERNAME --repo horizon-loop/horizon-native --env release && gh secret set MAVEN_CENTRAL_PASSWORD --repo horizon-loop/horizon-native --env release"
-    },
-    {
-     "id": "tellme",
-     "text": "Tell the agent the secrets are in",
-     "sub": "That starts the agent's steps below."
-    }
-   ]
-  },
   "13bf3a8652ddefa6": {
    "type": "checklist",
    "id": "decisions",
@@ -376,6 +329,52 @@
       }
      ],
      "choice": "release"
+    }
+   ]
+  },
+  "cd033c75c5451ce9": {
+   "type": "checklist",
+   "id": "owner",
+   "title": "One-time setup",
+   "owner": "you",
+   "items": [
+    {
+     "id": "portal",
+     "text": "Create a Central Portal account at central.sonatype.com",
+     "sub": "Sign in with the HorizonLoop GitHub or e-mail account.",
+     "md": "Details: `docs/RELEASING.md` §1."
+    },
+    {
+     "id": "namespace",
+     "text": "Verify the com.horizonloop namespace with a DNS TXT record",
+     "sub": "Portal → Namespaces → Add; put the key in a TXT record on horizonloop.com.",
+     "code": "dig +short TXT horizonloop.com",
+     "md": "When `dig` shows the key, press **Verify Namespace**. The record can go afterwards. `docs/RELEASING.md` §2."
+    },
+    {
+     "id": "token",
+     "text": "Generate a portal user token",
+     "sub": "Its username and password become two GitHub secrets.",
+     "md": "Portal → View Account → Generate User Token. Never use the account login itself. §3."
+    },
+    {
+     "id": "gpg",
+     "text": "Create the release GPG key and upload it to both key servers",
+     "sub": "You make the key; the agent-made key 3A20…27CA is retired (revoke it first, see the steps in chat).",
+     "code": "gpg --full-generate-key && gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID> && gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>",
+     "done": false
+    },
+    {
+     "id": "secrets",
+     "text": "Add the two portal-token secrets to the release environment",
+     "sub": "The agent created the environment (your approval, v* tags only) and the two signing secrets.",
+     "md": "Each command asks for the value, so the token never goes through chat or shell history.",
+     "code": "gh secret set MAVEN_CENTRAL_USERNAME --repo horizon-loop/horizon-native --env release && gh secret set MAVEN_CENTRAL_PASSWORD --repo horizon-loop/horizon-native --env release"
+    },
+    {
+     "id": "tellme",
+     "text": "Tell the agent the secrets are in",
+     "sub": "That starts the agent's steps below."
     }
    ]
   }
