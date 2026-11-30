@@ -2,12 +2,13 @@
 
 HorizonUI 1.1 ("soft depth") as native libraries: **Jetpack Compose** for Android, **Compose Desktop** for macOS,
 Windows and Linux (one Compose Multiplatform module), and **SwiftUI** for iOS and macOS (one Swift package). Tokens
-are generated from one generator. The siblings are [HorizonUI](https://github.com/horizon-loop/horizon-ui) (React,
-the source of truth) and [horizon-gpui](https://github.com/horizon-loop/horizon-gpui) (Rust, GPUI).
+are generated from one generator. The siblings are [HorizonUI](https://horizonui.dev/) (React, the source of truth;
+[repo](https://github.com/horizon-loop/horizon-ui)) and [horizon-gpui](https://github.com/horizon-loop/horizon-gpui)
+(Rust, GPUI).
 
 - **Phone (Horizon Mobile):** 44pt touch targets, one raised tray per screen, Geist, native behaviour per platform.
-- **Desktop (in progress):** the web's density and look (controls 26/30/36), Inter and JetBrains Mono, pointer hover
-  and keyboard focus; the web playground is the visual target.
+- **Desktop (Horizon Desktop):** the web's density and look (controls 26/30/36), Inter and JetBrains Mono, pointer
+  hover and keyboard focus; the web playground is the visual target.
 
 ## Install
 
