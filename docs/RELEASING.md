@@ -6,7 +6,7 @@ One version for both libraries: `VERSION_NAME` in `android/gradle.properties`. A
 | Job | What it does |
 |---|---|
 | `version` | fails unless the tag is `v` + `VERSION_NAME` |
-| `maven-central` | `./gradlew :horizon:publishAndReleaseToMavenCentral`: signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-desktop` jar, each with sources and javadoc jars) to the Central Portal and releases it |
+| `maven-central` | on macOS (Kotlin/Native builds the iOS klibs only there): `./gradlew :horizon:publishAndReleaseToMavenCentral` signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-iosarm64` and `horizon-compose-iossimulatorarm64` klibs with their Compose resources + `horizon-compose-desktop` jar, each with sources and javadoc jars) to the Central Portal and releases it |
 | `swiftpm` | a throwaway package depends on `https://github.com/horizon-loop/horizon-native` at exactly `X.Y.Z` and builds `HorizonDesktop` (macOS) and `HorizonMobile` (iOS Simulator) |
 
 SwiftPM needs nothing else: the tag is the release (SwiftPM accepts the `v` prefix).
@@ -76,9 +76,11 @@ The repository must stay public: SwiftPM clones it by URL.
 
 1. On `main`, with CI green: set `VERSION_NAME=X.Y.Z` in `android/gradle.properties`, the version in the README's
    Install section (the samples read `VERSION_NAME` themselves). Commit.
-2. Optional dry run: `cd android && ./gradlew :horizon:publishToMavenLocal`, then look at
+2. Optional dry run, on a Mac: `cd android && ./gradlew :horizon:publishToMavenLocal`, then look at
    `~/.m2/repository/com/horizonloop/horizon-compose/X.Y.Z/` (POM, `.module`); the samples build against it
-   (`cd samples/android-only && ./gradlew assembleDebug`, `cd samples/desktop-jvm && ./gradlew build`).
+   (`cd samples/android-only && ./gradlew assembleDebug`, `cd samples/desktop-jvm && ./gradlew build`,
+   `cd samples/kmp && ./gradlew :androidApp:assembleDebug`, and the iOS app in `samples/kmp/iosApp`: `xcodegen`, then
+   `xcodebuild build -scheme HorizonKMP -destination 'platform=iOS Simulator,id=<udid>'`).
 3. Tag and push:
 
    ```sh

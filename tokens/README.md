@@ -15,7 +15,7 @@ Source: `tokens/horizon-mobile.tokens.json` (this repo). Outputs:
 
 | File | Package / module |
 | --- | --- |
-| `android/horizon/src/androidMain/kotlin/com/horizonloop/mobile/tokens/HorizonTokens.kt` | `com.horizonloop.mobile.tokens.HzTokens` |
+| `android/horizon/src/mobileMain/kotlin/com/horizonloop/mobile/tokens/HorizonTokens.kt` | `com.horizonloop.mobile.tokens.HzTokens` |
 | `ios/Sources/HorizonMobile/Tokens/HorizonTokens.swift` | `HorizonMobile`, `HzTokens` |
 
 ## Desktop scale (web density)

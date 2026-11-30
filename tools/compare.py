@@ -4,7 +4,9 @@
 Usage: python3 tools/compare.py <native-dir> [--out <dir>]
 Pairs `<native-dir>/<screen>-<theme>.png` with `docs/design/reference/<screen>-<theme>.png` (both 2x, 780x1688 for
 phone screens), resizes the native image to the reference size, and prints the share of pixels whose largest channel
-difference exceeds 24/255. With --out, writes reference | native | diff sheets. Needs Pillow.
+difference exceeds 24/255, with the target: the component board (`components`) is held to the stories' 3%, the
+screens to 5%. With --out, writes reference | native | diff sheets. Needs Pillow. Phone shots: Android
+`android/build/hz-shots`, Compose on iOS `android/build/hz-shots-ios`, SwiftUI `ios/build/hz-shots`.
 
 Desktop: python3 tools/compare.py --desktop <native-dir> [--out <dir>]
 Pairs `<native-dir>/<story-id>-<theme>.png` with the web references in `docs/desktop/reference` (stories and screens
@@ -25,7 +27,8 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "docs/design/reference"
 DESKTOP_REF = ROOT / "docs/desktop/reference"
-DESKTOP_TARGET = {"story": 0.03, "screen": 0.05}
+TARGET = {"story": 0.03, "screen": 0.05}
+PHONE_STORIES = {"components"}
 
 
 def score(ref, native):
@@ -74,12 +77,12 @@ def desktop(native_dir, out):
         if s is None:
             print(f"missing         {stem}")
             continue
-        target = DESKTOP_TARGET[kinds[stem]]
+        target = TARGET[kinds[stem]]
         ref_size = Image.open(DESKTOP_REF / f"{stem}.png").size
         note = "" if size == ref_size else f"  (native {size[0]}x{size[1]}, reference {ref_size[0]}x{ref_size[1]})"
         over += s > target
         print(f"{s * 100:6.2f}% {'over' if s > target else 'ok  '}  {stem}{note}")
-    print(f"{over} over target (stories {DESKTOP_TARGET['story']:.0%}, screens {DESKTOP_TARGET['screen']:.0%})")
+    print(f"{over} over target (stories {TARGET['story']:.0%}, screens {TARGET['screen']:.0%})")
 
 
 def main():
@@ -95,8 +98,15 @@ def main():
     if args.desktop:
         desktop(args.native_dir, args.out)
         return
+    over = 0
     for name, s, _ in compare(sorted(REF.glob("*.png")), args.native_dir, args.out):
-        print(f"{'missing' if s is None else f'{s * 100:6.2f}%'}  {name}")
+        if s is None:
+            print(f"missing         {name}")
+            continue
+        target = TARGET["story" if name.rsplit("-", 1)[0] in PHONE_STORIES else "screen"]
+        over += s > target
+        print(f"{s * 100:6.2f}% {'over' if s > target else 'ok  '}  {name}")
+    print(f"{over} over target (components {TARGET['story']:.0%}, screens {TARGET['screen']:.0%})")
 
 
 if __name__ == "__main__":

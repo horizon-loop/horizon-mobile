@@ -47,7 +47,8 @@ jobs:
   maven-central:
     name: Publish to Maven Central
     needs: version
-    runs-on: ubuntu-24.04
+    # macOS: Kotlin/Native builds the iOS klibs (horizon-compose-iosarm64 / -iossimulatorarm64) only on Apple hosts.
+    runs-on: macos-26
     environment: release
     defaults:
       run:

@@ -2,7 +2,8 @@
 
 HorizonUI 1.1 as native libraries that must look the same as each other and as their target:
 
-- **Phone (Horizon Mobile):** `android/horizon` `androidMain` (Jetpack Compose) and `ios/` `HorizonMobile` (SwiftUI). The
+- **Phone (Horizon Mobile):** `android/horizon` `mobileMain` (Compose Multiplatform: Jetpack Compose on Android, and
+  Compose on iOS; `androidMain` / `iosMain` hold only platform pieces) and `ios/` `HorizonMobile` (SwiftUI). The
   approved design is `docs/design/horizon-mobile.bluedoc.json`; its screens are `docs/design/horizon-mobile.design/*.html`,
   rendered to `docs/design/reference/*.png` (2x, dark and light). The references are the target.
 - **Desktop:** `android/horizon` `desktopMain` (Compose Desktop) and `ios/` `HorizonDesktop` (SwiftUI, macOS). The web
@@ -14,10 +15,11 @@ HorizonUI 1.1 as native libraries that must look the same as each other and as t
 tokens/generate.py                  writes phone (HorizonTokens) and desktop (HzDesktopTokens) files; --check if stale
 tokens/horizon-mobile.tokens.json   phone tokens (colours OKLCH, depth recipes, type, space, size, radius, motion)
 ios/Sources/*/Fonts/                Geist (phone), Inter + JetBrains Mono (desktop); static TTFs, OFL (Gradle reads them here)
-android/                            :horizon (Compose Multiplatform: commonMain, androidMain, desktopMain), :gallery,
+android/                            :horizon (Compose Multiplatform: commonMain, mobileMain + androidMain + iosMain,
+                                    desktopMain), :gallery-mobile (phone screens, Android + iOS), :gallery,
                                     :gallery-desktop
 Package.swift (root) + ios/         Swift package: HorizonCore, HorizonMobile, HorizonDesktop + galleries + tests
-samples/                            android-only, desktop-jvm and macos apps consuming the published libraries
+samples/                            android-only, kmp, desktop-jvm and macos apps consuming the published libraries
 linux/                              Docker run of the Compose Desktop tests on Linux (run.sh, --compare)
 docs/desktop/                       web reference renders (render-references.mjs) and manifest.json
 tools/compare.py                    native screenshots vs references: score + sheets (phone, or --desktop)

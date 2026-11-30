@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToLong
 
 /**
  * Padding audit: the measurable half of HorizonUI's padding rules (P2–P6), ported from
@@ -77,7 +78,11 @@ sealed interface Violation {
     }
 }
 
-private fun Float.f() = "%.1f".format(this)
+/** One decimal, like `%.1f` (which is JVM-only). */
+private fun Float.f(): String {
+    val tenths = abs((this * 10).roundToLong())
+    return "${if (this < -0.05f) "-" else ""}${tenths / 10}.${tenths % 10}"
+}
 
 /** The insets of [items] inside [outer], or null without items. */
 fun insets(outer: Rect, items: List<Rect>): Insets? {

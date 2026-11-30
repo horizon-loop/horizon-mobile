@@ -8,9 +8,11 @@ plugins {
 }
 
 /**
- * One Compose Multiplatform library, three source sets:
- * - commonMain (`com.horizonloop.core`): scale-agnostic engine shared by both targets.
- * - androidMain (`com.horizonloop.mobile`): the phone library on androidx.compose (BOM-pinned), Geist as resources.
+ * One Compose Multiplatform library:
+ * - commonMain (`com.horizonloop.core`): scale-agnostic engine shared by every target.
+ * - mobileMain (`com.horizonloop.mobile`, on commonMain): Horizon Mobile, the phone library, shared by Android and
+ *   iOS; Geist as Compose resources. androidMain and iosMain hold only its platform pieces (font loading, back
+ *   gesture feedback, haptics).
  * - desktopMain (`com.horizonloop.desktop`): the desktop (web density) library, Inter and JetBrains Mono on the
  *   classpath.
  */
@@ -22,7 +24,8 @@ kotlin {
         }
         minSdk = 26
         androidResources { enable = true }
-        withHostTest {
+        // The host tests join the `test` tree, so androidHostTest sees commonTest and mobileTest.
+        withHostTestBuilder { sourceSetTreeName = "test" }.configure {
             isIncludeAndroidResources = true
             targetSdk { version = release(36) }
         }
@@ -37,10 +40,42 @@ kotlin {
         }
     }
 
+    // Apple silicon only: devices and the arm64 simulator (no iosX64).
+    iosArm64()
+    iosSimulatorArm64()
+
+    // mobile = Android + iOS: mobileMain / mobileTest sit between commonMain / commonTest and the platform sets
+    // (iosMain gains mobileMain as a second parent, next to appleMain).
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("mobile") {
+                withCompilations { it.target.platformType == org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.androidJvm }
+                group("ios") { withIos() }
+            }
+        }
+    }
+
     sourceSets {
         commonMain.dependencies {
             api(libs.compose.mp.foundation)
             api(libs.compose.mp.ui)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+        getByName("mobileMain").dependencies {
+            implementation(libs.compose.mp.navigationevent.compose)
+        }
+        getByName("mobileTest").dependencies {
+            implementation(libs.compose.mp.ui.test)
+        }
+        iosMain.dependencies {
+            // Reads Geist from the app's Compose resources (Android reads the AAR's assets directly).
+            implementation(libs.compose.mp.resources)
+        }
+        matching { it.name.endsWith("Test") }.configureEach {
+            languageSettings.optIn("androidx.compose.ui.test.ExperimentalTestApi")
         }
         androidMain.dependencies {
             // api, so the published API variant (the consumer's compile classpath) carries the BOM's versions for
@@ -73,39 +108,34 @@ kotlin {
     }
 }
 
+// iOS tests run on a booted simulator; `-Phz.iosSimulator=<udid>` picks one (names repeat across runtimes).
+providers.gradleProperty("hz.iosSimulator").orNull?.let { udid ->
+    tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+        device.set(udid)
+    }
+}
+
 /**
  * Geist lives once, in the Swift package's `ios/Sources/HorizonMobile/Fonts` (SwiftPM needs real files inside the
- * target). Android font resources need lowercase snake-case names, so this task copies the TTFs into a generated res
- * directory that AGP adds to the Android variant.
+ * target). This task copies the TTFs, with their OFL text, into a generated Compose resources directory of
+ * mobileMain: the Android AAR carries them as assets, the iOS klibs as Compose resources (see GeistFonts).
  */
-abstract class GeistFontsTask : DefaultTask() {
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val fontDir: DirectoryProperty
-
-    @get:OutputDirectory
-    abstract val resDir: DirectoryProperty
-
-    @TaskAction
-    fun copy() {
-        val out = resDir.get().asFile.resolve("font").apply { deleteRecursively(); mkdirs() }
-        fontDir.get().asFile.listFiles { f -> f.extension == "ttf" }!!.forEach { ttf ->
-            // Geist-SemiBold.ttf -> geist_semibold.ttf, GeistMono-Regular.ttf -> geist_mono_regular.ttf
-            val name = ttf.nameWithoutExtension.replace("GeistMono", "Geist_Mono").replace('-', '_').lowercase()
-            ttf.copyTo(out.resolve("$name.ttf"), overwrite = true)
-        }
+val geistFonts = tasks.register<Sync>("geistFonts") {
+    from(rootProject.layout.projectDirectory.dir("../ios/Sources/HorizonMobile/Fonts")) {
+        include("*.ttf", "OFL.txt")
     }
+    into(layout.buildDirectory.dir("generated/geist/composeResources/font"))
 }
 
-val geistFonts = tasks.register<GeistFontsTask>("geistFonts") {
-    fontDir.set(rootProject.layout.projectDirectory.dir("../ios/Sources/HorizonMobile/Fonts"))
-    resDir.set(layout.buildDirectory.dir("generated/geist/res"))
-}
-
-androidComponents {
-    onVariants { variant ->
-        variant.sources.res?.addGeneratedSourceDirectory(geistFonts, GeistFontsTask::resDir)
-    }
+compose.resources {
+    // The fonts load by path (GeistResourceDir), so no generated Res class: commonMain, and with it the desktop
+    // jar, stays free of the resources library.
+    packageOfResClass = "com.horizonloop.mobile.resources"
+    generateResClass = never
+    customDirectory(
+        sourceSetName = "mobileMain",
+        directoryProvider = geistFonts.map { layout.buildDirectory.dir("generated/geist/composeResources").get() },
+    )
 }
 
 /**
@@ -155,8 +185,10 @@ dokka {
 
 /**
  * Published as `com.horizonloop:horizon-compose` (docs/RELEASING.md): the root module's Gradle metadata points
- * Android consumers at `horizon-compose-android` (AAR) and JVM consumers at `horizon-compose-desktop` (jar), so an
- * app adds the one root coordinate. GROUP and VERSION_NAME come from `android/gradle.properties`. Sources jars come
+ * Android consumers at `horizon-compose-android` (AAR), JVM consumers at `horizon-compose-desktop` (jar) and iOS
+ * consumers at `horizon-compose-iosarm64` / `-iossimulatorarm64` (klibs, Geist as their Compose resources), so an app
+ * adds the one root coordinate (a Kotlin Multiplatform app in commonMain). The iOS klibs build only on macOS. GROUP
+ * and VERSION_NAME come from `android/gradle.properties`. Sources jars come
  * from KMP, the javadoc jar from Dokka (HTML). The Central Portal upload needs `mavenCentralUsername` and
  * `mavenCentralPassword` (a portal user token); `publishAndReleaseToMavenCentral` uploads and releases (the release
  * workflow), `publishToMavenCentral` only uploads for review in the portal. Signing uses the in-memory key from
@@ -171,7 +203,7 @@ mavenPublishing {
     pom {
         name.set("Horizon Compose")
         description.set(
-            "HorizonUI for Jetpack Compose (Horizon Mobile, Android) and Compose Desktop (macOS, Windows, Linux).",
+            "HorizonUI for Compose: Horizon Mobile (Android, iOS) and Horizon Desktop (macOS, Windows, Linux).",
         )
         inceptionYear.set("2026")
         url.set("https://github.com/horizon-loop/horizon-native")

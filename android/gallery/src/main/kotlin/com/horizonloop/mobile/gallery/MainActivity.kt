@@ -46,10 +46,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-/** Settings › Appearance: Light, Dark, System (segment order). */
-object ThemeMode {
-    const val Light = 0
-    const val Dark = 1
-    const val System = 2
-}

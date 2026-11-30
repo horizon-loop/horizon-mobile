@@ -8,6 +8,9 @@ composeMultiplatform = "1.13.0-rc01"
 activityCompose = "1.13.0"
 coreKtx = "1.19.1"
 navigationEvent = "1.2.0"
+# NavigationBackHandler for Android and iOS (Compose Multiplatform's build; on Android it resolves to androidx's,
+# lifted to navigationEvent above).
+navigationEventMultiplatform = "1.1.0"
 junit = "4.13.2"
 androidxTestExtJunit = "1.3.0"
 robolectric = "4.18.1"
@@ -34,6 +37,9 @@ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-mani
 compose-mp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
 compose-mp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-mp-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
+compose-mp-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+compose-mp-navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationEventMultiplatform" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExtJunit" }
 junit = { module = "junit:junit", version.ref = "junit" }
 jbr-api = { module = "org.jetbrains.runtime:jbr-api", version.ref = "jbrApi" }

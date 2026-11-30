@@ -35,11 +35,11 @@ android {
 
 dependencies {
     val bom = platform(libs.androidx.compose.bom)
-    implementation(project(":horizon"))
+    // The screens (shared with the iOS reference shots); they bring :horizon.
+    implementation(project(":gallery-mobile"))
     implementation(bom)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.navigationevent.compose)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 

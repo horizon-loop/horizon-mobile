@@ -129,6 +129,60 @@ jobs:
             ios/build/hz-desktop-shots
           if-no-files-found: ignore
 
+  compose-ios:
+    name: Compose on iOS (Kotlin/Native), KMP sample
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "Simulator: $udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      # Both iOS targets compile; the shared phone tests and the reference shots (android/build/hz-shots-ios, for
+      # tools/compare.py) run on the simulator.
+      - name: iOS targets, iOS tests and reference shots
+        working-directory: android
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          ./gradlew :horizon:compileKotlinIosArm64 :horizon:iosSimulatorArm64Test \
+            :gallery-mobile:iosSimulatorArm64Test -Phz.iosSimulator="$UDID"
+      - name: Publish com.horizonloop:horizon-compose to Maven Local (with the iOS klibs)
+        working-directory: android
+        run: ./gradlew :horizon:publishToMavenLocal
+      - name: Kotlin Multiplatform app (iOS simulator)
+        working-directory: samples/kmp/iosApp
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project HorizonKMP.xcodeproj -scheme HorizonKMP \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/DerivedData
+      - name: Upload iOS screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: compose-ios-hz-shots
+          path: android/build/hz-shots-ios
+          if-no-files-found: ignore
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: compose-ios-test-reports
+          path: android/*/build/reports/tests
+
   samples:
     name: Samples on the published artifact (Maven Local)
     runs-on: ubuntu-24.04
@@ -150,3 +204,6 @@ jobs:
       - name: Compose Desktop app
         working-directory: samples/desktop-jvm
         run: ./gradlew build
+      - name: Kotlin Multiplatform app (Android)
+        working-directory: samples/kmp
+        run: ./gradlew :androidApp:assembleDebug

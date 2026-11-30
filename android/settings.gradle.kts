@@ -18,4 +18,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "horizon-native"
-include(":horizon", ":gallery", ":gallery-desktop")
+include(":horizon", ":gallery-mobile", ":gallery", ":gallery-desktop")
