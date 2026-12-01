@@ -20,7 +20,7 @@ Source: `tokens/horizon-mobile.tokens.json` (this repo). Outputs:
 
 ## Desktop scale (web density)
 
-HorizonUI 1.1 exactly as the web library ships it. Sources, read from the sibling checkout `../horizon-ui`:
+The web library's tokens, exactly as it ships them. Sources, read from the sibling checkout `../horizon-ui`:
 
 | Source | What is read |
 | --- | --- |
