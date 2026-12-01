@@ -9,7 +9,7 @@ plugins {
 
 // The library version this sample builds: VERSION_NAME in android/gradle.properties (or -PhorizonVersion=x.y.z), so
 // CI builds it against the artifacts it just published to Maven Local. An app writes the version literally:
-//     implementation("com.horizonloop:horizon-compose:0.2.1")
+//     implementation("com.horizonloop:horizon-compose:0.2.2")
 val horizonVersion: String = providers.gradleProperty("horizonVersion").orNull
     ?: Properties().apply { rootDir.resolve("../../android/gradle.properties").reader().use(::load) }
         .getProperty("VERSION_NAME")
