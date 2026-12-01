@@ -101,8 +101,8 @@ final class PaddingAuditTests: XCTestCase {
     }
 
     func testSwitch() {
-        // The knob sits at one end (not centred along x) but the slot pads it evenly top and bottom and its corner
-        // follows the slot's: 7 − 3 = 4.
+        // The pill key sits at one end (not centred along x) but the round track pads it evenly top and bottom and its
+        // corner follows the track's: 11 − 3 = 8.
         let rule = HzPaddingRule(uniform: false, centredY: true, centredX: false, boundaryOverGap: false,
                                  concentric: true)
         for on in [true, false] {

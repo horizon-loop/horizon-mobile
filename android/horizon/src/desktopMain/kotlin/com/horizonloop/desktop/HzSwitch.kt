@@ -25,21 +25,27 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.horizonloop.core.hzSwitchGrip
 import com.horizonloop.desktop.tokens.HzDesktopTokens
 
-/** Web `Switch` sizes: `Sm` a 28 x 16 track with a 12 thumb, `Md` 36 x 20 with a 16 thumb. */
+/** Web `Switch` sizes: `Sm` a 28 x 16 track with a 16 x 12 key, `Md` 36 x 20 with a 20 x 16 key ([thumb] is its height). */
 enum class HzSwitchSize(internal val width: Dp, internal val height: Dp, internal val thumb: Dp) {
     Sm(28.dp, 16.dp, 12.dp),
     Md(36.dp, 20.dp, 16.dp),
+    ;
+
+    /** The pill key is 4 wider than tall. */
+    internal val thumbWidth: Dp get() = thumb + 4.dp
 }
 
 /**
- * An on/off switch (web `inputs/Switch.tsx`): a pill track padded 2 around a keycap thumb (`bg-hz-thumb`,
- * `shadow-hz-thumb`) that slides to the end on the 260ms spring, beside an optional [label] (md, `fg`), 8 apart and
- * centred.
+ * An on/off switch (web `inputs/Switch.tsx`, E2 "grip key, oval"): a pill track padded 2 around a pill key 4 wider
+ * than tall (`bg-hz-thumb`, `shadow-hz-thumb`) with two grip ridges, that slides to the end on the 260ms spring, beside
+ * an optional [label] (md, `fg`), 8 apart and centred.
  *
- * Off, the track is the well with a `line-strong` hairline; on it is `accent` with the well's inset shadow. Hover
- * (track or label) darkens the off well 12% toward `fg` and brightens the on track 10%; press scales the track to 90%.
+ * Off, the track is the well with a `line-strong` hairline; on it is the raised accent fill of the accent button
+ * (`bg-hz-accent-fill`, `shadow-hz-fill`). Hover (track or label) darkens the off well 12% toward `fg` and brightens
+ * the on track 10%; press scales the track to 90%.
  * Keyboard focus rings the track; [state] renders hover, pressed or focused statically.
  *
  * Clicking the track or the label, Space or Enter while focused, calls [onCheckedChange] with the opposite value.
@@ -69,7 +75,7 @@ fun HzSwitch(
     )
     val scale by animateFloatAsState(if (look.pressed) HzChoice.PRESSED else 1f, hzChoiceSpec(snap), label = "hz-switch-scale")
     val brightness by animateFloatAsState(if (look.hovered && checked) HzChoice.BRIGHTER else 1f, hzChoiceSpec(snap), label = "hz-switch-lift")
-    val travel = size.width - size.thumb - 4.dp // web: translate-x-4 (md), translate-x-3 (sm)
+    val travel = size.width - 4.dp - size.thumbWidth // web: translate-x-3 (md), translate-x-2 (sm)
     val slide by animateDpAsState(
         if (checked) travel else 0.dp,
         if (HzTheme.reducedMotion) tween(0) else tween(HzDesktopTokens.Motion.d3Ms, easing = HzDesktopTokens.Motion.spring),
@@ -91,7 +97,7 @@ fun HzSwitch(
                 .hzFocusRing(look.focused, CircleShape, c.focusRing)
                 .then(
                     if (checked) {
-                        Modifier.hzDepth(HzTheme.shadows.well, CircleShape, c.accent)
+                        Modifier.hzDepth(HzTheme.shadows.fill, CircleShape, HzTheme.gradients.accent)
                     } else {
                         Modifier.hzDepth(hzChoiceOffShadow(), CircleShape, offFill)
                     },
@@ -112,8 +118,9 @@ fun HzSwitch(
             Box(
                 Modifier
                     .offset(x = slide)
-                    .size(size.thumb)
+                    .size(size.thumbWidth, size.thumb)
                     .hzDepth(HzTheme.shadows.thumb, CircleShape, HzTheme.gradients.thumb)
+                    .hzSwitchGrip()
                     .testTag(HzTags.Key),
             )
         }

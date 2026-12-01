@@ -311,6 +311,7 @@ public enum HzTokens {
         public static let switchHeight: CGFloat = 22
         public static let switchPadding: CGFloat = 3
         public static let switchKnob: CGFloat = 16
+        public static let switchKnobWidth: CGFloat = 20
         public static let grabWidth: CGFloat = 36
         public static let grabHeight: CGFloat = 5
         public static let icon: CGFloat = 22
@@ -325,8 +326,8 @@ public enum HzTokens {
         public static let field: CGFloat = 14
         public static let card: CGFloat = 16
         public static let sheet: CGFloat = 28
-        public static let switchTrack: CGFloat = 7
-        public static let switchKnob: CGFloat = 4
+        public static let switchTrack: CGFloat = 11
+        public static let switchKnob: CGFloat = 8
         public static let bubble: CGFloat = 20
         public static let bubbleTail: CGFloat = 6
         public static let code: CGFloat = 14

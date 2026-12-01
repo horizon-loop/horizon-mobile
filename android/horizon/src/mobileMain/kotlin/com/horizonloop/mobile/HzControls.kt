@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.horizonloop.core.hzSwitchGrip
 import com.horizonloop.mobile.tokens.HzTokens
 
 /**
@@ -144,7 +145,8 @@ fun HzTag(text: String, modifier: Modifier = Modifier, tone: HzTone = HzTone.Neu
 }
 
 /**
- * A 38x22 keycap switch: a 16 knob (radius 4) in a sunken slot (radius 7, inset 3: 7 − 3 = 4); accent fill when on.
+ * A 38x22 switch, E2 "grip key, oval": a round sunken track padded 3 around a 20x16 pill key with two grip ridges
+ * (concentric: 11 − 3 = 8); the track takes the raised accent fill when on.
  * Pass [onCheckedChange] = null when the surrounding row is the tap target (see [HzSwitchRow]).
  */
 @Composable
@@ -152,7 +154,7 @@ fun HzSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: 
     val track = RoundedCornerShape(HzTokens.Radius.switchTrack)
     val knob = RoundedCornerShape(HzTokens.Radius.switchKnob)
     val depths = HzTheme.depths
-    val travel = HzTokens.Size.switchWidth - HzTokens.Size.switchPadding * 2 - HzTokens.Size.switchKnob
+    val travel = HzTokens.Size.switchWidth - HzTokens.Size.switchPadding * 2 - HzTokens.Size.switchKnobWidth
     val x by animateDpAsState(if (checked) travel else 0.dp, tween(HzTokens.Motion.baseMs), label = "knob")
     Box(
         modifier
@@ -171,9 +173,10 @@ fun HzSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: 
         Box(
             Modifier
                 .offset { IntOffset(x.roundToPx(), 0) }
-                .size(HzTokens.Size.switchKnob)
+                .size(HzTokens.Size.switchKnobWidth, HzTokens.Size.switchKnob)
                 .testTag(HzTags.Key)
-                .hzDepth(depths.raised.copy(fill = listOf(HzTheme.colors.knob), stops = listOf(0f)), knob),
+                .hzDepth(depths.raised.copy(fill = listOf(HzTheme.colors.knob), stops = listOf(0f)), knob)
+                .hzSwitchGrip(),
         )
     }
 }

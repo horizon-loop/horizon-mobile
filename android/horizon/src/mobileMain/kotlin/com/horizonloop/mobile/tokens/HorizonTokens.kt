@@ -318,6 +318,7 @@ object HzTokens {
         val switchHeight: Dp = 22.dp
         val switchPadding: Dp = 3.dp
         val switchKnob: Dp = 16.dp
+        val switchKnobWidth: Dp = 20.dp
         val grabWidth: Dp = 36.dp
         val grabHeight: Dp = 5.dp
         val icon: Dp = 22.dp
@@ -332,8 +333,8 @@ object HzTokens {
         val field: Dp = 14.dp
         val card: Dp = 16.dp
         val sheet: Dp = 28.dp
-        val switchTrack: Dp = 7.dp
-        val switchKnob: Dp = 4.dp
+        val switchTrack: Dp = 11.dp
+        val switchKnob: Dp = 8.dp
         val bubble: Dp = 20.dp
         val bubbleTail: Dp = 6.dp
         val code: Dp = 14.dp

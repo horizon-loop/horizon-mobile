@@ -2,18 +2,21 @@
 import HorizonCore
 import SwiftUI
 
-/// A switch's size (web `Switch` `size`): `sm` 28 × 16 track, 12 thumb; `md` 36 × 20, 16.
+/// A switch's size (web `Switch` `size`): `sm` 28 × 16 track, 16 × 12 key; `md` 36 × 20, 20 × 16.
 public enum HzSwitchSize: String, Sendable, CaseIterable {
     case sm, md
 
     var track: CGSize { self == .sm ? CGSize(width: 28, height: 16) : CGSize(width: 36, height: 20) }
+    /// The key's height; the pill key is 4 wider (`thumbWidth`).
     var thumb: CGFloat { self == .sm ? 12 : 16 }
+    var thumbWidth: CGFloat { thumb + 4 }
 }
 
-/// On/off switch: a well track with a keycap thumb that slides on a spring (web `Switch`). Off: the well with a
-/// strong hairline ring (hover darkens it toward the foreground); on: the accent with the well's inner shadow (hover
-/// brightens the whole switch to 110 %). The thumb sits 2 inside the track. Pressed shrinks it to 90 %; keyboard focus
-/// draws the focus ring. The md label follows 8 away; a click on the row, Space or Return toggles.
+/// On/off switch, E2 "grip key, oval" (web `Switch`): a pill track with a pill key 4 wider than tall, two grip ridges
+/// on it, that slides on a spring. Off: the well with a strong hairline ring (hover darkens it toward the foreground);
+/// on: the raised accent fill of the accent button (`bg-hz-accent-fill`, `shadow-hz-fill`; hover brightens the whole
+/// switch to 110 %). The key sits 2 inside the track. Pressed shrinks it to 90 %; keyboard focus draws the focus ring.
+/// The md label follows 8 away; a click on the row, Space or Return toggles.
 public struct HzSwitch: View {
     let title: String?
     @Binding var isOn: Bool
@@ -45,20 +48,21 @@ public struct HzSwitch: View {
     private func track(_ interaction: HzInteraction) -> some View {
         let shape = Capsule()
         let k = isOn && interaction.isHovered ? 1.1 : 1
-        let shadows = isOn ? theme.shadows.well.hzBrightness(k)
+        let shadows = isOn ? theme.shadows.fill.hzBrightness(k)
             : [theme.ring(theme.colors.lineStrong)] + theme.shadows.well
-        let fill = isOn ? theme.colors.accent.hzBrightness(k)
-            : interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.88) : theme.colors.well
-        let travel = size.track.width - size.thumb - 2 * T.Space.s2
+        let well = interaction.isHovered ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.88) : theme.colors.well
+        let fill: HzFill = isOn ? theme.accentFill.hzBrightness(k) : .color(well)
+        let travel = size.track.width - size.thumbWidth - 2 * T.Space.s2
         return Color.clear
-            .frame(width: size.thumb, height: size.thumb)
+            .frame(width: size.thumbWidth, height: size.thumb)
             .hzBoxShadow(theme.shadows.thumb.hzBrightness(k), fill: theme.gradients.thumb.hzFill.hzBrightness(k),
-                         in: Circle())
+                         in: Capsule())
+            .overlay(HzSwitchGrip())
             .hzAuditTag("switch.thumb", radius: size.thumb / 2)
             .offset(x: isOn ? travel : 0)
             .padding(T.Space.s2)
             .frame(width: size.track.width, height: size.track.height, alignment: .leading)
-            .hzBoxShadow(shadows, fill: .color(fill), in: shape)
+            .hzBoxShadow(shadows, fill: fill, in: shape)
             .hzAuditTag("switch.track", radius: size.track.height / 2)
             .hzFocusRing(interaction.isFocused, in: shape)
             .scaleEffect(interaction.isPressed ? 0.9 : 1)

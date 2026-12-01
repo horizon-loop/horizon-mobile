@@ -103,7 +103,7 @@ abstract class PaddingAuditTests {
     @Test fun switch() = audit {
         for (checked in listOf(true, false)) {
             show { HzSwitch(checked, {}) }
-            // A keycap in a slot: centred vertically and concentric (7 − 3 = 4); the knob sits at one end.
+            // A pill key in a round track: centred vertically and concentric (11 − 3 = 8); the key sits at one end.
             val keycap = PaddingRule(uniform = false, centredY = true, centredX = false, boundaryOverGap = false, concentric = true)
             assertPadding(
                 "HzSwitch checked=$checked",

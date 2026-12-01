@@ -1,4 +1,5 @@
 #if os(iOS)
+import HorizonCore
 import SwiftUI
 
 /// A sunken pill track with a raised thumb on the selected segment: 44 tall, 3 padding, 2 gap (19 = 22 − 3).
@@ -139,7 +140,8 @@ public struct HzTag: View {
     }
 }
 
-/// A 38×22 keycap switch: a 16pt knob (r4) in a sunken slot (r7, padding 3: 7 − 3 = 4); accent when on.
+/// A 38×22 switch, E2 "grip key, oval": a round sunken track padded 3 around a 20×16 pill key with two grip ridges
+/// (concentric: 11 − 3 = 8); the track takes the raised accent fill when on.
 /// Put it in a 56pt row and make the whole row toggle it.
 public struct HzSwitch: View {
     @Binding var isOn: Bool
@@ -155,8 +157,9 @@ public struct HzSwitch: View {
             let track = RoundedRectangle(cornerRadius: HzTokens.Radius.switchTrack, style: .circular)
             let knob = RoundedRectangle(cornerRadius: HzTokens.Radius.switchKnob, style: .circular)
             Color.clear
-                .frame(width: HzTokens.Size.switchKnob, height: HzTokens.Size.switchKnob)
+                .frame(width: HzTokens.Size.switchKnobWidth, height: HzTokens.Size.switchKnob)
                 .hzDepth(theme.depths.raised.withFill([theme.colors.knob]), in: knob)
+                .overlay(HzSwitchGrip())
                 .hzAuditTag("switch.knob", radius: HzTokens.Radius.switchKnob)
                 .frame(maxWidth: .infinity, alignment: isOn ? .trailing : .leading)
                 .padding(HzTokens.Size.switchPadding)
