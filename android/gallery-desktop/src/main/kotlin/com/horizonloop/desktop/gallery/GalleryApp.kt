@@ -85,6 +85,7 @@ enum class GalleryPage(
     Shell("page-shell", "App frame, title bar, docks", "Shell", { shellStories }),
     Data("page-data", "DataGrid, TrackList", "Data", { dataStories }),
     Ai("page-ai", "Chat, composer, tools, approval", "AI", { aiStories }),
+    Agent("page-agent", "Blueprint, question, review, decision", "AI", { agentStories }),
     Screens("page-screens", "IDE, dashboard, settings", "Screens", { screenStories }),
 }
 

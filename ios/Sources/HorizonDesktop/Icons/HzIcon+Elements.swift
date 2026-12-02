@@ -1,5 +1,5 @@
 // Generated from lucide-react 1.49.0 (ISC) for the names HorizonUI exports in
-// horizon-ui/src/icons/index.ts (170 icons). Do not edit: run ios/Scripts/generate-desktop-icons.mjs.
+// horizon-ui/src/icons/index.ts (173 icons). Do not edit: run ios/Scripts/generate-desktop-icons.mjs.
 #if os(macOS)
 import Foundation
 
@@ -177,6 +177,9 @@ extension HzIcon {
         case .ungroup: return ["M13 14H19A2 2 0 0 1 21 16V19A2 2 0 0 1 19 21H13A2 2 0 0 1 11 19V16A2 2 0 0 1 13 14Z","M5 3H11A2 2 0 0 1 13 5V8A2 2 0 0 1 11 10H5A2 2 0 0 1 3 8V5A2 2 0 0 1 5 3Z"]
         case .textCursor: return ["M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6","M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7","M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1","M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1","M9 6v12"]
         case .listChecks: return ["M13 5h8","M13 12h8","M13 19h8","m3 17 2 2 4-4","m3 7 2 2 4-4"]
+        case .broadcast: return ["M16.247 7.761a6 6 0 0 1 0 8.478","M19.075 4.933a10 10 0 0 1 0 14.134","M4.925 19.067a10 10 0 0 1 0-14.134","M7.753 16.239a6 6 0 0 1 0-8.478","M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z"]
+        case .reply: return ["M20 18v-2a4 4 0 0 0-4-4H4","m9 17-5-5 5-5"]
+        case .cornerDownRight: return ["m15 10 5 5-5 5","M4 4v7a4 4 0 0 0 4 4h12"]
         }
     }
 }

@@ -7,6 +7,7 @@ public enum GalleryRoute: Hashable {
     case session(approve: Bool)
     case review
     case components
+    case agentComponents
 }
 
 /// Actions a screen can trigger in the app shell (no-ops in screenshots).

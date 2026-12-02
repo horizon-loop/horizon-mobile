@@ -56,7 +56,11 @@ extension DesktopViews {
         "PlanChecklist": { AnyView(DesktopPlanChecklist(node: $0)) },
         "PermissionPrompt": { AnyView(DesktopPermissionPrompt(node: $0)) },
         "DiffReview": { AnyView(DesktopDiffReview(node: $0)) },
-        "DecisionCard": { AnyView(DesktopDecisionCard(node: $0)) },
+        // The agent components (A2UIAgentViews.swift): the kit's own Blueprint, Question, ReviewFinding, DecisionCard.
+        "Blueprint": { AnyView(A2UIBlueprint(node: $0)) },
+        "Question": { AnyView(A2UIQuestion(node: $0)) },
+        "ReviewFinding": { AnyView(A2UIReviewFinding(node: $0)) },
+        "DecisionCard": { AnyView(A2UIDecisionCard(node: $0)) },
         "AgentStatus": { AnyView(DesktopAgentStatus(node: $0)) },
         "TokenUsage": { AnyView(DesktopTokenUsage(node: $0)) },
         "WorkflowGraph": { AnyView(DesktopWorkflowGraph(node: $0)) },
@@ -86,7 +90,6 @@ extension DesktopViews {
         "Accordion": "disclosure rows (plain hairlines or HzCard-like surfaces) composed from tokens",
         "Stepper": "ProgressSteps-style nodes, a hover-2 step panel and HzButtons Back / Next / Finish",
         "PlanChecklist": "status marks, an HzProgressBar header and capsule variant composed from tokens",
-        "DecisionCard": "HzCard with radio option cards, HzBadges and an HzButton Confirm",
     ]
 }
 

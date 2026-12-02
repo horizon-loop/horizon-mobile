@@ -65,6 +65,9 @@ internal val horizonViews: Map<String, HorizonView> = mapOf(
     "TokenUsage" to view { p, m -> TokenUsage(p, m) },
     "WorkflowGraph" to view { p, m -> WorkflowGraph(p, m) },
     "InsightCarousel" to view { p, m -> InsightCarousel(p, m) },
+    "Blueprint" to view { p, m -> Blueprint(p, m) },
+    "Question" to view { p, m -> Question(p, m) },
+    "ReviewFinding" to view { p, m -> ReviewFinding(p, m) },
 )
 
 internal val horizonSubstitutes: Map<String, String> = mapOf(
@@ -108,7 +111,6 @@ internal val horizonSubstitutes: Map<String, String> = mapOf(
     "PlanChecklist" to "HzListGroup rows with status marks (check circle, busy arc, ring, cross); capsules: HzTags",
     "PermissionPrompt" to "the approve sheet as a flat card: large risk tile, title, command in a dark code well, Always allow switch row, Allow once (primary) over Deny (ghost)",
     "DiffReview" to "the review screen's file cards: file header row, HzDiffHunk + numbered HzDiffLines, Accept / Reject bars; unified view only",
-    "DecisionCard" to "HzListGroup rows with a check on the choice, Recommended / effort tags, Confirm full-width primary",
     "AgentStatus" to "the session screen's agent header: AI tile, name, state tag, detail, mono model · elapsed",
     "TokenUsage" to "cost in title type, a budget bar, mono token totals and a sparkline",
     "WorkflowGraph" to "the nodes as HzRows in flow order joined by connectors with edge labels (no canvas on a phone)",

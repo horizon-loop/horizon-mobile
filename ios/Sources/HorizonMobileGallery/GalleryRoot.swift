@@ -46,6 +46,7 @@ public struct HorizonGalleryRoot: View {
                         case .session(let approve): SessionScreen(approve: approve)
                         case .review: ReviewScreen()
                         case .components: ComponentsScreen()
+                        case .agentComponents: AgentComponentsScreen()
                         }
                     }
                     .hzNavigationChrome()

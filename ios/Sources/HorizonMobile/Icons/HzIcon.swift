@@ -8,6 +8,9 @@ public enum HzIcon: String, CaseIterable, Sendable {
     case activity, alert, back, bell, bot, branch, check, checkCircle, chevronDown, chevronRight, clip, clock
     case eye, file, filter, gear, inbox, info, logs, moon, more, pause, plus, retry, rocket, run, search, send
     case shield, shieldCheck, spark, terminal, x, xCircle
+    // The agent components (Blueprint, Question, ReviewFinding): the web's Lucide outlines.
+    case alertCircle, ban, box, broadcast, chat, chevronLeft, chevronUp, copy, cornerDownRight, cpu, database, fileCode
+    case globe, layers, maximize, minimize, minus, paperPlane, play, reply, scan, sparkles, wand
 
     /// SVG elements in the 24×24 viewBox, copied from the design HTML sprites.
     var elements: [String] {
@@ -90,6 +93,52 @@ public enum HzIcon: String, CaseIterable, Sendable {
             return ["M18 6 6 18", "m6 6 12 12"]
         case .xCircle:
             return [Self.circle(12, 12, 10), "m15 9-6 6", "m9 9 6 6"]
+        case .sparkles:
+            return ["M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z","M20 2v4","M22 4h-4","M2 20A2 2 0 1 0 6 20A2 2 0 1 0 2 20Z"]
+        case .box:
+            return ["M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z","m3.3 7 8.7 5 8.7-5","M12 22V12"]
+        case .broadcast:
+            return ["M16.247 7.761a6 6 0 0 1 0 8.478","M19.075 4.933a10 10 0 0 1 0 14.134","M4.925 19.067a10 10 0 0 1 0-14.134","M7.753 16.239a6 6 0 0 1 0-8.478","M10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z"]
+        case .cpu:
+            return ["M12 20v2","M12 2v2","M17 20v2","M17 2v2","M2 12h2","M2 17h2","M2 7h2","M20 12h2","M20 17h2","M20 7h2","M7 20v2","M7 2v2","M6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6A2 2 0 0 1 6 4Z","M9 8H15A1 1 0 0 1 16 9V15A1 1 0 0 1 15 16H9A1 1 0 0 1 8 15V9A1 1 0 0 1 9 8Z"]
+        case .database:
+            return ["M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5Z","M3 5V19A9 3 0 0 0 21 19V5","M3 12A9 3 0 0 0 21 12"]
+        case .layers:
+            return ["M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z","M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12","M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"]
+        case .globe:
+            return ["M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z","M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20","M2 12h20"]
+        case .cornerDownRight:
+            return ["m15 10 5 5-5 5","M4 4v7a4 4 0 0 0 4 4h12"]
+        case .scan:
+            return ["M3 7V5a2 2 0 0 1 2-2h2","M17 3h2a2 2 0 0 1 2 2v2","M21 17v2a2 2 0 0 1-2 2h-2","M7 21H5a2 2 0 0 1-2-2v-2"]
+        case .maximize:
+            return ["M15 3h6v6","m21 3-7 7","m3 21 7-7","M9 21H3v-6"]
+        case .minimize:
+            return ["m14 10 7-7","M20 10h-6V4","m3 21 7-7","M4 14h6v6"]
+        case .play:
+            return ["M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"]
+        case .chevronUp:
+            return ["m18 15-6-6-6 6"]
+        case .chevronLeft:
+            return ["m15 18-6-6 6-6"]
+        case .wand:
+            return ["m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72","m14 7 3 3","M5 6v4","M19 14v4","M10 2v2","M7 8H3","M21 16h-4","M11 3H9"]
+        case .copy:
+            return ["M10 8H20A2 2 0 0 1 22 10V20A2 2 0 0 1 20 22H10A2 2 0 0 1 8 20V10A2 2 0 0 1 10 8Z","M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"]
+        case .reply:
+            return ["M20 18v-2a4 4 0 0 0-4-4H4","m9 17-5-5 5-5"]
+        case .ban:
+            return ["M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z","M4.929 4.929 19.07 19.071"]
+        case .fileCode:
+            return ["M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35","M14 2v5a1 1 0 0 0 1 1h5","m5 16-3 3 3 3","m9 22 3-3-3-3"]
+        case .chat:
+            return ["M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"]
+        case .minus:
+            return ["M5 12h14"]
+        case .alertCircle:
+            return ["M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z","M12 8L12 12","M12 16L12.01 16"]
+        case .paperPlane:
+            return ["M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z","m21.854 2.147-10.94 10.939"]
         }
     }
 

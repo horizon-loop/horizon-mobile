@@ -30,6 +30,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
     case dataGrid = "components-data-grid"
     case chat = "components-chat"
     case composer = "components-composer"
+    case agent = "components-agent"
     case shell = "shell"
     case screenIDE = "screens-ade"
     case screenDashboard = "screens-agent-dashboard"
@@ -63,6 +64,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .dataGrid: return "DataGrid, List"
         case .chat: return "ChatThread, ToolRun"
         case .composer: return "PromptComposer, ModelPicker, PermissionPrompt"
+        case .agent: return "Blueprint, Question, ReviewFinding, DecisionCard"
         case .shell: return "Shell: AppFrame, TitleBar, DockPanel, EditorTabs, StatusBar, SplitPane"
         case .screenIDE: return "IDE"
         case .screenDashboard: return "Agent dashboard"
@@ -95,6 +97,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .dataGrid: return ["data-grid", "data-glide-list"]
         case .chat: return ["ai-chat", "ai-tools"]
         case .composer: return ["ai-composer", "ai-approval"]
+        case .agent: return ["ai-blueprint", "ai-question", "ai-review-finding", "ai-insights"]
         case .screenIDE, .screenDashboard, .screenSettings: return [rawValue]
         case .shell:
             return ["shell-app-frame", "shell-titlebar", "shell-toolwindow", "shell-editor", "shell-statusbar",

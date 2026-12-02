@@ -50,6 +50,7 @@ sealed interface Route {
     data class Session(val conversation: Conversation, val approve: Boolean = false) : Route
     data object Review : Route
     data object Components : Route
+    data object AgentComponents : Route
 }
 
 /** The pushed-screen actions every tab can take. */
@@ -134,6 +135,7 @@ private fun Pushed(route: Route, safe: PaddingValues, nav: Navigator) {
         is Route.Session -> SessionScreen(safe, route.conversation, onBack = nav.pop, approveOnStart = route.approve, onReview = { nav.push(Route.Review) })
         Route.Review -> ReviewScreen(safe, onBack = nav.pop)
         Route.Components -> ComponentsScreen(safe, onBack = nav.pop)
+        Route.AgentComponents -> AgentComponentsScreen(safe, onBack = nav.pop)
     }
 }
 

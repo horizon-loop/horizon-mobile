@@ -296,10 +296,17 @@ struct HzInlineAtom {
 /// Inline text geometry: the paragraph style, its code-span style and the atoms a list of spans breaks into.
 struct HzInlineMetrics {
     let style: HzDesktopTextStyle
-    var code: HzDesktopTextStyle { HzDesktopTextStyle(T.Typography.sm, family: .mono) }
+    /// The code chip's fill (web `bg-hz-inset`; the agent threads use `hover-2`); nil draws code spans as plain mono
+    /// at the paragraph's size, with no chip and no padding (a footnote's `font-hz-mono`).
+    var chip: KeyPath<HzDesktopColors, Color>? = \.inset
+    var code: HzDesktopTextStyle {
+        chip == nil ? style.family(.mono) : HzDesktopTextStyle(T.Typography.sm, family: .mono)
+    }
 
     /// web: `px-1` on a code span.
     static let codePadding: CGFloat = T.Space.s4
+    /// The code span's side padding: `codePadding` on a chip, none without.
+    var padding: CGFloat { chip == nil ? 0 : Self.codePadding }
     /// web: the caret is `w-0.5` after `ml-0.5`.
     static let caretWidth: CGFloat = 4
 
@@ -309,7 +316,7 @@ struct HzInlineMetrics {
 
     func width(of segment: HzInlineSegment) -> CGFloat {
         switch segment.kind {
-        case .code: return code.width(of: segment.text) + 2 * Self.codePadding
+        case .code: return code.width(of: segment.text) + 2 * padding
         case .caret: return Self.caretWidth
         case .text, .link: return textStyle(bold: segment.bold).width(of: segment.text)
         }
@@ -440,10 +447,12 @@ struct HzInlineText: View {
     var color: KeyPath<HzDesktopColors, Color>? = \.fg
     var caret: Bool?
     var fadeTail = false
+    /// The code chip's fill; nil: plain mono (see `HzInlineMetrics.chip`).
+    var chip: KeyPath<HzDesktopColors, Color>? = \.inset
 
     @Environment(\.hzDesktopTheme) private var theme
 
-    private var metrics: HzInlineMetrics { HzInlineMetrics(style: style) }
+    private var metrics: HzInlineMetrics { HzInlineMetrics(style: style, chip: chip) }
 
     var body: some View {
         let atoms = metrics.atoms(spans, caret: caret)
@@ -547,13 +556,15 @@ private struct HzInlineSegmentView: View {
         let ascent = (CTFontGetAscent(font) * 2).rounded() / 2, descent = (CTFontGetDescent(font) * 2).rounded() / 2
         let baseline = line.cssBaseline
         return ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: T.Radius.chip)
-                .fill(theme.colors.inset)
-                .frame(width: segment.width, height: ascent + descent + 2)
-                .offset(y: baseline - ascent - 1)
+            if let chip = metrics.chip {
+                RoundedRectangle(cornerRadius: T.Radius.chip)
+                    .fill(theme.colors[keyPath: chip])
+                    .frame(width: segment.width, height: ascent + descent + 2)
+                    .offset(y: baseline - ascent - 1)
+            }
             Text(verbatim: segment.text).hzFont(code)
-                .hzExactWidth(segment.width - 2 * HzInlineMetrics.codePadding)
-                .offset(x: HzInlineMetrics.codePadding, y: baseline - own.cssBaseline)
+                .hzExactWidth(segment.width - 2 * metrics.padding)
+                .offset(x: metrics.padding, y: baseline - own.cssBaseline)
         }
         .frame(width: segment.width, height: metrics.style.lineHeight, alignment: .topLeading)
     }

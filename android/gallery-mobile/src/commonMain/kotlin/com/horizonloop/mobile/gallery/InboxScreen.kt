@@ -51,6 +51,13 @@ fun InboxScreen(safe: PaddingValues, nav: Navigator) {
                         chevron = true,
                         onClick = { nav.push(Route.Components) },
                     )
+                    HzRow(
+                        title = "Agent components",
+                        subtitle = "Blueprint, question, review finding, decision",
+                        lead = { HzRowLead(HzIcons.Sparkles, tint = HzLeadTint.Ai) },
+                        chevron = true,
+                        onClick = { nav.push(Route.AgentComponents) },
+                    )
                 }
             }
         }

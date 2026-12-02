@@ -47,8 +47,8 @@ public enum DesktopStories {
     }
 
     /// The wave 2 stories: data (DataGrid, List), chat (ChatThread, ToolRun), composer (PromptComposer, ModelPicker,
-    /// PermissionPrompt).
-    @MainActor static var wave2: [DesktopStory] { dataGridStories + chatStories + composerStories }
+    /// PermissionPrompt), agent components (Blueprint, Question, ReviewFinding, DecisionCard).
+    @MainActor static var wave2: [DesktopStory] { dataGridStories + chatStories + composerStories + agentStories }
 
     /// The component stories of one playground section.
     @MainActor public static func section(_ id: String) -> [DesktopStory] { components.filter { $0.section == id } }

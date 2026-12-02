@@ -227,6 +227,9 @@ struct InboxScreen: View {
             HzListGroup {
                 HzRow("Components", subtitle: "Every Horizon Mobile component", lead: HzRowLead(.spark, tone: .ai),
                       chevron: .chevronRight, action: { actions.push(.components) })
+                HzRow("Agent components", subtitle: "Blueprint, Question, ReviewFinding, DecisionCard",
+                      lead: HzRowLead(.spark, tone: .ai), chevron: .chevronRight,
+                      action: { actions.push(.agentComponents) })
             }
         }
     }

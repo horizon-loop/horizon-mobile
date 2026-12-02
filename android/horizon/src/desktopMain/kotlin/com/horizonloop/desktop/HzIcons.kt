@@ -421,4 +421,10 @@ object HzIcons {
     val TextCursor: HzIcon = icon("TextCursor", "M12 20h-1a2 2 0 0 1-2-2 2 2 0 0 1-2 2H6", "M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7", "M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1", "M6 4h1a2 2 0 0 1 2 2 2 2 0 0 1 2-2h1", "M9 6v12")
     /** Lucide `list-checks`. */
     val ListChecks: HzIcon = icon("ListChecks", "M13 5h8", "M13 12h8", "M13 19h8", "m3 17 2 2 4-4", "m3 7 2 2 4-4")
+    /** Lucide `radio`. */
+    val Broadcast: HzIcon = icon("Broadcast", "M16.247 7.761a6 6 0 0 1 0 8.478", "M19.075 4.933a10 10 0 0 1 0 14.134", "M4.925 19.067a10 10 0 0 1 0-14.134", "M7.753 16.239a6 6 0 0 1 0-8.478", "M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z")
+    /** Lucide `reply`. */
+    val Reply: HzIcon = icon("Reply", "M20 18v-2a4 4 0 0 0-4-4H4", "m9 17-5-5 5-5")
+    /** Lucide `corner-down-right`. */
+    val CornerDownRight: HzIcon = icon("CornerDownRight", "m15 10 5 5-5 5", "M4 4v7a4 4 0 0 0 4 4h12")
 }

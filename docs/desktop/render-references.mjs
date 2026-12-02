@@ -17,7 +17,7 @@
  */
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -35,7 +35,7 @@ const vite = await import(pathToFileURL(require.resolve("vite")).href);
 /* One story = one crop of one playground section, rendered in both themes.
  *   id         reference file stem: reference/<id>-<theme>.png
  *   component  the native component(s) it is the target for
- *   wave       1 | "shell" | 2 | "screen" (the plan's build order)
+ *   wave       1 | "shell" | 2 | "screen" (the plan's build order); "agent" for the copied shots (COPIED below)
  *   section    playground section id (playground/src/sections/*.tsx)
  *   frame      where the crop starts (manifest `frame`):
  *     "specimen"     the Specimen card labelled `label`, page theme = story theme. The card is bg-hz-surface,
@@ -111,6 +111,38 @@ const STORIES = [
   { id: "screen-agent-dashboard", component: "Agent dashboard screen", wave: SCREEN, section: "screens-agent-dashboard", frame: "screen" },
   { id: "screen-settings", component: "Settings screen", wave: SCREEN, section: "screens-settings", frame: "screen" },
 ];
+
+/* The agent components' references are the web repo's own shots (screenshots/agent-components/<web>-<theme>.png, 1x:
+ * the component on canvas with its page padding), copied to reference/<id>-<theme>.png on every run: manifest
+ * `frame: "shot"`, `scale: 1`, `source` the web file stem. `themes` lists the shots that exist (default both). */
+const AGENT = "agent";
+const COPIED = [
+  { id: "blueprint", component: "Blueprint", section: "ai-blueprint", web: "blueprint-desktop" },
+  { id: "blueprint-opened", component: "Blueprint", section: "ai-blueprint", web: "blueprint-desktop-opened", themes: ["light"] },
+  { id: "question", component: "Question", section: "ai-question", web: "question-desktop" },
+  { id: "review-finding", component: "ReviewFinding", section: "ai-review-finding", web: "finding-desktop" },
+  { id: "decision-card", component: "DecisionCard", section: "ai-insights", web: "decisioncard-recommended-desktop" },
+  { id: "decision-card-other", component: "DecisionCard", section: "ai-insights", web: "decisioncard-other-desktop" },
+];
+
+/** Copies the agent shots into reference/ and returns their manifest entries. */
+function copyAgentShots() {
+  const entries = {};
+  for (const c of COPIED) {
+    const files = {};
+    let css;
+    for (const theme of c.themes ?? THEMES) {
+      const src = join(WEB, "screenshots/agent-components", `${c.web}-${theme}.png`);
+      const file = `${c.id}-${theme}.png`;
+      copyFileSync(src, join(OUT, file));
+      const png = readFileSync(src);
+      css = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+      files[theme] = file;
+    }
+    entries[c.id] = { component: c.component, wave: AGENT, section: c.section, frame: "shot", source: c.web, scale: 1, css, background: "canvas", files };
+  }
+  return entries;
+}
 
 const THEMES = ["light", "dark"];
 const CARD = "div.shadow-hz-1.rounded-hz-card.p-5"; // playground/src/Section.tsx Specimen
@@ -383,7 +415,10 @@ try {
       if (l && d && l.width === d.width && l.height === d.height) e.css = l;
       if (e.background.light && e.background.light === e.background.dark) e.background = e.background.light;
     }
-    const stories = Object.fromEntries(STORIES.flatMap((s) => (entries[s.id] ?? old[s.id]) ? [[s.id, entries[s.id] ?? old[s.id]]] : []));
+    const stories = {
+      ...Object.fromEntries(STORIES.flatMap((s) => (entries[s.id] ?? old[s.id]) ? [[s.id, entries[s.id] ?? old[s.id]]] : [])),
+      ...copyAgentShots(),
+    };
     writeFileSync(manifestPath, `${JSON.stringify({
       about: "Web references for the desktop libraries: HorizonUI playground (single-section mode, reduced motion) at deviceScaleFactor 2. Regenerate with docs/desktop/render-references.mjs; score with tools/compare.py --desktop.",
       scale: 2,

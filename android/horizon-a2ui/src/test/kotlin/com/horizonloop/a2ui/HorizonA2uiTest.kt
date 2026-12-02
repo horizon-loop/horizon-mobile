@@ -41,7 +41,7 @@ class HorizonA2uiTest {
     @Test
     fun catalogHasAViewForEveryComponent() {
         val definition = HorizonCatalogDefinition.shared
-        assertEquals(64, definition.components.size)
+        assertEquals(67, definition.components.size)
         val catalog = HorizonA2ui.catalog(ApplicationProvider.getApplicationContext())
         assertEquals(HorizonA2ui.CatalogId, catalog.id)
         assertEquals(definition.components.keys, catalog.components.map { it.name }.toSet())
@@ -74,6 +74,12 @@ class HorizonA2uiTest {
     @Test fun runSummary() = renders("run-summary")
 
     @Test fun settingsForm() = renders("settings-form")
+
+    @Test fun blueprint() = renders("blueprint")
+
+    @Test fun question() = renders("question")
+
+    @Test fun reviewFinding() = renders("review-finding")
 
     private fun renders(fixture: String) {
         val harness = harness()

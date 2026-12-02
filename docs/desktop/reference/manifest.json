@@ -1059,6 +1059,107 @@
         "light": "screen-settings-light.png",
         "dark": "screen-settings-dark.png"
       }
+    },
+    "blueprint": {
+      "component": "Blueprint",
+      "wave": "agent",
+      "section": "ai-blueprint",
+      "frame": "shot",
+      "source": "blueprint-desktop",
+      "scale": 1,
+      "css": {
+        "width": 840,
+        "height": 574
+      },
+      "background": "canvas",
+      "files": {
+        "light": "blueprint-light.png",
+        "dark": "blueprint-dark.png"
+      }
+    },
+    "blueprint-opened": {
+      "component": "Blueprint",
+      "wave": "agent",
+      "section": "ai-blueprint",
+      "frame": "shot",
+      "source": "blueprint-desktop-opened",
+      "scale": 1,
+      "css": {
+        "width": 840,
+        "height": 580
+      },
+      "background": "canvas",
+      "files": {
+        "light": "blueprint-opened-light.png"
+      }
+    },
+    "question": {
+      "component": "Question",
+      "wave": "agent",
+      "section": "ai-question",
+      "frame": "shot",
+      "source": "question-desktop",
+      "scale": 1,
+      "css": {
+        "width": 776,
+        "height": 1054
+      },
+      "background": "canvas",
+      "files": {
+        "light": "question-light.png",
+        "dark": "question-dark.png"
+      }
+    },
+    "review-finding": {
+      "component": "ReviewFinding",
+      "wave": "agent",
+      "section": "ai-review-finding",
+      "frame": "shot",
+      "source": "finding-desktop",
+      "scale": 1,
+      "css": {
+        "width": 776,
+        "height": 989
+      },
+      "background": "canvas",
+      "files": {
+        "light": "review-finding-light.png",
+        "dark": "review-finding-dark.png"
+      }
+    },
+    "decision-card": {
+      "component": "DecisionCard",
+      "wave": "agent",
+      "section": "ai-insights",
+      "frame": "shot",
+      "source": "decisioncard-recommended-desktop",
+      "scale": 1,
+      "css": {
+        "width": 776,
+        "height": 408
+      },
+      "background": "canvas",
+      "files": {
+        "light": "decision-card-light.png",
+        "dark": "decision-card-dark.png"
+      }
+    },
+    "decision-card-other": {
+      "component": "DecisionCard",
+      "wave": "agent",
+      "section": "ai-insights",
+      "frame": "shot",
+      "source": "decisioncard-other-desktop",
+      "scale": 1,
+      "css": {
+        "width": 776,
+        "height": 408
+      },
+      "background": "canvas",
+      "files": {
+        "light": "decision-card-other-light.png",
+        "dark": "decision-card-other-dark.png"
+      }
     }
   }
 }

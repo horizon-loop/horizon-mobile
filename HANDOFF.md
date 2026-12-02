@@ -29,7 +29,9 @@ Repo: `horizon-native` (this repository, formerly `horizon-mobile`; siblings `..
 Phone components, same names on both platforms: HzTheme, hzDepth (surface modifier), HzButton (primary, secondary,
 ghost, danger, accent, ai; 52 / small 36), HzIconButton, HzSegmented, HzChip, HzTag, HzSwitch, HzField, HzListGroup +
 HzRow, HzCard, HzSectionLabel, HzLargeTitle, HzNavBar, HzTabBar, HzSheet, HzToast, HzComposer, HzActionBar,
-HzCodeBlock. Read the gallery screens for usage. Swift type styles are `HzTokens.Typography` (Kotlin: `HzTokens.Type`).
+HzCodeBlock, and the agent components HzBlueprint, HzQuestion, HzReviewFinding and HzDecisionCard (web narrow layout;
+data types and the shared Blueprint layout in `com.horizonloop.core`, contract `../horizon-ui/a2ui/components/agent-components.md`).
+Read the gallery screens for usage. Swift type styles are `HzTokens.Typography` (Kotlin: `HzTokens.Type`).
 
 Desktop, same names on Compose Desktop (`com.horizonloop.desktop`) and
 SwiftUI macOS (`HorizonDesktop`): tokens `HzDesktopTokens`, HzTheme (density, reduced motion), HzText, 170 icons, and
@@ -42,11 +44,19 @@ HzDataGrid, HzTrackList, HzChatThread/HzChatMessage (thought trace, tool runs, c
 HzPromptComposer (slash and @ menus, attachments, HzModelPicker, HzContextMeter), HzToolRun/HzToolRunGroup,
 HzPermissionPrompt, and for the screens HzBadge, HzStat, HzSparkline, HzDeltaPill, HzInsightCarousel, HzSessionList,
 HzTokenUsage, HzWorkflowGraph, HzToast/HzToaster, HzSearchField, HzCommandPalette, HzSettingsLayout, HzParameterPanel,
-HzAgentStatus, HzSheet, HzDiffReview, HzProblemsList. Both galleries have a Screens group (IDE, agent dashboard,
+HzAgentStatus, HzSheet, HzDiffReview, HzProblemsList, and the agent components HzBlueprint, HzQuestion, HzReviewFinding,
+HzDecisionCard (references: the web repo's own shots, manifest wave "agent"). Both galleries have a Screens group (IDE, agent dashboard,
 settings) built only from the library. Each desktop gallery page renders the web stories; scores live in
 `tools/compare.py --desktop` (stories ≤ 3%, screens ≤ 5%; toggle-button 3.3–3.9%: text rasterisation, accepted).
 Simulator names can be ambiguous across runtimes: pass `-destination 'platform=iOS Simulator,id=<udid>'` (Gradle:
 `-Phz.iosSimulator=<udid>`).
+
+Agent components (web `a2ui/components/agent-components.md` is the contract): HzBlueprint, HzQuestion,
+HzReviewFinding and HzDecisionCard (Question's single-answer rows) in both kits, desktop at web density with the narrow
+layout under 512 / 560 wide, phone in the web's narrow layout on the phone palette. In Swift their data and rules
+(`HzBlueprintLayout`, the web's layout ported line for line; `HzQuestionLogic`, `HzReviewFindingLogic`, `HzAgentDemo`)
+live in HorizonCore and both kits re-export them under the same names. Targets: the web's 1x shots, desktop stories
+`blueprint`, `blueprint-opened`, `question`, `review-finding`, `decision-card(-other)`, phone `*-phone-*` references.
 
 Compose on iOS shares every phone component with Android (`mobileMain`); `androidMain` / `iosMain` hold only the
 platform pieces (`HzPlatform.*.kt`: Geist loading, text line boxes, sheet back-gesture feedback, haptics). Where the

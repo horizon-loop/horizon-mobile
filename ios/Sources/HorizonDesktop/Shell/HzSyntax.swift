@@ -59,7 +59,20 @@ public struct HzCodeLine: Sendable, Equatable {
 }
 
 /// The languages `HzSyntax` tokenizes (the web's `highlight` grammars this kit carries).
-public enum HzCodeLanguage: String, Sendable, CaseIterable { case kotlin, json, diff, plain }
+public enum HzCodeLanguage: String, Sendable, CaseIterable {
+    case kotlin, typescript, json, diff, plain
+
+    /// The grammar for a file name's extension (web `EXT_LANGUAGE`, the ones this kit carries): TypeScript also
+    /// reads JavaScript; anything unknown is plain.
+    public static func of(fileName: String) -> HzCodeLanguage {
+        switch fileName.split(separator: ".").last.map({ $0.lowercased() }) ?? "" {
+        case "kt", "kts": return .kotlin
+        case "ts", "mts", "cts", "tsx", "js", "mjs", "jsx": return .typescript
+        case "json": return .json
+        default: return .plain
+        }
+    }
+}
 
 /// A small tokenizer for demos and code blocks (web `highlight`): one regular expression per language classifies
 /// comments, strings, numbers, annotations and words; it is not a parser. Every character lands in exactly one token,
@@ -76,7 +89,7 @@ public enum HzSyntax {
                 if text.hasPrefix("-") && !text.hasPrefix("---") { line.diff = .remove }
                 return line
             }
-        case .kotlin, .json:
+        case .kotlin, .typescript, .json:
             return lines(tokenize(code, grammar(language)))
         }
     }
@@ -132,7 +145,26 @@ public enum HzSyntax {
         regex: compile(doc: nil, comment: #"\/\/[^\n]*"#, string: dq, open: dqOpen, annotation: nil),
         jsonKeys: true, groups: ["comment", "string", "open", "number", "word", "op", "space", "other"])
 
-    private static func grammar(_ language: HzCodeLanguage) -> Grammar { language == .json ? json : kotlin }
+    private static let typescript = Grammar(
+        keywords: Set(("import export from default const let var function return if else for while do switch case "
+            + "break continue new class extends implements interface type enum async await try catch finally throw "
+            + "typeof instanceof in of as public private protected readonly static abstract declare namespace void "
+            + "yield").split(separator: " ").map(String.init)),
+        constants: ["true", "false", "null", "undefined", "this", "super", "NaN", "Infinity"],
+        regex: compile(doc: #"\/\*\*[\s\S]*?(?:\*\/|$)"#, comment: #"\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)"#,
+                       string: dq + "|" + sq + "|" + #"`(?:\\.|[^`\\])*`"#,
+                       open: dqOpen + "|" + sqOpen + "|" + #"`(?:\\.|[^`\\])*"#,
+                       annotation: #"@[A-Za-z_][\w.]*"#),
+        jsonKeys: false,
+        groups: ["doc", "comment", "string", "open", "annotation", "number", "word", "op", "space", "other"])
+
+    private static func grammar(_ language: HzCodeLanguage) -> Grammar {
+        switch language {
+        case .json: return json
+        case .typescript: return typescript
+        default: return kotlin
+        }
+    }
 
     private static func classify(_ word: String, _ g: Grammar, previous: Character?, next: Character?) -> HzSyntaxKind {
         if g.keywords.contains(word) { return .keyword }

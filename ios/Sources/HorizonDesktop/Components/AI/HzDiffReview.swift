@@ -495,7 +495,7 @@ private struct HzDiffNumber: View {
 }
 
 /// A diff line's tokens in mono sm on a 20 line; removals strike the text after the indentation (danger at 60 %).
-private struct HzDiffText: View {
+struct HzDiffText: View {
     let line: HzCodeLine
     var wraps = false
     @Environment(\.hzDesktopTheme) private var theme
@@ -537,7 +537,7 @@ private struct HzDiffText: View {
 /// Unified rows scroll sideways when a line is wider than the card (web `overflow-x-auto`, rows `w-full min-w-max`):
 /// the rows are at least as wide as the card, so their tints span it. Still renders show the rows clipped at the
 /// leading edge, as the scroller shows them at rest.
-private struct HzDiffSideScroll<Content: View>: View {
+struct HzDiffSideScroll<Content: View>: View {
     let content: Content
     @State private var width: CGFloat = 0
     @Environment(\.hzStaticRendering) private var isStatic

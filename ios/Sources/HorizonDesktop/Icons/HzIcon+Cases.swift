@@ -172,5 +172,8 @@ public enum HzIcon: String, CaseIterable, Sendable {
     case ungroup
     case textCursor
     case listChecks
+    case broadcast
+    case reply
+    case cornerDownRight
 }
 #endif

@@ -2,10 +2,12 @@
 """Compare native gallery screenshots against the design references.
 
 Usage: python3 tools/compare.py <native-dir> [--out <dir>]
-Pairs `<native-dir>/<screen>-<theme>.png` with `docs/design/reference/<screen>-<theme>.png` (both 2x, 780x1688 for
-phone screens), resizes the native image to the reference size, and prints the share of pixels whose largest channel
-difference exceeds 24/255, with the target: the component board (`components`) is held to the stories' 3%, the
-screens to 5%. With --out, writes reference | native | diff sheets. Needs Pillow. Phone shots: Android
+Pairs `<native-dir>/<screen>-<theme>.png` with `docs/design/reference/<screen>-<theme>.png` (2x, 780x1688 for
+phone screens; the agent components' `blueprint-phone`, `question-phone`, `finding-phone` and `decisioncard-*-phone`
+are the web repo's 1x shots of its narrow layout), resizes the native image to the reference size, and prints the share
+of pixels whose largest channel difference exceeds 24/255, with the target: the component board (`components`) is held
+to the stories' 3%, the screens and the agent components to 5%. With --out, writes reference | native | diff sheets.
+Needs Pillow. Phone shots: Android
 `android/build/hz-shots`, Compose on iOS `android/build/hz-shots-ios`, SwiftUI `ios/build/hz-shots`.
 
 Desktop: python3 tools/compare.py --desktop <native-dir> [--out <dir>]
@@ -69,6 +71,8 @@ def desktop(native_dir, out):
     kinds, refs = {}, []
     for story_id, entry in manifest["stories"].items():
         for theme in manifest["themes"]:
+            if theme not in entry["files"]:
+                continue  # a story shot in one theme only (blueprint-opened)
             path = DESKTOP_REF / entry["files"][theme]
             kinds[path.stem] = "screen" if entry["wave"] == "screen" else "story"
             refs.append(path)
