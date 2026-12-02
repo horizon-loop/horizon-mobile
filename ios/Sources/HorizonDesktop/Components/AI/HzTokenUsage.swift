@@ -32,7 +32,8 @@ public enum HzTokenFormat {
 
 /// Spend and token totals for a period (web `TokenUsage`): a card (at most 384 wide) titled "Token usage" with the
 /// period as its description; the cost (caps label, 2xl semibold tabular, 4 apart); a budget bar when `budget` > 0
-/// (ink, warning from 80 %); input / output / cached in three columns 8 apart (caps label, md medium tabular, 2
+/// (ink, warning from 80 %) under the web ProgressBar's row of "Budget $50.00" (sm muted) and the spent percent (sm
+/// subtle tabular), 6 apart; input / output / cached in three columns 8 apart (caps label, md medium tabular, 2
 /// apart); a fluid 36 tall neutral trend of `history` when it has two or more days. Missing values show "—".
 public struct HzTokenUsage: View {
     let input: Double?
@@ -63,6 +64,14 @@ public struct HzTokenUsage: View {
         return cost / budget
     }
 
+    /// The budget bar's row (web ProgressBar `label` and value): "Budget $2.00" and the spent share rounded like the
+    /// web (the cost clamped to the budget); nil without a budget.
+    public static func budgetCaption(cost: Double?, budget: Double, currency: String) -> (label: String, percent: String)? {
+        guard budget > 0 else { return nil }
+        let spent = min(max(cost ?? 0, 0), budget)
+        return ("Budget \(HzTokenFormat.money(budget, currency: currency))", "\(Int((spent / budget * 100).rounded()))%")
+    }
+
     public var body: some View {
         let caps = HzDesktopTextStyle.caps()
         let costStyle = HzDesktopTextStyle(T.Typography.xxl, weight: T.Typography.Weight.semibold)
@@ -77,9 +86,17 @@ public struct HzTokenUsage: View {
                         .foregroundStyle(theme.colors.fg)
                 }
                 .accessibilityElement(children: .combine)
-                if budget > 0 {
-                    HzProgressBar(value: cost ?? 0, total: budget, tone: ratio >= 0.8 ? .warning : .neutral,
-                                  label: "Budget \(HzTokenFormat.money(budget, currency: currency))")
+                if let caption = Self.budgetCaption(cost: cost, budget: budget, currency: currency) {
+                    VStack(alignment: .leading, spacing: T.Space.s6) {
+                        HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
+                            Text(caption.label).foregroundStyle(theme.colors.fgMuted)
+                            Spacer(minLength: 0)
+                            Text(caption.percent).monospacedDigit().foregroundStyle(theme.colors.fgSubtle)
+                        }
+                        .hzFont(HzDesktopTextStyle(T.Typography.sm))
+                        HzProgressBar(value: cost ?? 0, total: budget, tone: ratio >= 0.8 ? .warning : .neutral,
+                                      label: caption.label)
+                    }
                 }
                 HzEqualColumns(columns: 3, spacing: T.Space.s8) {
                     ForEach([("Input", input), ("Output", output), ("Cached", cached)], id: \.0) { label, n in

@@ -392,9 +392,12 @@ internal fun TagInput(p: HzProps, modifier: Modifier) {
                     state = draft,
                     placeholder = p.string("placeholder") ?: "Add",
                     style = HzType.body,
+                    // As wide as the placeholder or draft (at least 120dp), like the iOS field: a single-line
+                    // BasicTextField alone takes the line's whole width, so it always wrapped below the chips.
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
                         .widthIn(min = 120.dp)
+                        .width(IntrinsicSize.Max)
                         .padding(horizontal = HzTokens.Space.sm),
                     enabled = !disabled,
                     onSubmit = {

@@ -13,7 +13,8 @@ import HorizonDesktop
 
 /// The catalogs and the fixtures (`Fixtures/*.json`: A2UI 1.0 message arrays; the HorizonUI ones are synced from
 /// the web library by tools/sync-a2ui-catalog.py). Every fixture is rendered at 2x, dark and light, into
-/// `ios/build/a2ui-shots/<ios|macos>/<fixture>-<theme>.png`.
+/// `ios/build/a2ui-shots/<ios|macos>/<fixture>-<theme>.png`: iOS at the phone width, macOS in the web fixture page's
+/// frame (a 760pt column, 24pt padding) so horizon-ui's `npm run a2ui:parity` scores it against the web at one width.
 @MainActor
 final class HorizonA2UITests: XCTestCase {
     #if os(iOS)
@@ -21,7 +22,7 @@ final class HorizonA2UITests: XCTestCase {
     static let width: CGFloat = 390
     #else
     static let platform = "macos"
-    static let width: CGFloat = 720
+    static let width: CGFloat = 760
     #endif
 
     static let outputDirectory = URL(fileURLWithPath: #filePath)
@@ -100,10 +101,14 @@ final class HorizonA2UITests: XCTestCase {
     #if os(iOS)
     private func snapshot(_ surface: Surface, dark: Bool) -> CGImage? {
         let theme = dark ? HzTheme.dark : HzTheme.light
+        // fixedSize: the surface is laid out at its ideal height in both of ImageRenderer's passes; proposed the
+        // measured height, the phone's fit-or-stack rows can answer differently and leave uncovered (black) bands.
+        // The fill bleeds past the frame so the last pixel row of a fractional height is covered too.
         let content = surface
             .padding(HzTokens.Space.screenMargin)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(width: Self.width, alignment: .top)
-            .background(theme.colors.bg)
+            .background(theme.colors.bg.padding(-2))
             .hzStaticRendering()
             .hzTheme(theme)
             .environment(\.colorScheme, dark ? .dark : .light)

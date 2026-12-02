@@ -421,5 +421,9 @@ final class DesktopDashboardTests: XCTestCase {
         XCTAssertEqual(HzTokenFormat.money(3, currency: "XYZ"), "XYZ 3.00")
         XCTAssertEqual(HzTokenUsage.budgetRatio(cost: 40, budget: 50), 0.8)
         XCTAssertEqual(HzTokenUsage.budgetRatio(cost: 40, budget: 0), 0)
+        XCTAssertEqual(HzTokenUsage.budgetCaption(cost: 0.63, budget: 2, currency: "USD")?.label, "Budget $2.00")
+        XCTAssertEqual(HzTokenUsage.budgetCaption(cost: 0.63, budget: 2, currency: "USD")?.percent, "32%")
+        XCTAssertEqual(HzTokenUsage.budgetCaption(cost: 75, budget: 50, currency: "USD")?.percent, "100%")
+        XCTAssertNil(HzTokenUsage.budgetCaption(cost: 40, budget: 0, currency: "USD"))
     }
 }
