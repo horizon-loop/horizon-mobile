@@ -8,7 +8,7 @@ a surface as HorizonUI and Basic Catalog components; the app draws it with the p
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:0.2.2")
+    implementation("com.horizonloop:horizon-compose-a2ui:0.3.0")
 }
 ```
 
