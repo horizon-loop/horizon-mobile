@@ -11,12 +11,14 @@ render-references.mjs              regenerates both from the web repo
 
 ## What is in it
 
-54 stories, each in light and dark (108 PNGs): wave 1 (Surface and Card depth, Tray, Groove, Well, Button,
-IconButton, Key, Toolbar, SplitButton, ButtonGroup, ToggleButton, SegmentedControl, TextField, Select, Checkbox,
-Switch, Slider, Menu, ContextMenu, Popover, Tooltip, Dialog, Tabs, Sidebar, Tree), the shell (AppFrame, TitleBar,
-DockPanel, EditorTabs, StatusBar, SplitPane), wave 2 (DataGrid, List, ChatThread, PromptComposer, ToolRun,
-PermissionPrompt, ModelPicker) and the three screens (`screen-ide`, `screen-agent-dashboard`, `screen-settings`, the
-playground's `screens-ade`, `screens-agent-dashboard`, `screens-settings` at 1440 x 900).
+60 stories, each in light and dark except `blueprint-opened` (light only), 119 PNGs: wave 1 (Surface and Card depth,
+Tray, Groove, Well, Button, IconButton, Key, Toolbar, SplitButton, ButtonGroup, ToggleButton, SegmentedControl,
+TextField, Select, Checkbox, Switch, Slider, Menu, ContextMenu, Popover, Tooltip, Dialog, Tabs, Sidebar, Tree), the
+shell (AppFrame, TitleBar, DockPanel, EditorTabs, StatusBar, SplitPane), wave 2 (DataGrid, List, ChatThread,
+PromptComposer, ToolRun, PermissionPrompt, ModelPicker), the agent components (`blueprint`, `blueprint-opened`,
+`question`, `review-finding`, `decision-card`, `decision-card-other`) and the three screens (`screen-ide`,
+`screen-agent-dashboard`, `screen-settings`, the playground's `screens-ade`, `screens-agent-dashboard`,
+`screens-settings` at 1440 x 900).
 
 Each manifest entry says what to shoot natively:
 
