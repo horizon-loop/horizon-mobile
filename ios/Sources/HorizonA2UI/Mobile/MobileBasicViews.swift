@@ -69,6 +69,29 @@ struct MobileFieldFrame<Content: View>: View {
     }
 }
 
+extension A2UIMarkdownBlock {
+    /// Inline Markdown set in a phone type style the way the Compose renderer and the web set it: `**strong**` at
+    /// SemiBold (at least; SwiftUI's own bold would take Geist Bold, 700, and set wider), `` `code` `` in Geist Mono
+    /// at the code size (13) rather than SwiftUI's monospaced body size. `*emphasis*` stays as SwiftUI draws it:
+    /// upright, since the kit bundles no Geist italic.
+    static func inline(_ text: String, style: HzTypeStyle) -> AttributedString {
+        var string = inline(text)
+        let runs = string.runs[\.inlinePresentationIntent].compactMap { intent, range in intent.map { ($0, range) } }
+        for (intent, range) in runs {
+            if intent.contains(.code) {
+                string[range].swiftUI.font = HzTokens.Typography.code.font
+            } else if intent.contains(.stronglyEmphasized) {
+                string[range].swiftUI.font = style.weighted(max(style.weight, 600)).font
+            } else {
+                continue
+            }
+            let rest = intent.subtracting([.code, .stronglyEmphasized])
+            string[range].inlinePresentationIntent = rest.isEmpty ? nil : rest
+        }
+        return string
+    }
+}
+
 struct MobileText: View {
     let node: Node
     @Environment(\.hzTheme) private var theme
@@ -78,7 +101,8 @@ struct MobileText: View {
         Group {
             switch node.string(for: "variant") ?? "body" {
             case "caption":
-                Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.caption)
+                Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.caption))
+                    .hzFont(HzTokens.Typography.caption)
                     .foregroundStyle(theme.colors.muted)
             // A2UI 0.9 heading variants (1.0 writes them as Markdown `#` markers).
             case "h1", "h2", "h3", "h4", "h5":
@@ -100,7 +124,8 @@ struct MobileText: View {
         switch block {
         case .heading(let level, let text): heading(level: level, text: text)
         case .paragraph(let text):
-            Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.fg)
+            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+                .foregroundStyle(theme.colors.fg)
         case .bullet(let text): listItem("•", text)
         case .numbered(let number, let text): listItem("\(number).", text)
         }
@@ -109,14 +134,15 @@ struct MobileText: View {
     private func heading(level: Int, text: String) -> some View {
         let style = level <= 1 ? HzTokens.Typography.title
             : level == 2 ? HzTokens.Typography.navTitle : HzTokens.Typography.headline
-        return Text(A2UIMarkdownBlock.inline(text)).hzFont(style).foregroundStyle(theme.colors.fg)
+        return Text(A2UIMarkdownBlock.inline(text, style: style)).hzFont(style).foregroundStyle(theme.colors.fg)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func listItem(_ marker: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.sm) {
             Text(marker).hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.muted)
-            Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.fg)
+            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+                .foregroundStyle(theme.colors.fg)
         }
     }
 }

@@ -36,7 +36,8 @@ struct MobileBanner: View {
                     Text(title).hzFont(HzTokens.Typography.subheadStrong).foregroundStyle(theme.colors.fg)
                 }
                 if let text = node.string(for: "text") {
-                    Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.footnote)
+                    Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.footnote))
+                        .hzFont(HzTokens.Typography.footnote)
                         .foregroundStyle(node.string(for: "title") == nil ? theme.colors.fg : theme.colors.muted)
                 }
             }
@@ -79,7 +80,8 @@ struct MobileInlineAlert: View {
                     Text(title).hzFont(HzTokens.Typography.subheadStrong).foregroundStyle(theme.colors.fg)
                 }
                 if let text = node.string(for: "text") {
-                    Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.footnote)
+                    Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.footnote))
+                        .hzFont(HzTokens.Typography.footnote)
                         .foregroundStyle(node.string(for: "title") == nil ? theme.colors.fg : theme.colors.muted)
                 }
             }
@@ -478,13 +480,15 @@ struct MobileMarkdown: View {
             MobileRowGroup {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(A2UIMarkdownBlock.inline(row.first ?? "")).hzFont(HzTokens.Typography.bodyStrong)
+                        Text(A2UIMarkdownBlock.inline(row.first ?? "", style: HzTokens.Typography.bodyStrong))
+                            .hzFont(HzTokens.Typography.bodyStrong)
                             .foregroundStyle(theme.colors.fg)
                         ForEach(Array(zip(header.dropFirst(), row.dropFirst()).enumerated()), id: \.offset) { _, pair in
                             HStack(alignment: .firstTextBaseline) {
                                 Text(pair.0).foregroundStyle(theme.colors.muted)
                                 Spacer(minLength: HzTokens.Space.sm)
-                                Text(A2UIMarkdownBlock.inline(pair.1)).foregroundStyle(theme.colors.fg)
+                                Text(A2UIMarkdownBlock.inline(pair.1, style: HzTokens.Typography.footnote))
+                                    .foregroundStyle(theme.colors.fg)
                             }
                             .hzFont(HzTokens.Typography.footnote)
                         }
@@ -500,13 +504,15 @@ struct MobileMarkdown: View {
     @ViewBuilder private func prose(_ block: A2UIMarkdownBlock) -> some View {
         switch block {
         case .heading(let level, let text):
-            Text(A2UIMarkdownBlock.inline(text))
-                .hzFont(level <= 1 ? HzTokens.Typography.title : level == 2 ? HzTokens.Typography.navTitle
-                    : HzTokens.Typography.headline)
+            let style = level <= 1 ? HzTokens.Typography.title : level == 2 ? HzTokens.Typography.navTitle
+                : HzTokens.Typography.headline
+            Text(A2UIMarkdownBlock.inline(text, style: style))
+                .hzFont(style)
                 .foregroundStyle(theme.colors.fg)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
-            Text(A2UIMarkdownBlock.inline(text)).hzFont(HzTokens.Typography.body).foregroundStyle(theme.colors.fg)
+            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).hzFont(HzTokens.Typography.body)
+                .foregroundStyle(theme.colors.fg)
         case .bullet(let text): item("•", text)
         case .numbered(let number, let text): item("\(number).", text)
         }
@@ -515,7 +521,7 @@ struct MobileMarkdown: View {
     private func item(_ marker: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: HzTokens.Space.sm) {
             Text(marker).foregroundStyle(theme.colors.muted)
-            Text(A2UIMarkdownBlock.inline(text)).foregroundStyle(theme.colors.fg)
+            Text(A2UIMarkdownBlock.inline(text, style: HzTokens.Typography.body)).foregroundStyle(theme.colors.fg)
         }
         .hzFont(HzTokens.Typography.body)
     }

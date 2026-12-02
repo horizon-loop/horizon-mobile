@@ -492,7 +492,7 @@ struct MobileCaption: View {
     @Environment(\.hzTheme) private var theme
 
     var body: some View {
-        Text(A2UIMarkdownBlock.inline(text)).hzFont(style).foregroundStyle(theme.colors.muted)
+        Text(A2UIMarkdownBlock.inline(text, style: style)).hzFont(style).foregroundStyle(theme.colors.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

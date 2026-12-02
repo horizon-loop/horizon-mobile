@@ -72,9 +72,9 @@ private struct MobileEqualBar: Layout {
         return widest * CGFloat(subviews.count) + spacing * CGFloat(max(subviews.count - 1, 0))
     }
 
-    /// Side by side only with room to spare: each label keeps at least 12pt either side.
+    /// Side by side when the widest button, padding included, fits its column (the Compose `ButtonBar` rule).
     private func fits(_ width: CGFloat, _ subviews: Subviews) -> Bool {
-        ideal(subviews) + 24 * CGFloat(subviews.count) <= width
+        ideal(subviews) <= width
     }
 
     private func column(_ width: CGFloat, _ subviews: Subviews) -> CGFloat {

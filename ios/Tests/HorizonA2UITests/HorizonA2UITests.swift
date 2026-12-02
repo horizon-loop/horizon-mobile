@@ -58,6 +58,29 @@ final class HorizonA2UITests: XCTestCase {
         XCTAssertNotNil(A2UIIcons.elements(named: "GitBranch"), "HorizonUI icon names resolve")
     }
 
+    #if os(iOS)
+    /// Strong text is Geist SemiBold and inline code Geist Mono 13, as on Compose and the web (SwiftUI's own bold is
+    /// Geist Bold and its code the body size, which set the phone's text wider than Android's).
+    func testInlineMarkdownSetsStrongAndCodeLikeComposeAndTheWeb() {
+        let string = A2UIMarkdownBlock.inline("a **b** `c` *d*", style: HzTokens.Typography.body)
+        var fonts: [String: Font?] = [:]
+        var intents: [String: InlinePresentationIntent?] = [:]
+        for run in string.runs {
+            let text = String(string[run.range].characters)
+            fonts[text] = string[run.range].swiftUI.font
+            intents[text] = run.inlinePresentationIntent
+        }
+        XCTAssertEqual(fonts["b"], HzTokens.Typography.body.weighted(600).font)
+        XCTAssertEqual(fonts["c"], HzTokens.Typography.code.font)
+        XCTAssertNil(intents["b"] ?? nil)
+        XCTAssertNil(intents["c"] ?? nil)
+        XCTAssertEqual(intents["d"] ?? nil, .emphasized, "emphasis is left to SwiftUI (upright: no Geist italic)")
+        XCTAssertEqual(fonts["d"] ?? nil, nil)
+        let heading = A2UIMarkdownBlock.inline("**x**", style: HzTokens.Typography.title)
+        XCTAssertEqual(heading.runs.first.flatMap { heading[$0.range].swiftUI.font }, HzTokens.Typography.title.font)
+    }
+    #endif
+
     func testRenderFixtures() async throws {
         let urls = try XCTUnwrap(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
         XCTAssertFalse(urls.isEmpty)
