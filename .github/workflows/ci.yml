@@ -48,14 +48,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Install Xvfb
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
-      # :horizon:check also runs the desktop unit tests (Compose Desktop): under Xvfb for AWT.
-      - run: xvfb-run -a ./gradlew :horizon:check :gallery:assembleDebug :gallery:testDebugUnitTest
+      # :horizon:check also runs the desktop unit tests (Compose Desktop): under Xvfb for AWT. :horizon-a2ui:check
+      # renders the A2UI fixtures (android/build/a2ui-shots).
+      - run: xvfb-run -a ./gradlew :horizon:check :horizon-a2ui:check :gallery:assembleDebug :gallery:testDebugUnitTest
       - name: Upload phone screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: android-hz-shots
-          path: android/build/hz-shots
+          path: |
+            android/build/hz-shots
+            android/build/a2ui-shots
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()
@@ -108,14 +111,19 @@ jobs:
           persist-credentials: false
       - name: Swift package builds for SwiftPM consumers
         run: swift build
+      # The a2ui package (HorizonA2UI) runs a build-tool plugin, which xcodebuild only runs once allowed:
+      # -skipPackagePluginValidation is that consent in CI.
       - name: macOS tests
-        run: xcodebuild test -scheme HorizonDesktop -destination 'platform=macOS'
+        run: |
+          xcodebuild test -skipPackagePluginValidation -scheme HorizonDesktop -destination 'platform=macOS'
+          xcodebuild test -skipPackagePluginValidation -scheme HorizonA2UI -destination 'platform=macOS'
       - name: iOS tests
         run: |
           udid=$(xcrun simctl list devices available --json \
             | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
           echo "Simulator: $udid"
-          xcodebuild test -scheme HorizonMobile -destination "platform=iOS Simulator,id=$udid"
+          xcodebuild test -skipPackagePluginValidation -scheme HorizonMobile -destination "platform=iOS Simulator,id=$udid"
+          xcodebuild test -skipPackagePluginValidation -scheme HorizonA2UI -destination "platform=iOS Simulator,id=$udid"
       - name: macOS sample (the package by local path)
         working-directory: samples/macos
         run: swift build
@@ -127,6 +135,7 @@ jobs:
           path: |
             ios/build/hz-shots
             ios/build/hz-desktop-shots
+            ios/build/a2ui-shots
           if-no-files-found: ignore
 
   compose-ios:
@@ -195,9 +204,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
-      - name: Publish com.horizonloop:horizon-compose to Maven Local
+      - name: Publish com.horizonloop:horizon-compose and horizon-compose-a2ui to Maven Local
         working-directory: android
-        run: ./gradlew :horizon:publishToMavenLocal
+        run: ./gradlew :horizon:publishToMavenLocal :horizon-a2ui:publishToMavenLocal
       - name: Android-only app
         working-directory: samples/android-only
         run: ./gradlew assembleDebug

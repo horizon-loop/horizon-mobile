@@ -52,6 +52,25 @@ multiplatform SwiftUI target can add both products as they are (guard its own co
 Working examples, built by CI against the current commit: `samples/android-only`, `samples/kmp` (one Compose UI for
 Android and iOS), `samples/desktop-jvm` and `samples/macos`. Releases: `docs/RELEASING.md`.
 
+## Generative UI (A2UI)
+
+HorizonUI is also an [A2UI](https://a2ui.org) 1.0 catalog (`https://horizonui.dev/a2ui/v1/catalog.json`, defined by
+the web library): agents send a surface as a list of HorizonUI and Basic Catalog components, and the app draws them
+with these native libraries through the official A2UI renderers.
+
+| App | Add | Entry point |
+|---|---|---|
+| iOS / macOS (SwiftUI) | package product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
+| Android (Compose) | `implementation("com.horizonloop:horizon-compose-a2ui:0.2.2")` | `HorizonA2ui.catalogs(context)`, `A2uiV10.process(processor, json)`, `HorizonA2uiSurface(surface)` (Horizon Mobile) |
+
+`HorizonA2UI` builds on the A2UI SwiftUI renderer (`https://github.com/a2ui-project/a2ui`, Swift tags
+`vX.Y.Z+swift`), whose manifest needs Swift 6.1 (Xcode 16.3+). Its build-tool plugin asks for consent once in Xcode;
+command-line `xcodebuild` needs `-skipPackagePluginValidation`. The Compose artifact builds on
+`androidx.a2ui.compose:compose-ui` 1.0.0-alpha02, which speaks A2UI v0.9.1: `A2uiV10` translates 1.0 messages in
+one place (see `android/horizon-a2ui/README.md`). No Compose Desktop A2UI renderer exists (androidx.a2ui ships
+Android only). `tools/sync-a2ui-catalog.py` copies the catalog and its fixtures from the web library;
+`tools/a2ui-icons.py` writes the shared icon table.
+
 ## Layout
 
 ```

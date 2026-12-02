@@ -141,11 +141,9 @@ extension Array {
 // MARK: - Formats
 
 enum MobileFormat {
-    /// A fraction as a signed percentage: 0.12 → "+12%".
-    static func delta(_ fraction: Double) -> String {
-        let percent = fraction * 100
-        let digits = abs(percent) < 10 && percent.rounded() != percent ? 1 : 0
-        return (percent > 0 ? "+" : percent < 0 ? "\u{2212}" : "") + String(format: "%.\(digits)f%%", abs(percent))
+    /// A change in percent, signed with one decimal like the web: 12.4 → "+12.4%", −3 → "−3.0%".
+    static func delta(_ percent: Double) -> String {
+        (percent > 0 ? "+" : percent < 0 ? "\u{2212}" : "") + String(format: "%.1f%%", abs(percent))
     }
 
     /// Milliseconds as "820ms", "4.1s", "3m 40s".

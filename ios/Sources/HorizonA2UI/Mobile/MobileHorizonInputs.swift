@@ -113,7 +113,8 @@ struct MobileNumberField: View {
     }
 }
 
-/// A 22pt check box: the sunken well, ink with a check when on.
+/// A 22pt check box: the sunken well ringed in the muted colour (the well alone vanishes on a dark card), ink with a
+/// check when on.
 struct MobileCheckMark: View {
     let isOn: Bool
     @Environment(\.hzTheme) private var theme
@@ -125,36 +126,7 @@ struct MobileCheckMark: View {
             .opacity(isOn ? 1 : 0)
             .frame(width: 22, height: 22)
             .background { HzDepthPaint(depth: isOn ? theme.depths.ink : theme.depths.sunken, shape: shape) }
-    }
-}
-
-/// `Checkbox`: a 56pt row (the whole row toggles) with the box, the label and its description.
-struct MobileCheckboxRow: View {
-    let node: Node
-    @Environment(\.hzTheme) private var theme
-
-    var body: some View {
-        let isOn = node.binding(for: "checked", default: false)
-        let label = node.string(for: "label") ?? ""
-        let disabled = node.a2uiDisabled
-        Button { isOn.wrappedValue.toggle() } label: {
-            HStack(alignment: .center, spacing: HzTokens.Space.md) {
-                MobileCheckMark(isOn: isOn.wrappedValue)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(label).hzFont(HzTokens.Typography.bodyStrong).foregroundStyle(theme.colors.fg)
-                    if let description = node.string(for: "description") { MobileCaption(text: description) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, HzTokens.Space.sm)
-            .frame(minHeight: HzTokens.Size.row)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(HzPressStyle(shape: Rectangle(), tint: false, scales: false))
-        .disabled(disabled)
-        .opacity(disabled ? 0.5 : 1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityRepresentation { Toggle(label, isOn: isOn) }
+            .overlay { if !isOn { shape.strokeBorder(theme.colors.muted.opacity(0.6), lineWidth: 1.5) } }
     }
 }
 

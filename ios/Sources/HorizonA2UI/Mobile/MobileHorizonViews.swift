@@ -11,8 +11,6 @@ import SwiftUI
 extension MobileViews {
     static let horizon: [String: ComponentViewBuilder] = [
         // Layout and actions
-        "Stack": { AnyView(MobileStack(node: $0)) },
-        "Inline": { AnyView(MobileInline(node: $0)) },
         "Tray": { AnyView(MobileTray(node: $0)) },
         "IconButton": { AnyView(MobileIconButton(node: $0)) },
         "ButtonGroup": { AnyView(MobileButtonGroup(node: $0)) },
@@ -22,7 +20,6 @@ extension MobileViews {
         // Inputs
         "TextArea": { AnyView(MobileTextArea(node: $0)) },
         "NumberField": { AnyView(MobileNumberField(node: $0)) },
-        "Checkbox": { AnyView(MobileCheckboxRow(node: $0)) },
         "RadioGroup": { AnyView(MobileRadioGroup(node: $0)) },
         "Switch": { AnyView(MobileSwitchRow(node: $0)) },
         "Select": { AnyView(MobileSelect(node: $0)) },
@@ -74,7 +71,6 @@ extension MobileViews {
         "FormField": "the field frame of the basic inputs: footnote label, the input, a caption hint or tinted validation line",
         "TextArea": "the HzField sunken r14 well with a multi-line field",
         "NumberField": "a sunken HzField well with the number between 44pt − / + keys (the phone stepper, no stacked chevrons)",
-        "Checkbox": "a 56pt row with a 22pt sunken box that fills ink with a check (HorizonMobile has no checkbox)",
         "RadioGroup": "an HzListGroup-style group of HzRows with a check on the choice (vertical), HzChips (horizontal)",
         "Select": "a sunken field that opens an hzSheet with the options as HzRows (no HorizonMobile picker)",
         "TagInput": "removable 36pt chips and a field in a sunken well, suggestions as HzChips",

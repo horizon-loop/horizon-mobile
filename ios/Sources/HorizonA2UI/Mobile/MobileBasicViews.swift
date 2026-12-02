@@ -17,7 +17,7 @@ enum MobileViews {
         "Video": { node in AnyView(MobileMediaFrame { A2UIVideo(node: node) }) },
         "AudioPlayer": { node in AnyView(MobileMediaFrame { A2UIAudioPlayer(node: node) }) },
         "Row": { AnyView(MobileRow(node: $0)) },
-        "Column": { AnyView(A2UIStack(node: $0, axis: .vertical, spacing: HzTokens.Space.md)) },
+        "Column": { AnyView(A2UIStack(node: $0, axis: .vertical, spacing: $0.a2uiGap(default: 2))) },
         "List": { AnyView(A2UIListView(node: $0, spacing: HzTokens.Space.sm)) },
         "Card": { AnyView(MobileCard(node: $0)) },
         "Tabs": { AnyView(MobileTabs(node: $0)) },
@@ -37,12 +37,13 @@ enum MobileViews {
         "AudioPlayer": "the A2UI SwiftUI renderer's AudioPlayer in a Horizon card frame",
         "Tabs": "HzSegmented over the selected tab's content (the phone's in-content tabs); underline: text tabs over a hairline",
         "Modal": "hzSheet (Horizon bottom sheet)",
-        "CheckBox": "an HzSwitch row (HorizonMobile has no checkbox)",
+        "CheckBox": "a 56pt row with a 22pt sunken box that turns ink with a check (HorizonMobile has no checkbox)",
         "ChoicePicker": "HzChip (chips) or a HzListGroup of rows with a check mark (checkbox style)",
         "Slider": "the phone slider drawn from the kit's depths: sunken track, accent fill, raised knob (no HorizonMobile slider)",
         "DateTimeInput": "a raised value pill in a Horizon row opening an hzSheet with the graphical DatePicker",
         "Card": "HzCard (flat: elevation is not drawn, the phone keeps one raised tray per screen) with the HorizonUI header and footer",
-        "Row": "the shared Row layout; a row of buttons becomes the phone's shared button bar, a row that does not fit stacks",
+        "Row": "the shared Row layout on the gap scale; a row of buttons becomes the phone's shared button bar, a row that does not fit stacks, `wrap` flows",
+        "Column": "the shared Column layout on the gap scale (web steps of 4pt)",
     ]
 }
 
@@ -155,8 +156,9 @@ struct MobileIcon: View {
     }
 }
 
-/// `Row` on the phone: a row made only of buttons is the shared button bar (equal full-width pills, or stacked with
-/// the primary first); a row without weighted children that does not fit on one line stacks.
+/// `Row` on the phone, `gap` on the 4pt step scale: a row made only of buttons is the shared button bar (equal
+/// full-width pills, or stacked with the primary first); `wrap` flows onto new lines; a row without weighted children
+/// that does not fit on one line stacks.
 struct MobileRow: View {
     let node: Node
     @Environment(\.a2uiCatalogs) private var catalogs
@@ -164,15 +166,20 @@ struct MobileRow: View {
 
     var body: some View {
         let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
+        let gap = node.a2uiGap(default: 2)
         if children.count > 1, children.allSatisfy({ $0.type == "Button" }) {
             MobileButtonBar(buttons: children)
                 .a2uiAccessibilityElement(for: node, children: .contain)
+        } else if node.bool(for: "wrap") == true {
+            A2UIFlowLayout(spacing: gap) { ForEach(children) { ComponentNodeView(node: $0) } }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .a2uiAccessibilityElement(for: node, children: .contain)
         } else if children.contains(where: { $0.a2uiWeight != nil }) {
-            A2UIStack(node: node, axis: .horizontal, spacing: HzTokens.Space.sm)
+            A2UIStack(node: node, axis: .horizontal, spacing: gap)
         } else {
             ViewThatFits(in: .horizontal) {
-                A2UIStack(node: node, axis: .horizontal, spacing: HzTokens.Space.sm)
-                VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
+                A2UIStack(node: node, axis: .horizontal, spacing: gap)
+                VStack(alignment: .leading, spacing: max(gap, HzTokens.Space.sm)) {
                     ForEach(children) { ComponentNodeView(node: $0) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -525,6 +532,8 @@ struct MobileFieldWell: ViewModifier {
     }
 }
 
+/// `CheckBox`: a 56pt row (the whole row toggles) with a 22pt box (sunken, ink with a check when on), the label, the
+/// HorizonUI `description` and `disabled`, and the first failing check.
 struct MobileCheckBox: View {
     let node: Node
     @Environment(\.hzTheme) private var theme
@@ -532,15 +541,24 @@ struct MobileCheckBox: View {
     var body: some View {
         let isOn = node.binding(for: "value", default: false)
         let label = node.string(for: "label") ?? ""
+        let disabled = node.a2uiDisabled
         VStack(alignment: .leading, spacing: HzTokens.Space.xs) {
-            HStack(spacing: HzTokens.Space.md) {
-                Text(label).hzFont(HzTokens.Typography.bodyStrong).foregroundStyle(theme.colors.fg)
+            Button { isOn.wrappedValue.toggle() } label: {
+                HStack(alignment: .center, spacing: HzTokens.Space.md) {
+                    MobileCheckMark(isOn: isOn.wrappedValue)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(label).hzFont(HzTokens.Typography.bodyStrong).foregroundStyle(theme.colors.fg)
+                        if let description = node.string(for: "description") { MobileCaption(text: description) }
+                    }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HzSwitch(isOn: isOn)
+                }
+                .padding(.vertical, HzTokens.Space.sm)
+                .frame(minHeight: HzTokens.Size.row)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: HzTokens.Size.row)
-            .contentShape(Rectangle())
-            .onTapGesture { isOn.wrappedValue.toggle() }
+            .buttonStyle(HzPressStyle(shape: Rectangle(), tint: false, scales: false))
+            .disabled(disabled)
+            .opacity(disabled ? 0.5 : 1)
             if let error = node.a2uiErrorMessage {
                 Text(error).hzFont(HzTokens.Typography.caption).foregroundStyle(theme.colors.risk)
             }

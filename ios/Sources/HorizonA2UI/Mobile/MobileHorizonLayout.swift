@@ -5,83 +5,8 @@ import HorizonMobile
 import JSONSchema
 import SwiftUI
 
-// HorizonUI layout and action components on the phone: Stack, Inline, Tray, IconButton, ButtonGroup,
+// HorizonUI layout and action components on the phone: the shared button bar (Row), Tray, IconButton, ButtonGroup,
 // SegmentedControl, Link, FormField.
-
-/// `Stack`: children top to bottom on the 4pt gap scale; `weight`ed children grow.
-struct MobileStack: View {
-    let node: Node
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
-
-    var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
-        let align = node.string(for: "align") ?? "stretch"
-        let alignment: Alignment = align == "center" ? .center : align == "end" ? .trailing : .leading
-        VStack(alignment: alignment == .center ? .center : alignment == .trailing ? .trailing : .leading,
-               spacing: node.a2uiGap(default: 2)) {
-            ForEach(children) { child in
-                ComponentNodeView(node: child)
-                    .frame(maxWidth: align == "stretch" ? .infinity : nil, alignment: alignment)
-                    .frame(maxHeight: child.a2uiWeight != nil ? .infinity : nil)
-                    .layoutPriority(child.a2uiWeight ?? 0)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: alignment)
-        .a2uiAccessibilityElement(for: node, children: .contain)
-    }
-}
-
-/// `Inline`: children side by side. A bar made only of buttons becomes the phone's shared button bar: equal
-/// full-width pills, or stacked full width (primary first) when they do not fit.
-struct MobileInline: View {
-    let node: Node
-    @Environment(\.a2uiCatalogs) private var catalogs
-    @Environment(\.a2uiDefaultCatalogID) private var defaultCatalogID
-
-    var body: some View {
-        let children = node.renderedChildren(for: "children", in: catalogs, defaultCatalogID: defaultCatalogID)
-        let gap = node.a2uiGap(default: 2)
-        Group {
-            if children.count > 1, children.allSatisfy({ $0.type == "Button" }) {
-                MobileButtonBar(buttons: children)
-            } else if node.bool(for: "wrap") == true {
-                A2UIFlowLayout(spacing: gap) { ForEach(children) { ComponentNodeView(node: $0) } }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else if children.contains(where: { $0.a2uiWeight != nil }) {
-                row(children, gap: gap)
-            } else {
-                // On a phone a row that does not fit on one line stacks.
-                ViewThatFits(in: .horizontal) {
-                    row(children, gap: gap)
-                    VStack(alignment: .leading, spacing: HzTokens.Space.sm) {
-                        ForEach(children) { ComponentNodeView(node: $0) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-        .a2uiAccessibilityElement(for: node, children: .contain)
-    }
-
-    private func row(_ children: [Node], gap: CGFloat) -> some View {
-        let justify = node.string(for: "justify") ?? "start"
-        let align = node.string(for: "align") ?? "center"
-        let vertical: VerticalAlignment = align == "start" ? .top : align == "end" ? .bottom : .center
-        return HStack(alignment: vertical, spacing: gap) {
-            if justify == "end" || justify == "center" { Spacer(minLength: 0) }
-            ForEach(Array(children.enumerated()), id: \.element.id) { index, child in
-                ComponentNodeView(node: child)
-                    .frame(maxWidth: child.a2uiWeight != nil ? .infinity : nil,
-                           maxHeight: align == "stretch" ? .infinity : nil)
-                    .layoutPriority(child.a2uiWeight ?? (child.type == "Text" ? 0 : 1))
-                if justify == "between", index < children.count - 1 { Spacer(minLength: gap) }
-            }
-            if justify == "center" || justify == "start" { Spacer(minLength: 0) }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
 
 /// Buttons sharing a bar: equal widths side by side when the widest label fits, else stacked full width with the
 /// primary first.

@@ -911,7 +911,8 @@ struct MobileInsightCarousel: View {
                         Text(value).hzFont(HzTokens.Typography.largeTitle).foregroundStyle(theme.colors.fg)
                         if let delta = insight.a2uiDouble("delta") {
                             Text(MobileFormat.delta(delta)).hzFont(HzTokens.Typography.footnote)
-                                .foregroundStyle(theme.tone(delta < 0 ? .risk : .ok).fg)
+                                .foregroundStyle(theme.tone(MobileTone.of(insight.a2uiString("tone"),
+                                                                          default: delta < 0 ? .risk : .ok)).fg)
                         }
                     }
                 }
