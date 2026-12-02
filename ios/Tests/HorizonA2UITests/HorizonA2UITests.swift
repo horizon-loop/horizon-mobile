@@ -1,0 +1,148 @@
+import A2UICore
+import A2UISwiftUI
+import BasicCatalog
+@testable import HorizonA2UI
+import JSONSchema
+import SwiftUI
+import XCTest
+#if os(iOS)
+import HorizonMobile
+#elseif os(macOS)
+import HorizonDesktop
+#endif
+
+/// The catalogs and the fixtures (`Fixtures/*.json`: A2UI 1.0 message arrays; the HorizonUI ones are synced from
+/// the web library by tools/sync-a2ui-catalog.py). Every fixture is rendered at 2x, dark and light, into
+/// `ios/build/a2ui-shots/<ios|macos>/<fixture>-<theme>.png`.
+@MainActor
+final class HorizonA2UITests: XCTestCase {
+    #if os(iOS)
+    static let platform = "ios"
+    static let width: CGFloat = 390
+    #else
+    static let platform = "macos"
+    static let width: CGFloat = 720
+    #endif
+
+    static let outputDirectory = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("build/a2ui-shots/\(platform)", isDirectory: true)
+
+    func testBasicCatalogIsTheV10BasicCatalogWithHorizonViews() {
+        let catalog = HorizonA2UI.basicCatalog()
+        XCTAssertEqual(catalog.id, "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json")
+        XCTAssertEqual(Set(catalog.components.keys), Set(V10BasicCatalog.components.map(\.name)))
+        XCTAssertEqual(catalog.components.count, 18)
+        for name in catalog.components.keys {
+            XCTAssertNotNil(HorizonA2UIViews.builders[name], "no Horizon view for basic \(name)")
+        }
+        XCTAssertNotNil(catalog.functions["formatString"])
+    }
+
+    func testEveryHorizonCatalogComponentHasAView() {
+        let catalog = HorizonA2UI.catalog()
+        XCTAssertEqual(catalog.id, HorizonA2UI.catalogID)
+        let missing = catalog.components.keys.filter { HorizonA2UIViews.builders[$0] == nil }.sorted()
+        XCTAssertEqual(missing, [], "HorizonUI catalog components without a \(Self.platform) view")
+        for name in HorizonA2UIViews.substitutes.keys {
+            XCTAssertNotNil(HorizonA2UIViews.builders[name], "substitute listed for unknown component \(name)")
+        }
+    }
+
+    func testBasicIconsResolveToLucideOutlines() {
+        for name in ["accountCircle", "add", "warning", "volumeUp"] {
+            XCTAssertNotNil(A2UIIcons.basic[name], name)
+        }
+        XCTAssertEqual(A2UIIcons.basic.count, 59)
+        XCTAssertNotNil(A2UIIcons.elements(named: "GitBranch"), "HorizonUI icon names resolve")
+    }
+
+    func testRenderFixtures() async throws {
+        let urls = try XCTUnwrap(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
+        XCTAssertFalse(urls.isEmpty)
+        try FileManager.default.createDirectory(at: Self.outputDirectory, withIntermediateDirectories: true)
+        for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            try await render(fixture: url)
+        }
+    }
+
+    private func render(fixture url: URL) async throws {
+        let name = url.deletingPathExtension().lastPathComponent
+        let payload = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: url))
+        let catalogs = HorizonA2UI.catalogs()
+        let processor = MessageProcessor(catalogs: catalogs)
+        let errors = ErrorLog()
+        processor.outboundListener = { message in
+            if case .error = message { errors.append("\(message)") }
+        }
+        try processor.processMessages(payload)
+
+        var surfaces: [SurfaceViewModel] = []
+        for _ in 0..<200 {
+            surfaces = processor.surfaceGroupModel.allSurfaces().values.sorted { $0.surfaceID < $1.surfaceID }
+            if !surfaces.isEmpty, surfaces.allSatisfy({ $0.rootNode != nil }) { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertFalse(surfaces.isEmpty, "\(name): no surface")
+        XCTAssertEqual(errors.messages, [], "\(name): renderer errors")
+
+        for surface in surfaces {
+            XCTAssertNotNil(surface.rootNode, "\(name)/\(surface.surfaceID): no root")
+            for dark in [true, false] {
+                let file = surfaces.count == 1 ? name : "\(name)-\(surface.surfaceID)"
+                let image = try XCTUnwrap(snapshot(Surface(viewModel: surface, catalogs: catalogs), dark: dark),
+                                          "\(file) did not render")
+                try write(image, to: Self.outputDirectory.appendingPathComponent("\(file)-\(dark ? "dark" : "light").png"))
+            }
+        }
+    }
+
+    #if os(iOS)
+    private func snapshot(_ surface: Surface, dark: Bool) -> CGImage? {
+        let theme = dark ? HzTheme.dark : HzTheme.light
+        let content = surface
+            .padding(HzTokens.Space.screenMargin)
+            .frame(width: Self.width, alignment: .top)
+            .background(theme.colors.bg)
+            .hzStaticRendering()
+            .hzTheme(theme)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 2
+        renderer.isOpaque = true
+        renderer.proposedSize = ProposedViewSize(width: Self.width, height: nil)
+        return renderer.cgImage
+    }
+    #else
+    private func snapshot(_ surface: Surface, dark: Bool) -> CGImage? {
+        let theme = dark ? HzDesktopTheme.dark : HzDesktopTheme.light
+        let content = surface
+            .padding(HzDesktopTokens.Space.s24)
+            .frame(width: Self.width, alignment: .top)
+            .background(theme.colors.canvas)
+            .hzStaticRendering()
+            .hzDesktopTheme(theme)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = 2
+        renderer.isOpaque = true
+        renderer.proposedSize = ProposedViewSize(width: Self.width, height: nil)
+        return renderer.cgImage
+    }
+    #endif
+
+    private func write(_ image: CGImage, to url: URL) throws {
+        let data = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        try (data as Data).write(to: url)
+    }
+}
+
+private final class ErrorLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [String] = []
+    var messages: [String] { lock.withLock { stored } }
+    func append(_ message: String) { lock.withLock { stored.append(message) } }
+}
