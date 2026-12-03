@@ -20,9 +20,8 @@ jbrApi = "1.12.0"
 # Publishing :horizon as com.horizonloop:horizon-compose (Maven Central Portal, signed; javadoc jar from Dokka).
 mavenPublish = "0.37.0"
 dokka = "2.3.0"
-# The A2UI Jetpack Compose renderer (:horizon-a2ui). Its 1.0.0-alpha releases speak A2UI protocol v0.9 / v0.9.1;
-# horizon-a2ui translates A2UI 1.0 messages in one place (A2uiV10.kt) until the renderer speaks 1.0.
-a2ui = "1.0.0-alpha02"
+# kotlinx.serialization's JSON tree (:horizon-a2ui reads A2UI messages with it: key order and null kept).
+kotlinxSerialization = "1.12.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -50,9 +49,7 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
-androidx-a2ui-compose-ui = { module = "androidx.a2ui.compose:compose-ui", version.ref = "a2ui" }
-# The renderer's engine (surface model, catalog of a surface): compose-ui ships it as a runtime dependency only.
-androidx-a2ui-engine = { module = "androidx.a2ui:a2ui-engine", version.ref = "a2ui" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

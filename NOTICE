@@ -16,3 +16,10 @@ Authors, and the JetBrains Mono fonts are Copyright 2020 The JetBrains Mono Proj
 both licensed under the SIL Open Font License 1.1
 (ios/Sources/HorizonDesktop/Fonts/Inter-OFL-1.1.txt,
 ios/Sources/HorizonDesktop/Fonts/JetBrainsMono-OFL-1.1.txt).
+
+android/horizon-a2ui vendors files from the A2UI project (a2ui-project/a2ui), Copyright Google
+LLC, under the Apache License 2.0: the Basic Catalog and common_types schemas
+(android/horizon-a2ui/catalogs/, see its ATTRIBUTION), the conformance suites, fixtures and
+examples in android/horizon-a2ui/src/commonTest/a2ui-spec/ (see its ATTRIBUTION and LICENSE),
+and android/horizon-a2ui/src/commonMain/kotlin/com/horizonloop/a2ui/core/RegexSubset.kt is a
+port of its reference regex subset.

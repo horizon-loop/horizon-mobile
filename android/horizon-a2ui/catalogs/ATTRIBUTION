@@ -1,0 +1,7 @@
+The files in this directory are copied unchanged from the A2UI project
+(https://github.com/a2ui-project/a2ui, commit 9ffba640b2ea1f7108fee6f42129221c4537a1c8),
+Copyright Google LLC, licensed under the Apache License 2.0
+(see android/horizon-a2ui/src/commonTest/a2ui-spec/LICENSE):
+
+- basic_catalog.json   the A2UI 1.0 Basic Catalog (catalogs/basic/v1/catalog.json)
+- common_types.json    the A2UI 1.0 common types schema (specification/v1_0/json/common_types.json)

@@ -56,20 +56,20 @@ Android and iOS), `samples/desktop-jvm` and `samples/macos`. Releases: `docs/REL
 
 HorizonUI is also an [A2UI](https://a2ui.org) 1.0 catalog (`https://horizonui.dev/a2ui/v1/catalog.json`, defined by
 the web library): agents send a surface as a list of HorizonUI and Basic Catalog components, and the app draws them
-with these native libraries through the official A2UI renderers.
+with these native libraries.
 
 | App | Add | Entry point |
 |---|---|---|
 | iOS / macOS (SwiftUI) | package `https://github.com/horizon-loop/horizon-native`, from `0.3.0`, product `HorizonA2UI` | `HorizonA2UI.catalogs()` for `MessageProcessor` and `Surface` (HorizonMobile on iOS, HorizonDesktop on macOS) |
-| Android (Compose) | `implementation("com.horizonloop:horizon-compose-a2ui:0.3.0")` | `HorizonA2ui.catalogs(context)`, `A2uiV10.process(processor, json)`, `HorizonA2uiSurface(surface)` (Horizon Mobile) |
+| Compose: Android, iOS, desktop JVM | `implementation("com.horizonloop:horizon-compose-a2ui:<version>")` (from `0.4.0`; in commonMain of a KMP app) | `A2uiSession(onSend = ...)`, `session.process(json)`, `HorizonA2uiSurface(session, surfaceId)` (Horizon Mobile on Android and iOS, Horizon Desktop on desktop) |
 
 `HorizonA2UI` builds on the A2UI SwiftUI renderer (`https://github.com/a2ui-project/a2ui`, Swift tags
 `vX.Y.Z+swift`), whose manifest needs Swift 6.1 (Xcode 16.3+). Its build-tool plugin asks for consent once in Xcode;
-command-line `xcodebuild` needs `-skipPackagePluginValidation`. The Compose artifact builds on
-`androidx.a2ui.compose:compose-ui` 1.0.0-alpha02, which speaks A2UI v0.9.1: `A2uiV10` translates 1.0 messages in
-one place (see `android/horizon-a2ui/README.md`). No Compose Desktop A2UI renderer exists (androidx.a2ui ships
-Android only). `tools/sync-a2ui-catalog.py` copies the catalog and its fixtures from the web library;
-`tools/a2ui-icons.py` writes the shared icon table.
+command-line `xcodebuild` needs `-skipPackagePluginValidation`. The Compose artifact has its own A2UI 1.0 engine in
+common Kotlin (a port of horizon-gpui's, run against the A2UI project's conformance suites); see
+`android/horizon-a2ui/README.md` and `API.md`. `tools/sync-a2ui-catalog.py` copies the catalog and its fixtures from
+the web library; `tools/a2ui-icons.py` writes the shared icon table; `tools/a2ui-suites.py` converts the vendored
+conformance suites for the Kotlin tests.
 
 ## Layout
 

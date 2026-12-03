@@ -4,9 +4,9 @@
     ../horizon-ui/a2ui/catalog.json     -> ios/Sources/HorizonA2UI/Resources/catalog.json
     ../horizon-ui/a2ui/fixtures/*.json  -> ios/Tests/HorizonA2UITests/Fixtures/
 
-Both renderers read these copies: the Swift package bundles them, the Gradle build of :horizon-a2ui packs the
-catalog into its jar and runs the fixtures in its tests. Fixtures that only the native repo has (NATIVE_FIXTURES)
-stay; other fixtures that the web library no longer has are removed.
+Both renderers read these copies: the Swift package bundles them, the Gradle build of :horizon-a2ui compiles the
+catalog into its engine (and its jars) and runs the fixtures in its tests. Fixtures that only the native repo has
+(NATIVE_FIXTURES) stay; other fixtures that the web library no longer has are removed.
 
     python3 tools/sync-a2ui-catalog.py [--web ../horizon-ui] [--check]
 """

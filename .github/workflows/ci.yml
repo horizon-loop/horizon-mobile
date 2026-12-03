@@ -30,6 +30,9 @@ jobs:
           path: horizon-ui
           persist-credentials: false
       - run: python3 horizon-native/tokens/generate.py --check
+      # The Kotlin A2UI conformance data is generated from the vendored YAML suites (PyYAML).
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
+      - run: python3 horizon-native/tools/a2ui-suites.py --check
 
   android:
     name: Android (library checks, gallery)
@@ -49,7 +52,8 @@ jobs:
       - name: Install Xvfb
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
       # :horizon:check also runs the desktop unit tests (Compose Desktop): under Xvfb for AWT. :horizon-a2ui:check
-      # renders the A2UI fixtures (android/build/a2ui-shots).
+      # runs the A2UI conformance suites and renders the A2UI fixtures (android/build/a2ui-shots, phone) and
+      # basic-catalog-all and the contact form (android/build/a2ui-shots-desktop).
       - run: xvfb-run -a ./gradlew :horizon:check :horizon-a2ui:check :gallery:assembleDebug :gallery:testDebugUnitTest
       - name: Upload phone screenshots
         if: always()
@@ -59,6 +63,7 @@ jobs:
           path: |
             android/build/hz-shots
             android/build/a2ui-shots
+            android/build/a2ui-shots-desktop
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()

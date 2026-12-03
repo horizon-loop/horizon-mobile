@@ -17,12 +17,14 @@ tokens/horizon-mobile.tokens.json   phone tokens (colours OKLCH, depth recipes, 
 ios/Sources/*/Fonts/                Geist (phone), Inter + JetBrains Mono (desktop); static TTFs, OFL (Gradle reads them here)
 android/                            :horizon (Compose Multiplatform: commonMain, mobileMain + androidMain + iosMain,
                                     desktopMain), :gallery-mobile (phone screens, Android + iOS), :gallery,
-                                    :gallery-desktop
+                                    :gallery-desktop, :horizon-a2ui (A2UI 1.0 engine + renderers, KMP; API.md)
 Package.swift (root) + ios/         Swift package: HorizonCore, HorizonMobile, HorizonDesktop + galleries + tests
 samples/                            android-only, kmp, desktop-jvm and macos apps consuming the published libraries
 linux/                              Docker run of the Compose Desktop tests on Linux (run.sh, --compare)
 docs/desktop/                       web reference renders (render-references.mjs) and manifest.json
 tools/compare.py                    native screenshots vs references: score + sheets (phone, or --desktop)
+tools/a2ui-suites.py                A2UI conformance suites → Kotlin test data (--check); sync-a2ui-catalog.py,
+                                    a2ui-icons.py: the shared catalog, fixtures and icon table
 ```
 
 Never edit the generated token files; change the source and run `python3 tokens/generate.py`.

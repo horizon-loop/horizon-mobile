@@ -6,7 +6,7 @@ One version for both libraries: `VERSION_NAME` in `android/gradle.properties`. A
 | Job | What it does |
 |---|---|
 | `version` | fails unless the tag is `v` + `VERSION_NAME` |
-| `maven-central` | on macOS (Kotlin/Native builds the iOS klibs only there): `./gradlew :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral` signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-iosarm64` and `horizon-compose-iossimulatorarm64` klibs with their Compose resources + `horizon-compose-desktop` jar, each with sources and javadoc jars) and `com.horizonloop:horizon-compose-a2ui` (Android AAR with sources and javadoc jars) to the Central Portal and releases them |
+| `maven-central` | on macOS (Kotlin/Native builds the iOS klibs only there): `./gradlew :horizon:publishAndReleaseToMavenCentral :horizon-a2ui:publishAndReleaseToMavenCentral` signs and uploads `com.horizonloop:horizon-compose` (root module + `horizon-compose-android` AAR + `horizon-compose-iosarm64` and `horizon-compose-iossimulatorarm64` klibs with their Compose resources + `horizon-compose-desktop` jar, each with sources and javadoc jars) and `com.horizonloop:horizon-compose-a2ui` (the same layout: root module + `-android` AAR + `-iosarm64` / `-iossimulatorarm64` klibs + `-desktop` jar, with sources and javadoc jars) to the Central Portal and releases them |
 | `swiftpm` | a throwaway package depends on `https://github.com/horizon-loop/horizon-native` at exactly `X.Y.Z` and builds `HorizonDesktop` (macOS) and `HorizonMobile` (iOS Simulator) |
 
 SwiftPM needs nothing else: the tag is the release (SwiftPM accepts the `v` prefix).
