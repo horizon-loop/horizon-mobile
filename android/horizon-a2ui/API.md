@@ -44,7 +44,8 @@ HzTheme {
   `processor.capabilities(includeInline)` is `a2uiRendererCapabilities`, `processor.dataModelMetadata()` is
   `a2uiRendererDataModel`. After changing surfaces through it, call `session.changed()`.
 - `session.write(surfaceId, path, scope, value)` and `session.dispatch(surfaceId, id, key, scope, metadata)` are what
-  the views call; hosts rarely need them.
+  the views call; hosts rarely need them. `session.flush()` sends the queued renderer → agent messages and opens the
+  queued URLs (`changed()` flushes too).
 - The session is a plain object: keep it where the app keeps its agent connection (an Android ViewModel), so the
   surfaces and the user's edits survive configuration changes.
 
@@ -79,7 +80,9 @@ session.caughtUp()                         // the app has replayed all it had
   (also in the JVM jars as `com/horizonloop/a2ui/catalog.json`).
 - `HorizonA2ui.renderers`: this platform's views (`A2uiRenderers`); `HorizonA2ui.substitutes`: what stands in where
   the kit has no counterpart (component → substitute).
-- `A2uiIcons`: the icon table (`icons.json`) as `ImageVector`s: Basic Catalog names, HorizonUI names, raw SVG paths.
+- `A2uiIcons`: the icon table (`icons.json`) as `ImageVector`s: `named(name, strokeWidth = 1.75f)` (a Basic Catalog
+  name, else a HorizonUI name; null when neither), `namedOrHelp(name)` (falls back to `help`), `svg(path)` (raw SVG
+  path data, `Icon.svgPath`), `basicNames`, `horizonNames`. Both kits draw icon props from this table.
 - `DateLocale.system()` (engine): the locale DateTimeInput shows dates and times in, as Chromium's inputs do
   (`12/24/2026, 02:30 PM` in en-US, `24.12.2026, 14:30` in de-DE). It is the system's format locale (iOS: the
   current `NSLocale`, region settings included), or the `HORIZON_LOCALE` environment variable when set (parity runs
@@ -90,7 +93,8 @@ session.caughtUp()                         // the app has replayed all it had
 `HorizonA2uiSurface(session, surfaceId, modifier, renderers = HorizonA2ui.renderers)` draws a surface inside the
 host's `HzTheme` (the mobile or desktop one). Nothing is drawn until the surface has a `root`. A referenced component
 that has not arrived draws a still placeholder line; a component no view knows draws "Unsupported component X".
-Every session change recomposes the surface.
+Every session change recomposes the surface. `Modifier.a2uiAccessibility(accessibility)` is the semantics the surface
+applies for a resolved `@accessibility`.
 
 ## Writing a component view (phase 2)
 
@@ -130,14 +134,18 @@ references as the agent wrote them):
 | `valid`, `error()`, `notices()` | `@checks`: no `error`-severity rule failed (block buttons while false); the first failing message (show it under fields); warnings and infos |
 | `accessibility`, `resolved`, `raw`, `component`, `scope` | the resolved `@accessibility`; the engine's `Resolved`; the component as sent; its name; the `A2uiComponentScope` |
 
-`A2uiComponentScope` (the receiver): `session`, `surfaceId`, `id`, `component`, `context` (the data scope), `key`;
-`HzChild(child | id, modifier)` draws a child instance; `expand(json)` expands a reference nested in a prop
-(`tabs[i].child`: `HzChild(child(id))`); `peek(child)` is what a child is without drawing it (its `component` and
-props: a Row reads its children's `weight`, a button bar their `variant`); `label(child)` / `icon(child)` are the
-first text / icon its subtree shows (a Button's label from its Text child).
+`A2uiChild(id, scope)` is one child instance (`key`: the instance key). `A2uiComponentScope` (the receiver):
+`session`, `surfaceId`, `id`, `component`, `context` (the data scope), `key`, `surface` (the engine's `Surface`);
+`HzChild(child | id, modifier)` draws a child instance; `child(id)` is a child in this scope; `expand(json)` expands
+a reference nested in a prop (`tabs[i].child`: `HzChild(child(id))`); `peek(child)` is what a child is without
+drawing it (its `component` and props: a Row reads its children's `weight`, a button bar their `variant`);
+`label(child)` / `icon(child)` are the first text / icon its subtree shows (a Button's label from its Text child).
+`A2uiRenderers(views, pending, unsupported)`: `renderers[component]` is a view, `renderers + map` adds or replaces
+views.
 
 `ProvideA2uiActionInterceptor(onIntercept) { ... }` sees every action fired below it before it runs (a Modal opens on
-its trigger's action); return true to consume it.
+its trigger's action); return true to consume it. `A2uiActionInterceptor` is `(scope, key) -> Boolean`;
+`LocalA2uiActionInterceptor` holds the nearest one.
 
 Rules for views:
 

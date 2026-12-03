@@ -92,6 +92,10 @@ kotlin {
             implementation(libs.compose.mp.ui.test)
             implementation(libs.junit)
         }
+        iosTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.compose.mp.ui.test)
+        }
         matching { it.name.endsWith("Test") }.configureEach {
             languageSettings.optIn("androidx.compose.ui.test.ExperimentalTestApi")
         }
@@ -184,8 +188,26 @@ tasks.withType<Test>().configureEach {
     systemProperty("hz.a2ui.shots", shots.path)
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     if (name.contains("desktop", ignoreCase = true)) systemProperty("java.awt.headless", "true")
+    // The date locale a parity run pins (`HORIZON_LOCALE=de-DE`, scripts/a2ui-parity.py); DateLocale.system() reads it.
+    val locale = providers.environmentVariable("HORIZON_LOCALE").orNull
+    if (locale != null) environment("HORIZON_LOCALE", locale)
+    inputs.property("horizonLocale", locale.orEmpty())
     inputs.dir(fixturesDir)
     outputs.dir(shots)
+}
+
+// The iOS simulator shots (`-Phz.iosSimulator=<udid>` picks the device: names repeat across runtimes) land in
+// android/build/a2ui-shots-ios. simctl hands SIMCTL_CHILD_* variables to the test process without the prefix.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    val shots = rootProject.layout.buildDirectory.dir("a2ui-shots-ios").get().asFile
+    environment("SIMCTL_CHILD_HZ_A2UI_FIXTURES", fixturesDir.asFile.path)
+    environment("SIMCTL_CHILD_HZ_A2UI_SHOTS", shots.path)
+    val locale = providers.environmentVariable("HORIZON_LOCALE").orNull
+    if (locale != null) environment("SIMCTL_CHILD_HORIZON_LOCALE", locale)
+    inputs.property("horizonLocale", locale.orEmpty())
+    inputs.dir(fixturesDir)
+    outputs.dir(shots)
+    providers.gradleProperty("hz.iosSimulator").orNull?.let { device.set(it) }
 }
 
 dokka {

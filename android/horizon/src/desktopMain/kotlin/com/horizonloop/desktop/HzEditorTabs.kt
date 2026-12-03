@@ -239,10 +239,11 @@ private fun HzEditorTabView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HzFileIcon(tab.kind ?: hzFileKindFromName(tab.label), Modifier.testTag(HzTags.Item), size = 14.dp)
+            val style = hzTextStyle(HzType.base, color = fg).copy(fontStyle = if (tab.preview) FontStyle.Italic else FontStyle.Normal)
             BasicText(
                 tab.label,
-                Modifier.testTag(HzTags.Item),
-                style = hzTextStyle(HzType.base, color = fg).copy(fontStyle = if (tab.preview) FontStyle.Italic else FontStyle.Normal),
+                Modifier.testTag(HzTags.Item).hzWebBaseline(style),
+                style = style,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,

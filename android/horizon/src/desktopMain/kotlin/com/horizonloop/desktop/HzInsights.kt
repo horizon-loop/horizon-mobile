@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -58,7 +59,8 @@ import kotlin.math.abs
 /**
  * Minimal trend line (web `data/Sparkline.tsx`, fluid width): [data] drawn across the box 3 in from every edge, a 1.5
  * round line in the [tone]'s hue over an area fading from 28% to nothing, and a 5 dot on the last point. With [width]
- * null it fills its parent's width (the web's `width="100%"`).
+ * null it fills its parent's width (the web's `width="100%"`: a 160 wide drawing stretched, so the side inset grows to
+ * 3 / 160 of the width).
  */
 @Composable
 fun HzSparkline(
@@ -78,11 +80,12 @@ fun HzSparkline(
     ) {
         if (data.isEmpty()) return@Canvas
         val pad = 3.dp.toPx()
+        val padX = if (width == null) pad * size.width / 160.dp.toPx() else pad
         val min = data.min()
         val max = data.max()
         val span = (max - min).takeIf { it != 0f } ?: 1f
-        val step = if (data.size > 1) (size.width - pad * 2) / (data.size - 1) else 0f
-        val pts = data.mapIndexed { i, v -> Offset(pad + i * step, pad + (1f - (v - min) / span) * (size.height - pad * 2)) }
+        val step = if (data.size > 1) (size.width - padX * 2) / (data.size - 1) else 0f
+        val pts = data.mapIndexed { i, v -> Offset(padX + i * step, pad + (1f - (v - min) / span) * (size.height - pad * 2)) }
         val line = Path().apply { pts.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
         if (area && pts.size > 1) {
             val fill = Path().apply {
@@ -239,9 +242,10 @@ fun hzMoney(value: Double, currency: String): String = runCatching {
 }.getOrElse { "$currency ${fixed(value, 2)}" }
 
 /**
- * Spend and token totals for a period (web `ai/TokenUsage.tsx`): an [HzCard] titled "Token usage" with the [period]:
- * the caps "Cost" over the cost (`2xl` semibold), a budget bar when [budget] is set (warning from 80%), Input / Output
- * / Cached in three columns (caps over `md` medium), and the [history] trend.
+ * Spend and token totals for a period (web `ai/TokenUsage.tsx`): an [HzCard] at most 384 wide (`max-w-sm`, even when
+ * [modifier] fills its parent) titled "Token usage" with the [period]: the caps "Cost" over the cost (`2xl`
+ * semibold), a budget bar when [budget] is set (warning from 80%), Input / Output / Cached in three columns (caps over
+ * `md` medium), and the [history] trend.
  */
 @Composable
 fun HzTokenUsage(
@@ -256,7 +260,7 @@ fun HzTokenUsage(
     budget: Double = 0.0,
 ) {
     val c = HzTheme.colors
-    HzCard(modifier, title = "Token usage", description = period) {
+    HzCard(Modifier.widthIn(max = 384.dp).then(modifier), title = "Token usage", description = period) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             HzCaps("Cost")
             HzText(if (cost == null) "—" else hzMoney(cost, currency), step = HzType.xxl, color = c.fg, weight = HzType.semibold, tabular = true, maxLines = 1)

@@ -1,15 +1,49 @@
 # Changelog
 
-## Unreleased (0.4.0)
+## 0.4.0 — 2026-12-03
 
 ### Changed
 
 - `com.horizonloop:horizon-compose-a2ui` is Kotlin Multiplatform (Android, desktop JVM, iosArm64,
   iosSimulatorArm64; same coordinate, add it in commonMain) and has its own A2UI 1.0 engine in common Kotlin, a port
   of horizon-gpui's (messages, validation, data model, bindings, functions, the A2UI regex subset, checks, actions,
-  agent function calls). It no longer builds on `androidx.a2ui` (which spoke v0.9.1). The Basic Catalog and the
-  HorizonUI catalog are drawn with Horizon Mobile on Android and iOS; the Basic Catalog with Horizon Desktop on
-  desktop (the HorizonUI components on desktop draw "Unsupported component X" for now).
+  agent function calls). It no longer builds on `androidx.a2ui` (which spoke v0.9.1). All 67 components (the Basic
+  Catalog and the HorizonUI catalog) are drawn with Horizon Mobile on Android and on iOS (through Compose
+  Multiplatform) and with Horizon Desktop on desktop; `android/horizon-a2ui/README.md` lists the desktop gaps.
+- A2UI Accordion (mobile and desktop): `value` only sets the items open at first and is no longer written back
+  (apps binding `value` no longer see the user's opening and closing). The defaults are now multiple items open and
+  the plain style, as in the catalog and on the web.
+- A2UI Stepper (desktop): Finish is always shown and enabled and fires `onFinish` only when the agent set one; Back
+  is a ghost button; the panel shows the step's child, else its description (as on mobile and the web).
+- A2UI on iOS: long file paths are cut in the middle, not at the end.
+- Horizon Mobile on iOS: lines mixing inline `code` with body text keep the line height (they were about 1pt
+  taller than on Android, which pushed everything below them down).
+- Horizon Desktop `HzDiffReview` (moved to `HzDiffReview.kt`): a summary bar, Unified / Split view (`view`,
+  `defaultView`, `onViewChange`), Accept all / Reject all (`onAcceptAll`, `onRejectAll`), per-hunk Accept / Reject
+  (`onHunkDecision`, `HzDiffDecision`; `HzDiffHunk.status`: `HzDiffHunkStatus`) and collapsed receipts for decided
+  hunks; `HzDiffFile.added` / `removed` are constructor parameters (default: the hunks' counts); `hzDiffHunk(...)`
+  builds a hunk from its header numbers; `HzDiffReviewTags`.
+- Horizon Desktop `HzCodeBlock`: `showLineNumbers`, `wrap`, and Applied / Copy / Insert / Apply in the header
+  (`applied`, `onApply`, `onInsert`).
+- Horizon Desktop `HzTokenUsage` is at most 384 wide; `HzInlineAlert`'s ring is drawn outside the box, as the web's
+  `ring-1`; `HzReviewFinding`'s "lines" label is right-aligned and its line numbers sit as on the web;
+  `HzAiShimmerText` takes `mono`, `tracking` and `maxLines`.
+- Horizon Desktop text now sits on Chromium's baseline. Blink rounds a font's ascent and descent to whole pixels and
+  floors the half-leading; Compose centres the exact metrics and snaps a fractional baseline to a device pixel its
+  own way, which can be one off either way.
+  - `hzTextStyle` splits each line's spare height so Compose's baseline falls on a whole pixel next to the web's
+    (a whole-pixel baseline stays where it is).
+  - New public `Modifier.hzWebBaseline(style)` moves the glyphs the rest of the way, by whole device pixels; layout
+    is untouched.
+  - Covers Inter and JetBrains Mono at every step with a line taller than its font size; `leading-none` lines are
+    not moved.
+  - Applied in `HzText`, `HzCaps` and every `BasicText` / `BasicTextField` in the kit and the A2UI desktop renderer.
+    `HzStatusPill`'s 0.5px offset and `hzCodeLineStyle`'s 42/58 split are gone.
+  - Change a style's size or line height through `HzTextStep`, not with `.copy(lineHeight = …)`.
+- Horizon Desktop inline code chips in agent text (`HzAgentText`: ReviewFinding, the thread, Question) are inline
+  placeholders and no longer make their line about half a pixel taller.
+- Horizon Desktop single-line fields hold the inner text to one line height: an empty field was 1–2 device px taller,
+  which moved the placeholder off the text's baseline.
 - Conformance: the A2UI project's core suites (rpc_functions.yaml included), the Basic Catalog's 43 examples, the
   specification's contact form and HorizonUI's fixtures run in commonTest (`tools/a2ui-suites.py` converts them).
 - `callRendererFunction` checks nested and template calls against their own catalogs, puts agent refusals before
@@ -23,6 +57,13 @@
   `restore` to keep the user's edits across process death), `A2uiOutbound`, `A2uiRenderers`, `A2uiView`,
   `A2uiChild`, `A2uiComponentScope`, `ProvideA2uiActionInterceptor`, `HorizonA2ui.renderers`,
   `HorizonA2ui.catalogJson`, `HorizonA2ui.Version`, the engine API in `com.horizonloop.a2ui.core`.
+- Horizon Desktop: `HzRadioGroup` / `HzRadioOption`, `HzPlanChecklist` (`HzPlanItem`, `HzPlanStatus`,
+  `HzPlanVariant`: list or capsules), `HzStatusPill` (`HzStatusPillStatus`), each with a gallery story and a web
+  reference (`docs/desktop/reference`); the A2UI renderer draws RadioGroup (and single-choice ChoicePicker),
+  PlanChecklist and StatusPill with them.
+- `iosTest` for horizon-compose-a2ui: the fixtures drawn on the iOS simulator
+  (`./gradlew :horizon-a2ui:iosSimulatorArm64Test -Phz.iosSimulator=<udid>`); `tools/compare.py --ref DIR` scores
+  one set of shots against another.
 
 ### Removed and renamed (horizon-compose-a2ui public API since 0.3.0)
 

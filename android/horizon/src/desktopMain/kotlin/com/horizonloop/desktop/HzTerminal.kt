@@ -64,11 +64,16 @@ fun HzTerminal(
         for (line in lines) {
             Row(Modifier.fillMaxWidth().heightIn(min = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (line.prompt) {
-                    BasicText(prompt, style = hzTextStyle(step, color = c.fgMuted, mono = true), maxLines = 1)
-                    if (cwd != null) BasicText(cwd, style = hzTextStyle(step, color = c.accentFg, mono = true), maxLines = 1)
+                    val promptStyle = hzTextStyle(step, color = c.fgMuted, mono = true)
+                    BasicText(prompt, Modifier.hzWebBaseline(promptStyle), style = promptStyle, maxLines = 1)
+                    if (cwd != null) {
+                        val cwdStyle = hzTextStyle(step, color = c.accentFg, mono = true)
+                        BasicText(cwd, Modifier.hzWebBaseline(cwdStyle), style = cwdStyle, maxLines = 1)
+                    }
                 }
                 if (line.text.isNotEmpty()) {
-                    BasicText(line.text, Modifier.weight(1f, fill = false), style = hzTextStyle(step, color = line.tone.color(c), mono = true))
+                    val style = hzTextStyle(step, color = line.tone.color(c), mono = true)
+                    BasicText(line.text, Modifier.weight(1f, fill = false).hzWebBaseline(style), style = style)
                 }
             }
         }

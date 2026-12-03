@@ -21,28 +21,45 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The desktop renderer's screenshots: the Basic Catalog fixture shared with the Swift tests (760 wide, 24 padding:
- * the web parity frame) and the A2UI spec's contact form (560 wide, 16 padding), dark and light, at 2x, to
- * `<hz.a2ui.shots>/<name>-<theme>.png`. No `error` may reach the agent.
+ * The desktop renderer's screenshots: every fixture shared with the Swift tests (760 wide, 24 padding: the web
+ * parity frame, `scripts/a2ui-parity.py` runtime `compose-desktop`) and the A2UI spec's contact form (560 wide, 16
+ * padding), dark and light, at 2x, to `<hz.a2ui.shots>/<name>-<theme>.png`. The scene is taller than any fixture;
+ * the parity run trims it to the content. No `error` may reach the agent.
  */
 class DesktopShotsTest {
     private val fixtures = File(System.getProperty("hz.a2ui.fixtures") ?: error("hz.a2ui.fixtures not set"))
     private val shots = File(System.getProperty("hz.a2ui.shots") ?: error("hz.a2ui.shots not set")).apply { mkdirs() }
 
-    @Test fun basicCatalogAll() {
-        val messages = A2uiJson.parse(fixtures.resolve("basic-catalog-all.json").readText()).asArray!!.toList()
-        shoot("basic-catalog-all", messages, width = 760, height = 900, padding = 24)
-    }
+    @Test fun approvalCard() = fixture("approval-card")
+
+    @Test fun basicCatalogAll() = fixture("basic-catalog-all")
+
+    @Test fun blueprint() = fixture("blueprint")
+
+    @Test fun diffReview() = fixture("diff-review")
+
+    @Test fun question() = fixture("question")
+
+    @Test fun reviewFinding() = fixture("review-finding")
+
+    @Test fun runSummary() = fixture("run-summary")
+
+    @Test fun settingsForm() = fixture("settings-form")
 
     @Test fun contactForm() {
         val file = File("src/commonTest/a2ui-spec/specification/v1_0/test/cases/contact_form_example.jsonl")
         val lines = file.readLines().filter { it.isNotBlank() }
         // The last line deletes the surface.
         val messages = lines.dropLast(1).map(A2uiJson::parse)
-        shoot("contact-form", messages, width = 560, height = 640, padding = 16)
+        shoot("contact-form", messages, width = 560, padding = 16)
     }
 
-    private fun shoot(name: String, messages: List<JsonElement>, width: Int, height: Int, padding: Int) {
+    private fun fixture(name: String) {
+        val messages = A2uiJson.parse(fixtures.resolve("$name.json").readText()).asArray!!.toList()
+        shoot(name, messages, width = 760, padding = 24)
+    }
+
+    private fun shoot(name: String, messages: List<JsonElement>, width: Int, padding: Int, height: Int = 1400) {
         val sent = mutableListOf<A2uiOutbound>()
         val session = A2uiSession(onSend = { sent += it })
         messages.forEach { session.process(it) }

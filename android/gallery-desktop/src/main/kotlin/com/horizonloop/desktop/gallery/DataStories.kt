@@ -18,6 +18,8 @@ import com.horizonloop.desktop.HzColumn
 import com.horizonloop.desktop.HzColumnAlign
 import com.horizonloop.desktop.HzDataGrid
 import com.horizonloop.desktop.HzSort
+import com.horizonloop.desktop.HzStatusPill
+import com.horizonloop.desktop.HzStatusPillStatus
 import com.horizonloop.desktop.HzText
 import com.horizonloop.desktop.HzTheme
 import com.horizonloop.desktop.HzTone
@@ -92,6 +94,18 @@ val dataStories: List<Story>
         Story("data-grid-empty", 576, 114) {
             Box(Modifier.fillMaxSize().background(HzTheme.colors.canvas).padding(8.dp)) {
                 HzDataGrid(emptyList(), RUN_COLUMNS, { it.id }, Modifier.width(560.dp), emptyText = "No test runs yet")
+            }
+        },
+        Story("status-pill", 1002, 50) {
+            Box(Modifier.fillMaxSize().background(HzTheme.colors.canvas).padding(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HzStatusPill(HzStatusPillStatus.Ok, label = "Synced")
+                    HzStatusPill(HzStatusPillStatus.Syncing, label = "Offline", detail = "4 queued")
+                    HzStatusPill(HzStatusPillStatus.Warning, label = "Slow network")
+                    HzStatusPill(HzStatusPillStatus.Error, label = "Sync error")
+                    HzStatusPill(HzStatusPillStatus.Ai, label = "Apollo", detail = "acting")
+                    HzStatusPill(HzStatusPillStatus.Idle, label = "Idle")
+                }
             }
         },
         Story("list", 1176, 248) {

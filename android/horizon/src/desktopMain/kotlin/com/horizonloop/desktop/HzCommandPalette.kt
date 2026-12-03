@@ -172,9 +172,11 @@ fun HzHighlightText(
         }
         if (at < text.length) append(text.substring(at))
     }
+    val style = hzTextStyle(step, color = color)
     BasicText(
         annotated,
-        modifier.drawBehind {
+        // The match underlines follow the glyphs.
+        modifier.hzWebBaseline(style).drawBehind {
             val l = layout ?: return@drawBehind
             val w = 2.dp.toPx()
             for (r in ranges) {
@@ -186,7 +188,7 @@ fun HzHighlightText(
                 drawRect(c.success, Offset(x0, y), Size(x1 - x0, w))
             }
         },
-        style = hzTextStyle(step, color = color),
+        style = style,
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
@@ -398,17 +400,18 @@ private fun PaletteOverlay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HzIcon(HzIcons.Search, size = 17.dp, color = c.fgSubtle)
+                val style = hzTextStyle(HzType.lg, color = c.fg)
                 BasicTextField(
                     state = query,
                     modifier = Modifier.weight(1f).testTag(HzCommandPaletteTags.Input).focusRequester(focus).semantics { contentDescription = "Search" },
-                    textStyle = hzTextStyle(HzType.lg, color = c.fg),
+                    textStyle = style,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     interactionSource = source,
                     cursorBrush = SolidColor(c.fg),
                     decorator = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
                             if (q.isEmpty()) HzText(placeholder, step = HzType.lg, color = c.fgSubtle, maxLines = 1)
-                            inner()
+                            HzSingleLineInput(style, inner)
                         }
                     },
                 )

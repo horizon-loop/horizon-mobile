@@ -7,9 +7,23 @@ with no renderer library underneath. API and the contract for component views: [
 
 ## Install
 
+Android app or desktop JVM app (Compose Multiplatform for desktop):
+
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:<version>")   // from 0.4.0
+    implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")
+}
+```
+
+Kotlin Multiplatform app (Android, desktop JVM, iOS through Compose Multiplatform): the one coordinate in commonMain.
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")
+        }
+    }
 }
 ```
 
@@ -40,16 +54,18 @@ HzTheme {
 
 ## What is drawn
 
+All 67 components are drawn on every platform:
+
 | | Basic Catalog (18) | HorizonUI catalog (49) |
 |---|---|---|
 | Android, iOS (Horizon Mobile) | yes | yes |
-| Desktop (Horizon Desktop) | yes | not yet: "Unsupported component X" |
+| Desktop (Horizon Desktop) | yes | yes |
 
 - `Image` loads `http(s)`, `data:` and `file:` URLs with a small memory cache (no image library). Android apps that
   load remote images need the `INTERNET` permission.
 - `DateTimeInput` shows the locale's short form (the system locale) and writes ISO 8601.
 
-### Desktop gaps
+## Gaps
 
 Props Horizon Desktop has no equivalent for, and what is drawn instead:
 
@@ -58,13 +74,10 @@ Props Horizon Desktop has no equivalent for, and what is drawn instead:
 | Sparkline | `animate` | ignored: nothing animates on mount |
 | DataGrid | `stickyHeader` | ignored: the HzDataGrid header always stays above the scrolling rows |
 | Tree | `onActivate` | fires on double click or Enter (HzTree's activation); a single click selects |
-| Stat | `icon` | drawn only when HzIcons has the name (HzStat takes an `HzIcon`) |
+| Stat | `icon` | drawn from the shared icon table (`A2uiIcons`), as every icon prop is; `accountCircle` there is a user in a circle where the web draws a plain user |
+| ProgressBar | `tone: "ai"` | a solid AI colour where the web draws a gradient |
 | Accordion, ErrorCard, Timeline, PropertyGrid, ProgressSteps, Stepper, Banner, EmptyState | (layout) | no Horizon Desktop component: composed from desktop tokens (see `HorizonA2ui.substitutes`) |
-| CodeBlock | `showLineNumbers`, `wrap` | ignored: HzCodeBlock has no gutter and scrolls long lines sideways |
-| CodeBlock | `onApply`, `onInsert`, `applied` | small Insert / Apply (Applied) buttons under the block (HzCodeBlock's header holds only Copy) |
-| DiffReview | `view: "split"` | unified view only; hunk decisions composed around HzDiffReview's file-card look (HzDiffReview has no decisions) |
-| PlanChecklist | (layout) | no Horizon Desktop component: header, xs HzProgressBar and status-mark rows / capsules from desktop tokens |
-| Link, TextArea, NumberField, RadioGroup, TagInput, FileDrop, Tag, ResourceChip, AvatarStack, StatusPill | (layout) | no Horizon Desktop component: composed from desktop tokens and kit pieces (see `HorizonA2ui.substitutes`) |
+| Link, TextArea, NumberField, TagInput, FileDrop, Tag, ResourceChip, AvatarStack | (layout) | no Horizon Desktop component: composed from desktop tokens and kit pieces (see `HorizonA2ui.substitutes`) |
 | ButtonGroup | `children` | HzButtonGroup takes labelled buttons only: a group with any other child (an IconButton, a Row) draws the children in a row (attached: overlapping by 1px) |
 | TagInput | `suggestions` | small soft buttons under the well while the field is focused; no ArrowUp / ArrowDown navigation of the web's tray |
 | FileDrop | `accept` | the FileDialog filters by extension and probed MIME type; macOS's native dialog ignores AWT filters, so there any file can be picked (drops are not filtered, as on the web) |
@@ -74,13 +87,22 @@ Props Horizon Desktop has no equivalent for, and what is drawn instead:
 
 ```
 cd android && ./gradlew :horizon-a2ui:check
+./gradlew :horizon-a2ui:iosSimulatorArm64Test -Phz.iosSimulator=<udid>   # macOS with Xcode; `xcrun simctl list devices`
 ```
 
-- `commonTest` (run on desktop JVM and Android, compiled for iOS): the engine's unit tests and the conformance run:
+- `commonTest` (run on desktop JVM, Android and the iOS simulator): the engine's unit tests and the conformance run:
   the A2UI project's core suites, the Basic Catalog's examples, the specification's contact form, HorizonUI's
   fixtures (`tools/a2ui-suites.py` converts them; `--check` fails when stale).
 - `androidHostTest` (Robolectric): every fixture in `ios/Tests/HorizonA2UITests/Fixtures` (shared with the Swift
   tests) drawn dark and light to `android/build/a2ui-shots/<fixture>-<theme>.png`, inputs writing the data model,
   item actions carrying their metadata.
-- `desktopTest`: basic-catalog-all and the contact form drawn offscreen at 2x to
+- `iosTest` (`IosShotsTest`, Compose for iOS on the simulator `-Phz.iosSimulator` names): approval-card,
+  basic-catalog-all, blueprint, diff-review, question, review-finding, run-summary and settings-form drawn dark and
+  light at 2x (390pt wide) to `android/build/a2ui-shots-ios/<fixture>-<theme>.png`; `HORIZON_LOCALE` reaches the
+  simulator process.
+- `desktopTest`: the views' behaviour, and (`DesktopShotsTest`) approval-card, basic-catalog-all, blueprint,
+  diff-review, question, review-finding, run-summary, settings-form (760 wide, 24 padding) and the specification's
+  contact form (560 wide, 16 padding) drawn offscreen dark and light at 2x to
   `android/build/a2ui-shots-desktop/<name>-<theme>.png`.
+- `scripts/a2ui-parity.py` in horizon-ui scores these against the web renderer (runtimes `android`,
+  `compose-desktop`, `ios-compose`).

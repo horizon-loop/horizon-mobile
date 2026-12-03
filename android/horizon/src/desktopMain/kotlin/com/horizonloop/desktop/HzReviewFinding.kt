@@ -202,17 +202,21 @@ private fun CodeBody(label: String, narrow: Boolean, rows: @Composable (HzTextSt
     }
 }
 
-/** Code text: JetBrains Mono on [step] in [color], the line box centred as the other text. */
+/** Code text: JetBrains Mono on [step] in [color]; draw it with [hzWebBaseline] as the other text. */
 @Composable
 private fun codeStyle(step: HzTextStep, color: Color = HzTheme.colors.fg, align: TextAlign = TextAlign.Unspecified) =
     hzTextStyle(step, color = color, mono = true, align = align)
 
-/** A line number cell: right-aligned 11 mono `fg-subtle`, tabular. */
+/**
+ * A line number cell: right-aligned `xs` mono `fg-subtle`, tabular, on xs's own 14 line box at the top of the code
+ * row (web `NUM`: `text-hz-xs` sets the line height too), so it sits above the code's baseline as on the web.
+ */
 @Composable
-private fun Num(n: Int?, width: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp, step: HzTextStep) {
+private fun Num(n: Int?, width: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp) {
+    val style = codeStyle(HzType.xs, HzTheme.colors.fgSubtle, TextAlign.End).copy(fontFeatureSettings = "tnum")
     BasicText(
-        n?.toString() ?: "", Modifier.width(width).padding(end = end),
-        style = codeStyle(HzTextStep(11.sp, step.lineHeight), HzTheme.colors.fgSubtle, TextAlign.End).copy(fontFeatureSettings = "tnum"),
+        n?.toString() ?: "", Modifier.width(width).padding(end = end).hzWebBaseline(style),
+        style = style,
         maxLines = 1, softWrap = false,
     )
 }
@@ -239,7 +243,8 @@ private fun tokens(line: HzCodeLine, strike: Boolean = false): AnnotatedString {
 
 @Composable
 private fun CodeText(text: AnnotatedString, step: HzTextStep) {
-    BasicText(text, Modifier.padding(end = 12.dp), style = codeStyle(step), maxLines = 1, softWrap = false)
+    val style = codeStyle(step)
+    BasicText(text, Modifier.padding(end = 12.dp).hzWebBaseline(style), style = style, maxLines = 1, softWrap = false)
 }
 
 @Composable
@@ -252,9 +257,12 @@ private fun Excerpt(finding: HzFinding, narrow: Boolean) {
     val last = start + lines.size - 1
     CodeFrame(HzReviewFindingTags.Excerpt, head = {
         HzIcon(HzIcons.FileCode, size = 14.dp, color = c.fgMuted)
-        HzText(finding.baseName, Modifier.weight(1f, fill = false), HzType.sm, c.fg, HzType.medium, maxLines = 1)
-        if (lang != HzCodeLanguage.Plain) HzCaps(finding.baseName.substringAfterLast('.'))
-        Spacer(Modifier.weight(1f))
+        // The name (and its language) take what the range label leaves; a long name truncates, a short one leaves the
+        // range at the right edge.
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            HzText(finding.baseName, Modifier.weight(1f, fill = false), HzType.sm, c.fg, HzType.medium, maxLines = 1)
+            if (lang != HzCodeLanguage.Plain) HzCaps(finding.baseName.substringAfterLast('.'))
+        }
         HzText("lines $start–$last", step = HzType.xs, color = c.fgSubtle, maxLines = 1)
     }) {
         CodeBody("${finding.baseName}, lines $start to $last", narrow) { step ->
@@ -263,7 +271,7 @@ private fun Excerpt(finding: HzFinding, narrow: Boolean) {
                 val n = start + i
                 val flagged = n in finding.line..end
                 Row(Modifier.fillMaxWidth().then(if (flagged) Modifier.background(tint) else Modifier)) {
-                    Num(n, if (narrow) 30.dp else 40.dp, if (narrow) 8.dp else 12.dp, step)
+                    Num(n, if (narrow) 30.dp else 40.dp, if (narrow) 8.dp else 12.dp)
                     CodeText(tokens(l), step)
                 }
             }
@@ -314,8 +322,8 @@ private fun Fix(finding: HzFinding, narrow: Boolean) {
                         },
                     ),
                 ) {
-                    Num(r.oldNo, numW, 8.dp, step)
-                    Num(r.newNo, numW, 8.dp, step)
+                    Num(r.oldNo, numW, 8.dp)
+                    Num(r.newNo, numW, 8.dp)
                     HzText(
                         when (r.sign) { '+' -> "+"; '-' -> "−"; else -> "" }, Modifier.width(16.dp), step,
                         if (r.sign == '+') c.successFg else c.dangerFg, mono = true, align = TextAlign.Center, maxLines = 1,
@@ -338,8 +346,9 @@ private fun RowScope.Settled(finding: HzFinding, status: HzFindingStatus, narrow
         if (status == HzFindingStatus.Dismissed) c.fgSubtle else c.success,
     )
     val struck = @Composable { m: Modifier ->
+        val style = hzTextStyle(HzType.sm, color = c.fgMuted).copy(textDecoration = TextDecoration.LineThrough)
         BasicText(
-            finding.title, m, style = hzTextStyle(HzType.sm, color = c.fgMuted).copy(textDecoration = TextDecoration.LineThrough),
+            finding.title, m.hzWebBaseline(style), style = style,
             maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }

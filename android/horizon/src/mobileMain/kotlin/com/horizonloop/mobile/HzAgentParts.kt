@@ -127,10 +127,13 @@ internal fun AgentText(
     color: Color = HzTheme.colors.fg,
     plain: Boolean = false,
 ) {
+    val codeSize = if (plain) style.fontSize else 12.sp
+    val (lineStyle, glyphs) = style.hzMixedSizes(codeSize != style.fontSize)
     HzInlineText(
-        text, style.copy(color = color),
-        SpanStyle(fontFamily = GeistMono, fontSize = if (plain) style.fontSize else 12.sp),
+        text, lineStyle.copy(color = color),
+        SpanStyle(fontFamily = GeistMono, fontSize = codeSize),
         modifier, chip = if (plain) null else HzTheme.colors.press, radius = 6.dp, chipHeight = 17.dp,
+        glyphs = glyphs,
     )
 }
 

@@ -76,7 +76,7 @@ enum class GalleryPage(
     Toolbar("page-toolbar", "Toolbar, Key", "Actions", { toolbarStories }),
     Groups("page-groups", "Split, group, toggle, segmented", "Actions", { groupStories }),
     Fields("page-fields", "TextField, Select", "Inputs", { fieldStories }),
-    Choice("page-choice", "Checkbox, Switch, Slider", "Inputs", { choiceStories }),
+    Choice("page-choice", "Checkbox, Radio, Switch, Slider", "Inputs", { choiceStories }),
     Menus("page-menus", "Menu, ContextMenu, Tooltip", "Overlays", { menuStories }),
     Overlays("page-overlays", "Popover, Dialog", "Overlays", { overlayStories }),
     Tabs("page-tabs", "Tabs", "Navigation", { tabsStories }),
@@ -84,7 +84,7 @@ enum class GalleryPage(
     Tree("page-tree", "Tree", "Navigation", { treeStories }),
     Shell("page-shell", "App frame, title bar, docks", "Shell", { shellStories }),
     Data("page-data", "DataGrid, TrackList", "Data", { dataStories }),
-    Ai("page-ai", "Chat, composer, tools, approval", "AI", { aiStories }),
+    Ai("page-ai", "Chat, composer, tools, code, diff review, approval", "AI", { aiStories + codeStories }),
     Agent("page-agent", "Blueprint, question, review, decision", "AI", { agentStories }),
     Screens("page-screens", "IDE, dashboard, settings", "Screens", { screenStories }),
 }

@@ -71,9 +71,9 @@ import com.horizonloop.desktop.HzFormField
 import com.horizonloop.desktop.HzIcon
 import com.horizonloop.desktop.HzIcons
 import com.horizonloop.desktop.HzMarkdown
+import com.horizonloop.desktop.HzRadioGroup
+import com.horizonloop.desktop.HzRadioOption
 import com.horizonloop.desktop.HzSearchField
-import com.horizonloop.desktop.HzSelect
-import com.horizonloop.desktop.HzSelectOption
 import com.horizonloop.desktop.HzSize
 import com.horizonloop.desktop.HzSlider
 import com.horizonloop.desktop.HzSliderTone
@@ -87,14 +87,13 @@ import com.horizonloop.desktop.HzTextField
 import com.horizonloop.desktop.HzTheme
 import com.horizonloop.desktop.HzToggleButton
 import com.horizonloop.desktop.HzType
+import com.horizonloop.desktop.hzWebBaseline
 import com.horizonloop.desktop.HzValidation
 import com.horizonloop.desktop.LocalHzContentColor
 import com.horizonloop.desktop.hzDepth
 import com.horizonloop.desktop.hzOpacity
 import com.horizonloop.desktop.tokens.HzDesktopTokens as T
 import com.horizonloop.desktop.tokens.HzShadowLayer
-import kotlin.math.abs
-import kotlin.math.roundToLong
 
 // The 18 A2UI Basic Catalog components drawn with Horizon Desktop, mapped as the web renderer (views.tsx) maps them
 // onto the web library the desktop kit follows, with the HorizonUI catalog's extra props on the basic components.
@@ -132,7 +131,6 @@ internal object DesktopBasic {
         "Video" to "an HzCard row with the poster, the file name and an Open button (no JVM video player)",
         "AudioPlayer" to "an HzCard row with the description and an Open button (no JVM audio player)",
         "Modal" to "HzDialog opened by its trigger's action",
-        "ChoicePicker" to "HzSelect (one of many; no RadioGroup yet), HzCheckbox list (many), HzToggleButton chips",
         "TextField" to "HzTextField; longText and obscured draw the hz-field well around a multi-line / secure input",
         "DateTimeInput" to "HzTextField with the locale's short date/time form and a calendar or clock glyph (no date picker)",
         "Divider" to "a 1px line-token rule (no Horizon Desktop divider)",
@@ -544,7 +542,8 @@ private fun A2uiComponentScope.TextFieldView(p: HzProps, m: Modifier) {
         when (variant) {
             "longText" -> {
                 val source = remember { MutableInteractionSource() }
-                FieldWell(source, error != null, enabled, Modifier.fillMaxWidth().heightIn(min = 80.dp)) {
+                // The web TextArea: 3 rows of 20 (md) in the well's 8 + 8, 76 high.
+                FieldWell(source, error != null, enabled, Modifier.fillMaxWidth()) {
                     TextInput(text, source, placeholder, enabled, mono, secure = false)
                 }
             }
@@ -584,7 +583,7 @@ private fun TextInput(
     val decorator: @Composable (@Composable () -> Unit) -> Unit = { inner ->
         Box {
             if (text.text.isEmpty() && placeholder != null) HzText(placeholder, step = HzType.md, color = c.fgSubtle, mono = mono)
-            inner()
+            Box(Modifier.hzWebBaseline(style)) { inner() }
         }
     }
     if (secure) {
@@ -640,13 +639,11 @@ private fun A2uiComponentScope.ChoicePickerView(p: HzProps, m: Modifier) {
                     }
                 }
                 multiple -> options.forEach { (v, l) -> HzCheckbox(v in value, { toggle(v, it) }, label = l, enabled = enabled) }
-                else -> HzSelect(
-                    options.map { (v, l) -> HzSelectOption(v, l) },
+                else -> HzRadioGroup(
+                    options.map { (v, l) -> HzRadioOption(v, l) },
                     value.firstOrNull(),
                     { toggle(it, true) },
-                    Modifier.fillMaxWidth(),
                     enabled = enabled,
-                    validation = if (p.error() != null) HzValidation.Error else null,
                     contentDescription = label,
                 )
             }
@@ -660,7 +657,6 @@ private fun A2uiComponentScope.SliderView(p: HzProps, m: Modifier) {
     val max = p.number("max") ?: 100.0
     val steps = p.number("steps")?.takeIf { it > 0 }
     val step = if (steps != null) (max - min) / steps else if (max - min > 10) 1.0 else (max - min) / 100
-    val whole = abs(step - step.roundToLong()) < 1e-9 && abs(min - min.roundToLong()) < 1e-9
     val label = p.string("label")
     Field(label, p, m.fillMaxWidth()) {
         HzSlider(
@@ -671,7 +667,6 @@ private fun A2uiComponentScope.SliderView(p: HzProps, m: Modifier) {
             max = max.toFloat(),
             step = step.toFloat(),
             showValue = p.bool("showValue") ?: true,
-            format = { v -> if (whole) v.toDouble().roundToLong().toString() else com.horizonloop.desktop.hzSliderFormat(v) },
             marks = p.list("marks").mapNotNull { (it as? Number)?.toFloat() },
             enabled = !p.flag("disabled"),
             tone = if (p.string("tone") == "ai") HzSliderTone.Ai else HzSliderTone.Accent,

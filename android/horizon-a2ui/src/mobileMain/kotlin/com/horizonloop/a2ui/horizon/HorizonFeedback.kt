@@ -332,17 +332,17 @@ internal fun ErrorCard(p: HzProps, modifier: Modifier) {
 }
 
 /**
- * `Accordion`: rows with a chevron that open their content below (card: a row group; plain: hairlines only);
- * `single` keeps one open. Open sections write back to a bound `value`.
+ * `Accordion`: rows with a chevron that open their content below (plain, the default: hairlines only; card: a row
+ * group). As the web (`defaultValue={p.value}`), `value` names the sections open at first; opening and closing is view
+ * state and is not written back. `type` multiple (default) or single (one open at a time).
  */
 @Composable
 internal fun A2uiComponentScope.Accordion(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
     val items = p.list("items").jsons()
-    val plain = p.string("variant") == "plain"
-    val multiple = p.string("type") == "multiple"
-    val current = p.stringList("value").orEmpty()
-    val set = p.writer("value")
+    val plain = p.string("variant") != "card"
+    val single = p.string("type") == "single"
+    var current by remember { mutableStateOf(p.stringList("value").orEmpty()) }
     val sections: @Composable () -> Unit = {
         items.forEachIndexed { index, item ->
             val value = item.str("value") ?: "$index"
@@ -356,7 +356,7 @@ internal fun A2uiComponentScope.Accordion(p: HzProps, modifier: Modifier) {
                     chevron = true,
                     chevronIcon = if (isOpen) HzIcons.ChevronDown else HzIcons.ChevronRight,
                     onClick = {
-                        set(if (isOpen) current - value else if (multiple) current + value else listOf(value))
+                        current = if (isOpen) current - value else if (single) listOf(value) else current + value
                     },
                 )
                 val content = item.str("content")
@@ -373,7 +373,8 @@ internal fun A2uiComponentScope.Accordion(p: HzProps, modifier: Modifier) {
 
 /**
  * `Stepper`: numbered step dots joined by connectors, the current step's title and child, then Back and Next
- * (Finish on the last step, firing `onFinish`). The current index writes back to a bound `current`.
+ * (Finish on the last step: always shown, firing `onFinish` when given, as the web's). The current index writes back
+ * to a bound `current`.
  */
 @Composable
 internal fun A2uiComponentScope.Stepper(p: HzProps, modifier: Modifier) {

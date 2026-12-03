@@ -1,6 +1,7 @@
 package com.horizonloop.a2ui
 
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -128,7 +129,9 @@ class DesktopDataTest {
         assertEquals(listOf("a", "b"), data("sel")!!.jsonArray.map { it.jsonPrimitive.content })
     }
 
-    @Test fun accordionWritesOpenSections() = run(
+    // As the web (`defaultValue={p.value}`): `value` opens items at first, opening more is view state, nothing is
+    // written back; `type` is multiple by default.
+    @Test fun accordionOpensItsValueAndKeepsTheRest() = run(
         """[{"id":"root","component":"Accordion","value":{"@path":"/open"},"items":[
               {"value":"a","title":"First","content":"ca"},{"value":"b","title":"Second","content":"cb"}]},
             {"id":"ca","component":"Text","text":"Alpha body"},{"id":"cb","component":"Text","text":"Beta body"}]""",
@@ -137,7 +140,19 @@ class DesktopDataTest {
         test.onNodeWithText("Alpha body").assertExists()
         test.onNodeWithText("Second").performClick()
         test.waitForIdle()
-        assertEquals(listOf("b"), data("open")!!.jsonArray.map { it.jsonPrimitive.content })
+        test.onNodeWithText("Alpha body").assertExists()
+        test.onNodeWithText("Beta body").assertExists()
+        assertEquals(listOf("a"), data("open")!!.jsonArray.map { it.jsonPrimitive.content })
+    }
+
+    @Test fun singleAccordionClosesTheOtherItem() = run(
+        """[{"id":"root","component":"Accordion","type":"single","value":["a"],"items":[
+              {"value":"a","title":"First","content":"ca"},{"value":"b","title":"Second","content":"cb"}]},
+            {"id":"ca","component":"Text","text":"Alpha body"},{"id":"cb","component":"Text","text":"Beta body"}]""",
+    ) {
+        test.onNodeWithText("Second").performClick()
+        test.waitForIdle()
+        test.onNodeWithText("Alpha body").assertDoesNotExist()
         test.onNodeWithText("Beta body").assertExists()
     }
 
@@ -155,5 +170,16 @@ class DesktopDataTest {
         test.onNode(hasText("Finish")).performClick()
         test.waitForIdle()
         event("finish")
+    }
+
+    // The web draws Finish with no handler when there is no onFinish: enabled, and a click sends nothing.
+    @Test fun stepperFinishWithoutOnFinishSendsNothing() = run(
+        """[{"id":"root","component":"Stepper","current":1,"children":["one","two"],
+             "steps":[{"id":"s1","label":"Account"},{"id":"s2","label":"Confirm"}]},
+            {"id":"one","component":"Text","text":"Step one body"},{"id":"two","component":"Text","text":"Step two body"}]""",
+    ) {
+        test.onNode(hasText("Finish")).assertIsEnabled().performClick()
+        test.waitForIdle()
+        assertEquals(emptyList<JsonObject>(), events)
     }
 }

@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.horizonloop.a2ui.HzProps
@@ -386,7 +385,7 @@ private fun PendingPrompt(p: HzProps, action: Json, assistant: String, decide: (
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         NamedIcon("File", size = 14.dp, tint = c.muted)
-                        HzText(file, style = mono(12, 16, 500), color = c.muted, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                        MiddleEllipsisText(file, style = mono(12, 16, 500), color = c.muted)
                     }
                 }
             }

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.horizonloop.desktop.tokens.HzDesktopTokens
+import com.horizonloop.desktop.tokens.HzShadowLayer
 import kotlinx.coroutines.launch
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -228,9 +228,11 @@ fun HzThoughtTrace(
                     }
                 }
                 HzThoughtVariant.Reasoning -> Box(Modifier.padding(start = 6.dp)) {
+                    val style = hzTextStyle(HzType.md, color = c.fgMuted).copy(fontStyle = FontStyle.Italic)
                     BasicText(
                         thought.reasoning,
-                        style = hzTextStyle(HzType.md, color = c.fgMuted).copy(fontStyle = FontStyle.Italic),
+                        Modifier.hzWebBaseline(style),
+                        style = style,
                         maxLines = if (isCollapsed) 4 else Int.MAX_VALUE,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
@@ -290,6 +292,7 @@ private fun HzCodeBlockBare(code: String) {
     val c = HzTheme.colors
     val lines = remember(code) { hzHighlight(code, HzCodeLanguage.Kotlin) }
     Column(Modifier.fillMaxWidth().background(c.inset, RoundedCornerShape(HzDesktopTokens.Radius.card)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        val style = hzCodeLineStyle(c.fg)
         for (l in lines) {
             BasicText(
                 androidx.compose.ui.text.buildAnnotatedString {
@@ -299,7 +302,8 @@ private fun HzCodeBlockBare(code: String) {
                         pop()
                     }
                 },
-                style = hzTextStyle(com.horizonloop.desktop.tokens.HzTextStep(HzType.sm.size, 20.sp), color = c.fg, mono = true),
+                Modifier.hzWebBaseline(style),
+                style = style,
                 softWrap = false,
             )
         }
@@ -359,14 +363,20 @@ data class HzChatMessageData(
     val error: String? = null,
 )
 
-/** Web `InlineAlert`: a tone tint with a 1px tone ring at 25%, card radius, 12 padding, a 16 icon 10 before the text. */
+/**
+ * Web `InlineAlert`: a tone tint with a 1px tone ring at 25% (`ring-1`: outside the box), card radius, 12 padding, a
+ * 16 icon 10 before the text.
+ */
 @Composable
 fun HzInlineAlert(tone: HzTone, title: String?, modifier: Modifier = Modifier, icon: HzIcon? = null, content: @Composable ColumnScope.() -> Unit = {}) {
     val c = HzTheme.colors
     val shape = RoundedCornerShape(HzDesktopTokens.Radius.card)
     val ring = if (tone == HzTone.Neutral) c.line else tone.hue(c).copy(alpha = 0.25f)
     Row(
-        modifier.fillMaxWidth().background(tone.softTint(c), shape).border(1.dp, ring, shape).padding(12.dp),
+        modifier
+            .fillMaxWidth()
+            .hzDepth(listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, ring, inset = false)), shape, tone.softTint(c))
+            .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         val fg = tone.onTint(c)

@@ -16,6 +16,11 @@ listed in its manifest.json, 2x; see docs/desktop/README.md), scored the same wa
 (stories <= 3%, screens <= 5%) and, when the native shot's size differs from the reference, both sizes: shoot each
 story at the manifest's CSS size.
 
+Any reference directory: python3 tools/compare.py <native-dir> --ref <dir> [--out <dir>]
+Pairs `<native-dir>/<name>.png` with each same-named `<dir>/<name>.png` (for example a renderer against an earlier
+revision's shots of the same harness), scored the same way against the phone screens' 5%; when the sizes differ the
+native shot is resized to the reference and the line shows both sizes.
+
 Scores are a guide, not a gate: fonts hint differently per platform (2-6% is anti-aliasing and text metrics);
 a score above ~12% usually means a real layout or colour difference. Always open the sheet.
 """
@@ -89,6 +94,19 @@ def desktop(native_dir, out):
     print(f"{over} over target (stories {TARGET['story']:.0%}, screens {TARGET['screen']:.0%})")
 
 
+def reference(ref_dir, native_dir, out):
+    over, target = 0, TARGET["screen"]
+    for stem, s, size in compare(sorted(ref_dir.glob("*.png")), native_dir, out):
+        if s is None:
+            print(f"missing         {stem}")
+            continue
+        ref_size = Image.open(ref_dir / f"{stem}.png").size
+        note = "" if size == ref_size else f"  (native {size[0]}x{size[1]}, reference {ref_size[0]}x{ref_size[1]})"
+        over += s > target
+        print(f"{s * 100:6.2f}% {'over' if s > target else 'ok  '}  {stem}{note}")
+    print(f"{over} over target ({target:.0%})")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -96,11 +114,15 @@ def main():
     parser.add_argument("native_dir", type=Path, help="directory of native shots (<screen>-<theme>.png, desktop: <story-id>-<theme>.png)")
     parser.add_argument("--out", type=Path, help="write reference | native | diff sheets here")
     parser.add_argument("--desktop", action="store_true", help="score against the desktop web references (docs/desktop/reference/manifest.json)")
+    parser.add_argument("--ref", type=Path, help="score against the same-named shots in this directory instead")
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
     if args.desktop:
         desktop(args.native_dir, args.out)
+        return
+    if args.ref:
+        reference(args.ref, args.native_dir, args.out)
         return
     over = 0
     for name, s, _ in compare(sorted(REF.glob("*.png")), args.native_dir, args.out):

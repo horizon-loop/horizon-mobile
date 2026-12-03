@@ -64,6 +64,19 @@ import com.horizonloop.core.initial
 import com.horizonloop.desktop.tokens.HzDesktopTokens
 import com.horizonloop.desktop.tokens.HzShadowLayer
 import com.horizonloop.desktop.tokens.HzTextStep
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import com.horizonloop.core.hzInlineCode
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.wrapContentHeight
 
 // The pieces the agent components share (web `ai/thread.tsx` and the option rows of `ai/Question.tsx`): the card
 // look, hairlines, text with inline code, the thread, the reply well, the pick marks and the option rows.
@@ -95,23 +108,70 @@ internal fun HzAgentText(
     plain: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
 ) {
+    val style = hzTextStyle(HzTextStep(step.size, lineHeight), weight, color)
+    val code = hzTextStyle(HzTextStep(HzType.sm.size, lineHeight), color = color, mono = true)
+    val prose = hzBaselinePlan(false, style.fontSize, style.lineHeight)
+    val mono = hzBaselinePlan(true, code.fontSize, code.lineHeight)
+    if (plain || prose == null || mono == null) {
+        HzInlineText(
+            text, style, SpanStyle(fontFamily = HzDesktopFonts.jetBrainsMono, fontSize = if (plain) step.size else HzType.sm.size),
+            modifier.hzWebBaseline(style), maxLines = maxLines,
+        )
+        return
+    }
+    HzChipText(text, style, code, prose.compose, prose.compose - mono.compose, modifier, maxLines)
+}
+
+/**
+ * [text] in [style] with its `inline code` runs as chips: [code] (`sm` mono on the prose's line height) on a 17 high
+ * `hover-2` chip centred on the line, 4 each side (web `rounded-hz-chip bg-hz-hover-2 px-1`). Each chip is an inline
+ * placeholder from the line top to the baseline ([baseline] below it), so it never makes its line taller: a mono run
+ * among the prose would, as Compose fits each run's own ascent and descent into the line, where the web sets the code
+ * in its own shorter line box. The code is moved down by [drop] to sit on the prose's baseline; the chips move with
+ * the prose glyphs ([hzWebBaseline]).
+ */
+@Composable
+private fun HzChipText(text: String, style: TextStyle, code: TextStyle, baseline: Float, drop: Float, modifier: Modifier, maxLines: Int) {
     val c = HzTheme.colors
-    HzInlineText(
-        text,
-        hzTextStyle(step, weight, color).copy(lineHeight = lineHeight),
-        SpanStyle(fontFamily = HzDesktopFonts.jetBrainsMono, fontSize = if (plain) step.size else HzType.sm.size),
-        modifier,
-        chip = if (plain) null else c.hover2,
-        radius = HzDesktopTokens.Radius.chip,
-        chipHeight = 17.dp,
-        maxLines = maxLines,
+    val runs = remember(text) { hzInlineCode(text) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val inline = HashMap<String, InlineTextContent>()
+    val annotated = buildAnnotatedString {
+        runs.forEachIndexed { i, (run, isCode) ->
+            if (!isCode) {
+                append(run)
+                return@forEachIndexed
+            }
+            val id = "hz-code-$i"
+            val width = with(density) { (measurer.measure(run, code, softWrap = false, maxLines = 1).size.width + 8.dp.toPx()).toSp() }
+            inline[id] = InlineTextContent(Placeholder(width, baseline.sp, PlaceholderVerticalAlign.AboveBaseline)) {
+                val line = style.lineHeight.value
+                Box(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier.offset(y = ((line - 17f) / 2f).dp).fillMaxWidth().requiredHeight(17.dp)
+                            .background(c.hover2, RoundedCornerShape(HzDesktopTokens.Radius.chip)),
+                    )
+                    BasicText(
+                        run, Modifier.offset(4.dp, drop.dp).wrapContentHeight(Alignment.Top, unbounded = true),
+                        style = code, maxLines = 1, softWrap = false,
+                    )
+                }
+            }
+            appendInlineContent(id, run)
+        }
+    }
+    BasicText(
+        annotated, modifier.hzWebBaseline(style), style = style, inlineContent = inline,
+        maxLines = maxLines, softWrap = maxLines != 1, overflow = TextOverflow.Ellipsis,
     )
 }
 
 /** Text in the AI gradient (web `text-hz-ai`). */
 @Composable
 internal fun HzAiText(text: String, modifier: Modifier = Modifier, step: HzTextStep = HzType.sm, weight: FontWeight = HzType.medium) {
-    BasicText(text, modifier, style = hzTextStyle(step, weight).copy(brush = hzAiBrush()), maxLines = 1, softWrap = false)
+    val style = hzTextStyle(step, weight).copy(brush = hzAiBrush())
+    BasicText(text, modifier.hzWebBaseline(style), style = style, maxLines = 1, softWrap = false)
 }
 
 /** A thread avatar: 20 round, the author's initial on `hover-2`, or the AI gradient with a 12 sparkle. */
@@ -176,6 +236,7 @@ internal fun HzAgentField(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val style = hzTextStyle(HzType.base, color = c.fg)
         BasicTextField(
             state = state,
             modifier = Modifier
@@ -185,14 +246,14 @@ internal fun HzAgentField(
                 .hzCursor(if (enabled) HzCursor.Text else HzCursor.NotAllowed)
                 .semantics { contentDescription = label },
             enabled = enabled,
-            textStyle = hzTextStyle(HzType.base, color = c.fg),
+            textStyle = style,
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = source,
             cursorBrush = SolidColor(c.fg),
             decorator = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (state.text.isEmpty()) HzText(placeholder, step = HzType.base, color = c.fgSubtle, maxLines = 1)
-                    inner()
+                    HzSingleLineInput(style, inner)
                 }
             },
         )

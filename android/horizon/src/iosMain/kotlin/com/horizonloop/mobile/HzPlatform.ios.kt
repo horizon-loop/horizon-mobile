@@ -32,3 +32,5 @@ internal actual fun GraphicsLayerScope.hzSheetBackFeedback(progress: Float) {
 internal actual val hzPlatformTextStyle: PlatformTextStyle? = null
 
 internal actual val hzTextKeepsFontHeight: Boolean = false
+
+internal actual val hzLineBoxPerRun: Boolean = true

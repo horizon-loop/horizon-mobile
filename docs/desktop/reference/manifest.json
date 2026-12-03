@@ -358,6 +358,22 @@
         "dark": "checkbox-dark.png"
       }
     },
+    "radio-group": {
+      "component": "RadioGroup",
+      "wave": 1,
+      "section": "inputs-choice",
+      "frame": "specimen",
+      "specimen": "RadioGroup",
+      "css": {
+        "width": 392,
+        "height": 348
+      },
+      "background": "surface",
+      "files": {
+        "light": "radio-group-light.png",
+        "dark": "radio-group-dark.png"
+      }
+    },
     "switch": {
       "component": "Switch",
       "wave": 1,
@@ -934,6 +950,98 @@
         "dark": "tool-run-expanded-dark.png"
       }
     },
+    "plan-checklist": {
+      "component": "PlanChecklist",
+      "wave": 2,
+      "section": "ai-plan",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "list, default plan"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 226
+      },
+      "background": "surface",
+      "files": {
+        "light": "plan-checklist-light.png",
+        "dark": "plan-checklist-dark.png"
+      }
+    },
+    "plan-checklist-states": {
+      "component": "PlanChecklist",
+      "wave": 2,
+      "section": "ai-plan",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "list, every status"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 284
+      },
+      "background": "surface",
+      "files": {
+        "light": "plan-checklist-states-light.png",
+        "dark": "plan-checklist-states-dark.png"
+      }
+    },
+    "plan-checklist-capsules": {
+      "component": "PlanChecklist",
+      "wave": 2,
+      "section": "ai-plan",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "capsules, every status"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 117
+      },
+      "background": "surface",
+      "files": {
+        "light": "plan-checklist-capsules-light.png",
+        "dark": "plan-checklist-capsules-dark.png"
+      }
+    },
+    "status-pill": {
+      "component": "StatusPill",
+      "wave": 2,
+      "section": "data-badges",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "css": ".h-\\[34px\\]"
+      },
+      "pad": 8,
+      "css": {
+        "width": 1002,
+        "height": 50
+      },
+      "background": "canvas",
+      "files": {
+        "light": "status-pill-light.png",
+        "dark": "status-pill-dark.png"
+      }
+    },
     "permission-prompt": {
       "component": "PermissionPrompt",
       "wave": 2,
@@ -1001,6 +1109,144 @@
       "files": {
         "light": "model-picker-light.png",
         "dark": "model-picker-dark.png"
+      }
+    },
+    "code-block": {
+      "component": "CodeBlock",
+      "wave": 2,
+      "section": "ai-code",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "Apply and Insert, line numbers"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 168
+      },
+      "background": "surface",
+      "files": {
+        "light": "code-block-light.png",
+        "dark": "code-block-dark.png"
+      }
+    },
+    "code-block-diff": {
+      "component": "CodeBlock",
+      "wave": 2,
+      "section": "ai-code",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "diff variant"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 168
+      },
+      "background": "surface",
+      "files": {
+        "light": "code-block-diff-light.png",
+        "dark": "code-block-diff-dark.png"
+      }
+    },
+    "code-block-wrap": {
+      "component": "CodeBlock",
+      "wave": 2,
+      "section": "ai-code",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "wrapped lines"
+      },
+      "pad": 8,
+      "css": {
+        "width": 592,
+        "height": 108
+      },
+      "background": "surface",
+      "files": {
+        "light": "code-block-wrap-light.png",
+        "dark": "code-block-wrap-dark.png"
+      }
+    },
+    "diff-review": {
+      "component": "DiffReview",
+      "wave": 2,
+      "section": "ai-diff",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "unified"
+      },
+      "pad": 8,
+      "css": {
+        "width": 784,
+        "height": 982
+      },
+      "background": "surface",
+      "files": {
+        "light": "diff-review-light.png",
+        "dark": "diff-review-dark.png"
+      }
+    },
+    "diff-review-split": {
+      "component": "DiffReview",
+      "wave": 2,
+      "section": "ai-diff",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "split"
+      },
+      "pad": 8,
+      "css": {
+        "width": 784,
+        "height": 1102
+      },
+      "background": "surface",
+      "files": {
+        "light": "diff-review-split-light.png",
+        "dark": "diff-review-split-dark.png"
+      }
+    },
+    "diff-review-decided": {
+      "component": "DiffReview",
+      "wave": 2,
+      "section": "ai-diff",
+      "frame": "theme-block",
+      "specimen": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "pick": {
+        "caption": "controlled statuses"
+      },
+      "pad": 8,
+      "css": {
+        "width": 784,
+        "height": 266
+      },
+      "background": "surface",
+      "files": {
+        "light": "diff-review-decided-light.png",
+        "dark": "diff-review-decided-dark.png"
       }
     },
     "screen-ide": {

@@ -3,6 +3,8 @@ package com.horizonloop.a2ui.desktop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
@@ -38,7 +45,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.horizonloop.a2ui.A2uiComponentScope
-import com.horizonloop.a2ui.A2uiIcons
 import com.horizonloop.a2ui.A2uiView
 import com.horizonloop.a2ui.HzChild
 import com.horizonloop.a2ui.HzProps
@@ -117,8 +123,8 @@ internal object DesktopData {
         "ProgressSteps" to "numbered nodes and success-filled connectors composed from tokens (HzSpinner on the active step)",
         "EmptyState" to "a centred hover-2 icon tile, title, description and the actions",
         "ErrorCard" to "HzCard with a danger title, a collapsible stack trace well and small HzButtons",
-        "Accordion" to "disclosure rows (plain: hairlines; card: an HzCard group) composed from tokens",
-        "Stepper" to "ProgressSteps-style nodes, a hover-2 step panel and Back / Next / Finish HzButtons",
+        "Accordion" to "disclosure rows composed from tokens (plain: a hairline under each; card: an HzCard per item)",
+        "Stepper" to "ProgressSteps-style nodes, a hover-2 step panel and Back (ghost) / Next / Finish HzButtons",
     )
 }
 
@@ -159,30 +165,10 @@ private fun tone(name: String?): HzTone? = when (name) {
     else -> null
 }
 
-private val kitIcons = HashMap<String, HzIcon?>()
-
-/**
- * The Horizon Desktop icon of a HorizonUI icon name (the web `Icons` names, which `HzIcons` keeps), for the kit
- * composables that take an `HzIcon`; null when the kit has none.
- */
-private fun kitIcon(name: String?): HzIcon? {
-    if (name.isNullOrEmpty()) return null
-    return kitIcons.getOrPut(name) {
-        runCatching {
-            HzIcons::class.java.getMethod("get" + name.replaceFirstChar { it.uppercase() }).invoke(HzIcons) as? HzIcon
-        }.getOrNull()
-    }
-}
-
-/** A named icon: the kit's when it has it, else the A2UI icon table's; nothing when neither knows the name. */
+/** A named icon ([a2uiHzIcon]); nothing when the icon table does not know the name. */
 @Composable
 private fun NamedIcon(name: String?, size: Dp, color: Color = LocalHzContentColor.current, modifier: Modifier = Modifier) {
-    val kit = kitIcon(name)
-    if (kit != null) {
-        HzIcon(kit, modifier, size, color)
-    } else {
-        name?.let { A2uiIcons.named(it, 1.6f) }?.let { A2uiGlyph(it, size, modifier, color) }
-    }
+    a2uiHzIcon(name)?.let { HzIcon(it, modifier, size, color) }
 }
 
 private fun toneIcon(tone: HzTone): HzIcon = when (tone) {
@@ -225,7 +211,7 @@ private fun StatView(p: HzProps, modifier: Modifier) {
         unit = p.string("unit"),
         spark = floats(p.list("spark")),
         tone = tone(p.string("tone")),
-        icon = kitIcon(p.string("icon")),
+        icon = a2uiHzIcon(p.string("icon")),
     )
 }
 
@@ -280,11 +266,12 @@ private fun AlertText(title: String?, text: String?, fg: Color, modifier: Modifi
     }
 }
 
+/** InlineAlert: HzInlineAlert; the text in the alert's `base` size and tone colour, as the web's (`text-hz-base`). */
 @Composable
 private fun InlineAlertView(p: HzProps, modifier: Modifier) {
     val text = p.string("text")
-    HzInlineAlert(tone(p.string("tone")) ?: HzTone.Info, p.string("title"), modifier, icon = kitIcon(p.string("icon"))) {
-        text?.let { HzText(it, step = HzType.sm, color = if (p.string("title") == null) LocalHzContentColor.current else HzTheme.colors.fgMuted) }
+    HzInlineAlert(tone(p.string("tone")) ?: HzTone.Info, p.string("title"), modifier, icon = a2uiHzIcon(p.string("icon"))) {
+        text?.let { HzText(it, step = HzType.base, color = LocalHzContentColor.current) }
     }
 }
 
@@ -502,7 +489,7 @@ private fun treeNodes(items: List<Obj>): List<HzTreeNode> = items.map { n ->
         id = id,
         label = label,
         kind = fileKind(n.str("kind"), label, children.isNotEmpty()),
-        icon = kitIcon(n.str("icon")),
+        icon = a2uiHzIcon(n.str("icon")),
         children = children,
         status = treeStatuses[n.str("status")] ?: HzTreeStatus.None,
         meta = n.str("meta"),
@@ -701,52 +688,77 @@ private fun ProgressStepsView(p: HzProps, modifier: Modifier) {
     }
 }
 
+/**
+ * Accordion, as the web's (`overlays/Accordion.tsx`): `value` is the items open at first (the web's `defaultValue`;
+ * opening and closing is view state, never written back); `type` multiple (default) or single (at most one open);
+ * `variant` plain (default: rows with a hairline under each) or card (each item its own surface card, 8 apart). A
+ * row is 40 high (12 / 8 padding): icon (16, `fg-muted`), title (base medium, one line), meta (sm `fg-subtle`) and a
+ * chevron that turns over when open; hovered rows take `hover-2`. The content sits 12 in, 12 above the bottom, in
+ * `md` `fg-muted`.
+ */
 @Composable
 private fun A2uiComponentScope.AccordionView(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
     val items = p.list("items").objs()
-    val plain = p.string("variant") == "plain"
-    val multiple = p.string("type") == "multiple"
-    val current = p.stringList("value").orEmpty()
-    val set = p.writer("value")
-    val sections: @Composable () -> Unit = {
+    val card = p.string("variant") == "card"
+    val single = p.string("type") == "single"
+    var open by remember { mutableStateOf(p.stringList("value").orEmpty()) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (card) 8.dp else 0.dp)) {
         items.forEachIndexed { index, item ->
             val value = item.str("value") ?: "$index"
-            val isOpen = value in current
+            val isOpen = value in open
             val disabled = item.flag("disabled")
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
-            Column {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = HzTheme.sizes.listRow + 4.dp)
-                        .semantics { contentDescription = (item.str("title") ?: "") + if (isOpen) ", expanded" else ", collapsed" }
-                        .clickable(remember { MutableInteractionSource() }, null, enabled = !disabled, role = Role.Button) {
-                            set(if (isOpen) current - value else if (multiple) current + value else listOf(value))
+            val source = remember { MutableInteractionSource() }
+            val hovered by source.collectIsHoveredAsState()
+            val section: @Composable () -> Unit = {
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 40.dp)
+                            .background(if (hovered && !disabled) c.hover2 else Color.Transparent)
+                            .semantics { contentDescription = (item.str("title") ?: "") + if (isOpen) ", expanded" else ", collapsed" }
+                            .hoverable(source, enabled = !disabled)
+                            .clickable(source, null, enabled = !disabled, role = Role.Button) {
+                                open = if (isOpen) open - value else if (single) listOf(value) else open + value
+                            }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        item.str("icon")?.let { NamedIcon(it, 16.dp, c.fgMuted) }
+                        HzText(
+                            item.str("title") ?: "", Modifier.weight(1f), step = HzType.base, weight = HzType.medium,
+                            color = if (disabled) c.fgDisabled else c.fg, maxLines = 1,
+                        )
+                        item.str("meta")?.let { HzText(it, step = HzType.sm, color = c.fgSubtle, maxLines = 1) }
+                        HzIcon(HzIcons.ChevronDown, Modifier.rotate(if (isOpen) 180f else 0f), 16.dp, c.fgSubtle)
+                    }
+                    val content = item.str("content")
+                    if (isOpen && content != null) {
+                        CompositionLocalProvider(LocalHzContentColor provides c.fgMuted) {
+                            HzChild(content, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
                         }
-                        .padding(horizontal = if (plain) 0.dp else 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    item.str("icon")?.let { NamedIcon(it, 16.dp, c.fgMuted) }
-                    HzText(item.str("title") ?: "", Modifier.weight(1f), step = HzType.base, weight = HzType.medium, color = if (disabled) c.fgDisabled else c.fg)
-                    item.str("meta")?.let { HzText(it, step = HzType.sm, color = c.fgSubtle, maxLines = 1) }
-                    HzIcon(if (isOpen) HzIcons.ChevronDown else HzIcons.ChevronRight, size = 14.dp, color = c.fgSubtle)
+                    }
                 }
-                val content = item.str("content")
-                if (isOpen && content != null) {
-                    HzChild(content, Modifier.padding(start = if (plain) 0.dp else 12.dp, end = if (plain) 0.dp else 12.dp, bottom = 12.dp))
+            }
+            if (card) {
+                HzCard(Modifier.fillMaxWidth(), padding = HzCardPadding.None) { section() }
+            } else {
+                Box(Modifier.fillMaxWidth().drawBehind { drawRect(c.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }) {
+                    section()
                 }
             }
         }
     }
-    if (plain) {
-        Column(modifier.fillMaxWidth()) { sections() }
-    } else {
-        HzCard(modifier.fillMaxWidth(), padding = HzCardPadding.None) { sections() }
-    }
 }
 
+/**
+ * Stepper, as the web's (`overlays/Stepper.tsx`): the step nodes, the current step's child (else its description, else
+ * "Step n of m", `md` `fg-muted`) in a `hover-2` panel, then Back (ghost) and Next, or Finish on the last step: Finish
+ * is always there and fires `onFinish` when the agent gave one (the web's button with no handler otherwise). The
+ * current index writes back to a bound `current`.
+ */
 @Composable
 private fun A2uiComponentScope.StepperView(p: HzProps, modifier: Modifier) {
     val c = HzTheme.colors
@@ -757,28 +769,23 @@ private fun A2uiComponentScope.StepperView(p: HzProps, modifier: Modifier) {
     fun move(index: Int) {
         if (index in steps.indices) set(index.toDouble())
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         HorizontalSteps(steps, { i -> if (i < current) "done" else if (i == current) "current" else "pending" }, Modifier)
-        steps.getOrNull(current)?.let { step ->
-            Column(
-                Modifier.fillMaxWidth().background(c.hover2, RoundedCornerShape(T.Radius.card)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    HzCaps("Step ${current + 1} of ${steps.size}")
-                    HzText(step.str("label") ?: "", Modifier.semantics { heading() }, step = HzType.lg, weight = HzType.semibold, color = c.fg)
-                    step.str("description")?.let { HzText(it, step = HzType.sm, color = c.fgMuted) }
-                }
-                children.getOrNull(current)?.let { HzChild(it) }
+        Box(Modifier.fillMaxWidth().background(c.hover2, RoundedCornerShape(T.Radius.card)).padding(16.dp)) {
+            val child = children.getOrNull(current)
+            if (child != null) {
+                HzChild(child)
+            } else {
+                HzText(steps.getOrNull(current)?.str("description") ?: "Step ${current + 1} of ${steps.size}", step = HzType.md, color = c.fgMuted)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            HzButton("Back", onClick = { move(current - 1) }, enabled = current > 0)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HzButton("Back", onClick = { move(current - 1) }, variant = HzButtonVariant.Ghost, enabled = current > 0)
             Spacer(Modifier.weight(1f))
             if (current < steps.size - 1) {
                 HzButton("Next", onClick = { move(current + 1) }, variant = HzButtonVariant.Primary)
             } else {
-                HzButton("Finish", onClick = { p.perform("onFinish") }, variant = HzButtonVariant.Primary, enabled = p.hasAction("onFinish"))
+                HzButton("Finish", onClick = { p.perform("onFinish") }, variant = HzButtonVariant.Primary)
             }
         }
     }

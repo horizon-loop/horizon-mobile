@@ -232,6 +232,7 @@ fun HzPromptComposer(
             }
         }
     }
+    val style = hzTextStyle(HzType.md, color = c.fg)
     val input: @Composable (Modifier) -> Unit = { m ->
         BasicTextField(
             state = text,
@@ -258,14 +259,14 @@ fun HzPromptComposer(
                     false
                 },
             enabled = enabled,
-            textStyle = hzTextStyle(HzType.md, color = c.fg),
+            textStyle = style,
             lineLimits = TextFieldLineLimits.MultiLine(1, 10),
             interactionSource = source,
             cursorBrush = SolidColor(c.fg),
             decorator = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) HzText(placeholder, step = HzType.md, color = c.fgSubtle, maxLines = 1)
-                    inner()
+                    Box(Modifier.hzWebBaseline(style)) { inner() }
                 }
             },
         )

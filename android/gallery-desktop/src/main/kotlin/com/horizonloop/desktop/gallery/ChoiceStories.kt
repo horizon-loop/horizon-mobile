@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.horizonloop.desktop.HzCheckbox
 import com.horizonloop.desktop.HzControlState
+import com.horizonloop.desktop.HzOrientation
+import com.horizonloop.desktop.HzRadioGroup
+import com.horizonloop.desktop.HzRadioOption
 import com.horizonloop.desktop.HzSlider
 import com.horizonloop.desktop.HzSliderTone
 import com.horizonloop.desktop.HzSwitch
@@ -42,6 +45,19 @@ private fun Toggle(label: String, checked: Boolean = false, size: HzSwitchSize =
     HzSwitch(on, { on = it }, label = label, size = size, enabled = enabled)
 }
 
+/** A radio group owning its value (web `defaultValue`). */
+@Composable
+private fun Radios(
+    label: String,
+    options: List<HzRadioOption>,
+    value: String,
+    orientation: HzOrientation = HzOrientation.Vertical,
+    enabled: Boolean = true,
+) {
+    var current by remember { mutableStateOf(value) }
+    HzRadioGroup(options, current, { current = it }, orientation = orientation, enabled = enabled, contentDescription = label)
+}
+
 /** A slider owning its values (web `defaultValue`); the playground's demo value is 0.7 on 0..2. */
 @Composable
 private fun Slide(
@@ -64,7 +80,7 @@ private fun Slide(
     )
 }
 
-/** Stories: checkbox, switch, slider (`playground/src/sections/inputs.tsx`: Checks, Switches, Sliders). */
+/** Stories: checkbox, radio group, switch, slider (`playground/src/sections/inputs.tsx`: Checks, Radios, Switches, Sliders). */
 val choiceStories: List<Story>
     get() = listOf(
         Story("checkbox", 392, 348) {
@@ -78,6 +94,36 @@ val choiceStories: List<Story>
                     Check("Pressed", state = HzControlState.Pressed)
                     Check("Disabled", enabled = false)
                     Check("Disabled checked", checked = true, enabled = false)
+                }
+            }
+        },
+        Story("radio-group", 392, 348) {
+            SpecimenFrame("RadioGroup") {
+                Stack(16.dp) {
+                    Radios(
+                        "Merge strategy",
+                        listOf(
+                            HzRadioOption("merge", "Merge", "Keep every commit and add a merge commit"),
+                            HzRadioOption("rebase", "Rebase", "Replay commits on top of the target branch"),
+                            HzRadioOption("squash", "Squash and merge", "Combine all commits into one"),
+                        ),
+                        "merge",
+                    )
+                    Radios(
+                        "Layout",
+                        listOf(HzRadioOption("a", "Tabs"), HzRadioOption("b", "Split"), HzRadioOption("c", "Stacked", enabled = false)),
+                        "b", HzOrientation.Horizontal,
+                    )
+                    Radios(
+                        "States",
+                        listOf(
+                            HzRadioOption("a", "Focused", state = HzControlState.Focused),
+                            HzRadioOption("b", "Hover", state = HzControlState.Hover),
+                            HzRadioOption("c", "Pressed", state = HzControlState.Pressed),
+                        ),
+                        "a", HzOrientation.Horizontal,
+                    )
+                    Radios("Disabled", listOf(HzRadioOption("merge", "Merge"), HzRadioOption("rebase", "Rebase")), "merge", enabled = false)
                 }
             }
         },

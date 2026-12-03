@@ -57,6 +57,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
@@ -331,16 +332,18 @@ internal fun HzInlineText(
         1f
     }
     val textEnd = if (caret) text.length - 1 else text.length
+    val style = hzTextStyle(step, weight, color)
     BasicText(
         text,
-        modifier.then(
+        // Inline code (placeholders) and the stream decorations move with the prose glyphs.
+        modifier.hzWebBaseline(style).then(
             if (tail || caret) {
                 Modifier.hzStreamDecor({ layout }, textEnd, step.size, tail, if (caret) c.ai2.copy(alpha = c.ai2.alpha * blink) else null)
             } else {
                 Modifier
             },
         ),
-        style = hzTextStyle(step, weight, color),
+        style = style,
         inlineContent = inlineContent,
         onTextLayout = { layout = it },
     )
@@ -478,7 +481,8 @@ private fun HzMdTable(t: HzMdBlock.Table) {
 @Composable
 private fun BasicTextAligned(text: String, align: TextAlign) {
     val c = HzTheme.colors
-    BasicText(text, Modifier.fillMaxWidth(), style = hzTextStyle(HzType.base, color = c.fgMuted, align = align))
+    val style = hzTextStyle(HzType.base, color = c.fgMuted, align = align)
+    BasicText(text, Modifier.fillMaxWidth().hzWebBaseline(style), style = style)
 }
 
 /** Markdown fence names to [HzCodeLanguage] (web `toLanguage`). */
@@ -496,6 +500,10 @@ fun hzLanguageOf(lang: String): HzCodeLanguage = when (lang.lowercase()) {
     else -> HzCodeLanguage.Plain
 }
 
+/** Code lines (code blocks, diffs): `sm` JetBrains Mono on 20 lines. */
+internal fun hzCodeLineStyle(color: Color): TextStyle =
+    hzTextStyle(HzTextStep(HzType.sm.size, 20.sp), color = color, mono = true)
+
 /** Test tags of the code block. */
 object HzCodeBlockTags {
     const val Header = "hz-code-header"
@@ -508,12 +516,14 @@ internal fun hzCopyToClipboard(text: String): Boolean = runCatching {
 }.isSuccess
 
 /**
- * A fenced code surface (web `ai/CodeBlock.tsx`): card radius on `inset`, a 32 high `panel` header (12 left, 6 right)
- * with the file icon and [filename], the language in caps (`fg-subtle`, `fg-muted` without a file name) and a small
- * ghost Copy button (it copies [code] and reads "Copied" with a success check for 1.5 s, calling [onCopy]); then the
- * body: `sm` JetBrains Mono on 20 lines, 10 above and below, 12 either side, syntax-coloured, added and removed lines
- * of a [diff] tinted success and danger across the whole width. The body scrolls past [maxHeight] and sideways for
- * long lines.
+ * A fenced code surface (web `ai/CodeBlock.tsx`): card radius on `inset`, a 32 high `panel` header (12 left, 6 right,
+ * 8 apart) with the file icon and [filename], the language in caps (`fg-subtle`, `fg-muted` without a file name), then
+ * at the end the success Applied badge when [applied], a small ghost Copy button (it copies [code] and reads "Copied"
+ * with a success check for 1.5 s, calling [onCopy]), Insert (ghost) when [onInsert] is set and the AI Apply when
+ * [onApply] is set and not [applied]; then the body: `sm` JetBrains Mono on 20 lines, 10 above and below, 12 either
+ * side, syntax-coloured, added and removed lines of a [diff] tinted success and danger across the whole width.
+ * [showLineNumbers] puts a 36 gutter of 1-based numbers (`xs` subtle, tabular, right-aligned, 12 before the code) in
+ * front of each line. The body scrolls past [maxHeight]; long lines scroll sideways, or wrap with [wrap].
  */
 @Composable
 fun HzCodeBlock(
@@ -526,6 +536,11 @@ fun HzCodeBlock(
     maxHeight: Dp? = null,
     onCopy: (String) -> Unit = {},
     label: String? = null,
+    showLineNumbers: Boolean = false,
+    wrap: Boolean = false,
+    applied: Boolean = false,
+    onApply: (() -> Unit)? = null,
+    onInsert: (() -> Unit)? = null,
 ) {
     val c = HzTheme.colors
     val rows = remember(code, language, lines) { lines ?: hzHighlight(code, language) }
@@ -555,6 +570,7 @@ fun HzCodeBlock(
             }
             HzCaps(langName, Modifier.testTag(HzTags.Item), color = if (filename != null) c.fgSubtle else c.fgMuted)
             Spacer(Modifier.weight(1f))
+            if (applied) HzBadge("Applied", Modifier.testTag(HzTags.Item), tone = HzTone.Success, size = HzBadgeSize.Sm, icon = HzIcons.Check)
             HzButton(
                 if (copied > 0) "Copied" else "Copy",
                 onClick = {
@@ -567,6 +583,8 @@ fun HzCodeBlock(
                 leading = { if (copied > 0) HzIcon(HzIcons.Check, color = c.successFg) else HzIcon(HzIcons.Copy) },
                 contentDescription = "Copy code",
             )
+            if (onInsert != null) HzButton("Insert", onInsert, Modifier.testTag(HzTags.Item), variant = HzButtonVariant.Ghost, size = HzSize.Sm)
+            if (onApply != null && !applied) HzButton("Apply", onApply, Modifier.testTag(HzTags.Item), variant = HzButtonVariant.Ai, size = HzSize.Sm)
         }
         BoxWithConstraints(
             Modifier.testTag(HzCodeBlockTags.Body).fillMaxWidth()
@@ -576,9 +594,12 @@ fun HzCodeBlock(
             val view = maxWidth
             // The body scrolls only past its max height (inside a scrolling thread it simply grows).
             Column((if (maxHeight != null) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(vertical = 10.dp)) {
-                Column(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = view).width(IntrinsicSize.Max)) {
-                    val step = HzTextStep(HzType.sm.size, 20.sp)
-                    for (line in rows) {
+                Column(
+                    if (wrap) Modifier.fillMaxWidth()
+                    else Modifier.horizontalScroll(rememberScrollState()).widthIn(min = view).width(IntrinsicSize.Max),
+                ) {
+                    val style = hzCodeLineStyle(c.fg)
+                    rows.forEachIndexed { i, line ->
                         val tint = when (if (diff) line.diff else null) {
                             HzDiff.Add -> c.successTint
                             HzDiff.Remove -> c.dangerTint
@@ -592,8 +613,19 @@ fun HzCodeBlock(
                                 }
                             }
                         }
-                        Box(Modifier.fillMaxWidth().background(tint).padding(horizontal = 12.dp)) {
-                            BasicText(text, style = hzTextStyle(step, color = c.fg, mono = true), softWrap = false, maxLines = 1)
+                        Row(Modifier.fillMaxWidth().background(tint)) {
+                            if (showLineNumbers) {
+                                HzText(
+                                    "${i + 1}", Modifier.width(36.dp).padding(end = 12.dp), HzType.xs, c.fgSubtle, mono = true,
+                                    align = TextAlign.End, maxLines = 1, tabular = true,
+                                )
+                            }
+                            BasicText(
+                                text,
+                                (if (wrap) Modifier.weight(1f) else Modifier).padding(start = if (showLineNumbers) 0.dp else 12.dp, end = 12.dp)
+                                    .hzWebBaseline(style),
+                                style = style, softWrap = wrap, maxLines = if (wrap) Int.MAX_VALUE else 1,
+                            )
                         }
                     }
                 }

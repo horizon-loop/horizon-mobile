@@ -30,6 +30,10 @@ import com.horizonloop.desktop.HzFileKind
 import com.horizonloop.desktop.HzModelPicker
 import com.horizonloop.desktop.HzPermissionAction
 import com.horizonloop.desktop.HzPermissionPrompt
+import com.horizonloop.desktop.HzPlanChecklist
+import com.horizonloop.desktop.HzPlanItem
+import com.horizonloop.desktop.HzPlanStatus
+import com.horizonloop.desktop.HzPlanVariant
 import com.horizonloop.desktop.HzPromptComposer
 import com.horizonloop.desktop.HzRisk
 import com.horizonloop.desktop.HzStepStatus
@@ -132,9 +136,33 @@ val DEFAULT_ACTION = HzPermissionAction(
     "bash", "Run the InvoiceService tests", "./build test --only InvoiceServiceTest", listOf("billing/InvoiceServiceTest.kt"), HzRisk.Medium,
 )
 
+/** Web `DEMO_PLAN`. */
+private val DEMO_PLAN = listOf(
+    HzPlanItem("p1", "Read InvoiceService and its call sites", HzPlanStatus.Done),
+    HzPlanItem("p2", "Replace the inline rate map with RateTable.lookup", HzPlanStatus.Done, "billing/InvoiceService.kt"),
+    HzPlanItem("p3", "Throw MissingRateException when a rate is absent", HzPlanStatus.Active, "Editing post()"),
+    HzPlanItem("p4", "Add a test for the missing-rate path"),
+    HzPlanItem("p5", "Run InvoiceServiceTest"),
+)
+
+/** The plan story's `PLAN_STATES`: every status, with a nested step. */
+private val PLAN_STATES = listOf(
+    HzPlanItem("a", "Read InvoiceService.kt", HzPlanStatus.Done),
+    HzPlanItem("b", "Drop the defaultRate fallback", HzPlanStatus.Skipped, "Still used by the export job"),
+    HzPlanItem(
+        "c", "Update the call sites", HzPlanStatus.Active,
+        children = listOf(
+            HzPlanItem("c1", "billing/InvoiceService.kt", HzPlanStatus.Done),
+            HzPlanItem("c2", "billing/LedgerExport.kt", HzPlanStatus.Active),
+        ),
+    ),
+    HzPlanItem("d", "Run InvoiceServiceTest", HzPlanStatus.Failed, "1 failing"),
+    HzPlanItem("e", "Summarise the change"),
+)
+
 /** A theme block's pick on the surface: the element 8 in from the corner. */
 @Composable
-private fun SurfacePick(content: @Composable () -> Unit) {
+internal fun SurfacePick(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(HzTheme.colors.surface).padding(8.dp)) { content() }
 }
 
@@ -181,6 +209,20 @@ val aiStories: List<Story>
         },
         Story("tool-run-expanded", 592, 278) {
             SurfacePick { HzToolRun(EXPANDED, Modifier.width(576.dp), defaultOpen = true) }
+        },
+        Story("plan-checklist", 592, 226) {
+            SurfacePick { HzPlanChecklist(DEMO_PLAN, Modifier.width(576.dp), title = "Plan") }
+        },
+        Story("plan-checklist-states", 592, 284) {
+            SurfacePick { HzPlanChecklist(PLAN_STATES, Modifier.width(576.dp), title = "Refactor plan", onToggle = {}) }
+        },
+        Story("plan-checklist-capsules", 592, 117) {
+            SurfacePick {
+                HzPlanChecklist(
+                    PLAN_STATES.filter { it.children.isEmpty() }, Modifier.width(576.dp), title = "Refactor plan",
+                    variant = HzPlanVariant.Capsules,
+                )
+            }
         },
         Story("permission-prompt", 592, 240) {
             SurfacePick {

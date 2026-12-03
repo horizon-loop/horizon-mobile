@@ -28,7 +28,8 @@ private const val CHIP_PAD = '\u00A0'
 /**
  * Text with `inline code` spans (web `InlineText`): code runs in [code]; with [chip] they sit on a [chip]-coloured
  * rounded chip ([radius]) with a little room each side (web `rounded-hz-chip bg-hz-hover-2 px-1`), [chipHeight] high
- * and centred on their line (its line box by default); without it they are mono only (footnotes).
+ * and centred on their line (its line box by default); without it they are mono only (footnotes). [glyphs] applies
+ * inside the chips, to the text alone.
  */
 @Composable
 internal fun HzInlineText(
@@ -40,6 +41,7 @@ internal fun HzInlineText(
     radius: Dp = 6.dp,
     chipHeight: Dp = Dp.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
+    glyphs: Modifier = Modifier,
 ) {
     val runs = remember(text) { hzInlineCode(text) }
     val ranges = ArrayList<IntRange>()
@@ -82,7 +84,7 @@ internal fun HzInlineText(
     }
     BasicText(
         annotated,
-        modifier.then(chips),
+        modifier.then(chips).then(glyphs),
         style = style,
         maxLines = maxLines,
         softWrap = maxLines != 1,

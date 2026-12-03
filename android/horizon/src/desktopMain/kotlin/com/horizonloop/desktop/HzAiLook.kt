@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.horizonloop.core.shapePath
 import com.horizonloop.desktop.tokens.HzTextStep
@@ -57,6 +58,7 @@ fun Modifier.hzAiRing(shape: Shape): Modifier = composed {
  * Web `hz-ai-shimmer` text: transparent glyphs over a 300%-wide gradient (fg-muted, ai-text-1 at 35%, ai-text-2 at
  * 50%, ai-text-3 at 65%, fg-muted), clipped to the text and sweeping across it every 2.4 s. Under reduced motion the
  * 1ms CSS animation ends at rest: the gradient's first third, fg-muted on the left warming towards ai-text-1.
+ * [mono] and [tracking] as [HzText]; one line unless [maxLines] allows more.
  */
 @Composable
 fun HzAiShimmerText(
@@ -64,6 +66,9 @@ fun HzAiShimmerText(
     modifier: Modifier = Modifier,
     step: HzTextStep = HzType.base,
     weight: FontWeight = HzType.regular,
+    mono: Boolean = false,
+    tracking: TextUnit = TextUnit.Unspecified,
+    maxLines: Int = 1,
 ) {
     val c = HzTheme.colors
     val stops = listOf(0f to c.fgMuted, 0.35f to c.aiText1, 0.5f to c.aiText2, 0.65f to c.aiText3, 1f to c.fgMuted)
@@ -75,11 +80,12 @@ fun HzAiShimmerText(
         p
     }
     val brush = HzShimmerBrush(stops, shift)
+    val style = hzTextStyle(step, weight, mono = mono, tracking = tracking).merge(TextStyle(brush = brush))
     BasicText(
-        text, modifier,
-        style = hzTextStyle(step, weight).merge(TextStyle(brush = brush)),
-        maxLines = 1,
-        softWrap = false,
+        text, modifier.hzWebBaseline(style),
+        style = style,
+        maxLines = maxLines,
+        softWrap = maxLines != 1,
         overflow = TextOverflow.Ellipsis,
     )
 }

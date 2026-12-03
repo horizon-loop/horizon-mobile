@@ -187,9 +187,11 @@ fun HzCodeEditor(
                                 n, n in bps, n.toString() == stop.toString(), roving, step,
                             ) { toggle(n) }
                             Box(Modifier.width(34.dp).height(step.lineHeight.value.dp).padding(end = 12.dp), contentAlignment = Alignment.CenterEnd) {
+                                val numberStyle = hzTextStyle(HzTextStep(HzType.xs.size, step.lineHeight), color = c.fgSubtle, mono = true)
                                 BasicText(
                                     n.toString(),
-                                    style = hzTextStyle(HzType.xs, color = c.fgSubtle, mono = true).copy(lineHeight = step.lineHeight),
+                                    Modifier.hzWebBaseline(numberStyle),
+                                    style = numberStyle,
                                     maxLines = 1,
                                     softWrap = false,
                                 )
@@ -294,15 +296,18 @@ private fun HzCodeText(
     Box(modifier.padding(start = 14.dp, end = 16.dp)) {
         val diff = line.diff
         if (diff != null) {
+            val signStyle = hzTextStyle(step, color = if (diff == HzDiff.Add) c.successFg else c.dangerFg, mono = true)
             BasicText(
                 if (diff == HzDiff.Add) "+" else "−",
-                Modifier.offset(x = (-12).dp),
-                style = hzTextStyle(step, color = if (diff == HzDiff.Add) c.successFg else c.dangerFg, mono = true),
+                Modifier.offset(x = (-12).dp).hzWebBaseline(signStyle),
+                style = signStyle,
             )
         }
+        val style = hzTextStyle(step, mono = true)
         BasicText(
             text,
-            Modifier.drawWithContent {
+            // The indent guides and the caret follow the glyphs.
+            Modifier.hzWebBaseline(style).drawWithContent {
                 val l = layout
                 if (l != null && guides > 0) {
                     val base = l.getLineBaseline(0)
@@ -324,7 +329,7 @@ private fun HzCodeText(
                     )
                 }
             },
-            style = hzTextStyle(step, mono = true),
+            style = style,
             softWrap = wrap,
             onTextLayout = { layout = it },
         )

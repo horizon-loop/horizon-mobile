@@ -6,6 +6,17 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.FontHinting
@@ -37,9 +48,11 @@ object HzType {
 }
 
 /**
- * The text style of a type step: Inter (or JetBrains Mono), the step's size and line height with CSS half-leading
- * (the line box is centred, never trimmed). No font features: the root asks for `cv11` and `ss01`, but the web's
- * bundled Inter Variable subset does not carry them, so the web renders Inter's default glyphs.
+ * The text style of a type step: Inter (or JetBrains Mono), the step's size and line height, the line box never
+ * trimmed. No font features: the root asks for `cv11` and `ss01`, but the web's bundled Inter Variable subset does not
+ * carry them, so the web renders Inter's default glyphs. The line's spare height is split so the baseline lands on a
+ * whole pixel near Chromium's (see [hzWebBaseline]); draw the text with [hzWebBaseline] to finish the move ([HzText]
+ * does). Change the size or line height through [step], not by copying the style.
  */
 @Stable
 fun hzTextStyle(
@@ -57,7 +70,10 @@ fun hzTextStyle(
     fontFamily = if (mono) HzDesktopFonts.jetBrainsMono else HzDesktopFonts.inter,
     letterSpacing = tracking,
     textAlign = align,
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    lineHeightStyle = LineHeightStyle(
+        hzBaselinePlan(mono, step.size, step.lineHeight)?.let { LineHeightStyle.Alignment(it.topRatio) } ?: LineHeightStyle.Alignment.Center,
+        LineHeightStyle.Trim.None,
+    ),
     platformStyle = HzRasterization,
 )
 
@@ -90,11 +106,11 @@ fun HzText(
     tabular: Boolean = false,
 ) {
     val line = remember { FloatArray(1) }
-    val style = hzTextStyle(step, weight, color, mono, tracking, align)
+    val style = hzTextStyle(step, weight, color, mono, tracking, align).let { if (tabular) it.copy(fontFeatureSettings = "tnum") else it }
     BasicText(
         text,
-        if (maxLines == 1) modifier.hzNearestWidth(line) else modifier,
-        style = if (tabular) style.copy(fontFeatureSettings = "tnum") else style,
+        (if (maxLines == 1) modifier.hzNearestWidth(line) else modifier).hzWebBaseline(style),
+        style = style,
         maxLines = maxLines,
         softWrap = maxLines != 1,
         overflow = overflow,
@@ -126,9 +142,10 @@ fun HzText(
     mono: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
 ) {
+    val style = hzTextStyle(step, weight, color, mono)
     BasicText(
-        text, modifier,
-        style = hzTextStyle(step, weight, color, mono),
+        text, modifier.hzWebBaseline(style),
+        style = style,
         maxLines = maxLines,
         softWrap = maxLines != 1,
         overflow = TextOverflow.Ellipsis,
@@ -145,4 +162,80 @@ fun HzCaps(text: String, modifier: Modifier = Modifier, color: Color = HzTheme.c
         tracking = HzDesktopTokens.Type.Tracking.caps,
         maxLines = 1,
     )
+}
+
+/**
+ * Draws the text it is set on (a `BasicText`, or the box around a text field's inner text) on Chromium's baseline for
+ * [style] (from [hzTextStyle]); only the glyphs move, never the layout. Blink rounds the font's ascent and descent to
+ * whole pixels and floors the half-leading, so its baseline sits on a whole CSS pixel (Inter 13/18: 14 below the line
+ * top, 12/16: 12); Compose centres the exact metrics in the line box and snaps a fractional baseline to a device pixel
+ * its own way, up to a device pixel off either way. [hzTextStyle] splits the spare height so Compose's baseline lands
+ * on a whole pixel, which Compose keeps; this moves the glyphs the rest of the way, by whole device pixels. Every line
+ * moves by the same amount. Set it last on the text's modifier; decorations drawn by modifiers after it move with the
+ * glyphs. No move for other fonts, or for a line no taller than the font size (`leading-none`: Compose keeps the
+ * font's own height there, and the web lands where it does).
+ */
+fun Modifier.hzWebBaseline(style: TextStyle): Modifier {
+    val mono = when (style.fontFamily) {
+        HzDesktopFonts.inter -> false
+        HzDesktopFonts.jetBrainsMono -> true
+        else -> return this
+    }
+    val plan = hzBaselinePlan(mono, style.fontSize, style.lineHeight) ?: return this
+    if (plan.compose == plan.web) return this
+    return this then HzWebBaselineElement(plan.compose, plan.web)
+}
+
+/**
+ * A line's baseline below its top in CSS px (sp): Chromium's ([web]) and Compose's under [hzTextStyle] ([compose]),
+ * which puts it at [topRatio] of the spare height.
+ */
+internal class HzBaselinePlan(val topRatio: Float, val compose: Float, val web: Float)
+
+/** The [HzBaselinePlan] of a line of [size] on [lineHeight] in Inter or JetBrains Mono ([mono]); null for `leading-none`. */
+internal fun hzBaselinePlan(mono: Boolean, size: TextUnit, lineHeight: TextUnit): HzBaselinePlan? {
+    if (!size.isSp || !lineHeight.isSp || lineHeight.value <= size.value) return null
+    // hhea (and OS/2 typo, USE_TYPO_METRICS) ascent and descent per em, the same for every bundled weight.
+    val a = size.value * if (mono) 1020f / 1000f else 1984f / 2048f
+    val d = size.value * if (mono) 300f / 1000f else 494f / 2048f
+    val line = lineHeight.value
+    val web = floor((line - roundHalfUp(a) - roundHalfUp(d)) / 2f) + roundHalfUp(a)
+    val extra = line - a - d
+    if (extra == 0f) return HzBaselinePlan(0.5f, a, web)
+    // The whole (else half) pixel within reach of the split nearest the web's baseline: Compose keeps a baseline on a
+    // whole device pixel, and snaps a fractional one its own way. A line with neither stays centred.
+    val lo = min(a, line - d)
+    val hi = max(a, line - d)
+    val target = hzGridPoint(web, lo, hi, 1f) ?: hzGridPoint(web, lo, hi, 0.5f) ?: return HzBaselinePlan(0.5f, a + extra / 2f, web)
+    val ratio = ((target - a) / extra).coerceIn(0f, 1f)
+    return HzBaselinePlan(ratio, target, web)
+}
+
+/** The multiple of [grid] in [lo]..[hi] nearest [value], or null when there is none. */
+private fun hzGridPoint(value: Float, lo: Float, hi: Float, grid: Float): Float? {
+    val first = ceil(lo / grid) * grid
+    val last = floor(hi / grid) * grid
+    if (first > last) return null
+    return (roundHalfUp(value / grid) * grid).coerceIn(first, last)
+}
+
+/** Skia's `SkScalarRoundToScalar`, which Blink rounds the metrics with. */
+private fun roundHalfUp(x: Float): Float = floor(x + 0.5f)
+
+private data class HzWebBaselineElement(val compose: Float, val web: Float) : ModifierNodeElement<HzWebBaselineNode>() {
+    override fun create() = HzWebBaselineNode(compose, web)
+
+    override fun update(node: HzWebBaselineNode) {
+        node.compose = compose
+        node.web = web
+        node.invalidateDraw()
+    }
+}
+
+private class HzWebBaselineNode(var compose: Float, var web: Float) : Modifier.Node(), DrawModifierNode {
+    override fun ContentDrawScope.draw() {
+        // Both baselines in device pixels, as Compose and Chromium snap them (a planned whole pixel stays put).
+        val shift = web.sp.toPx().roundToInt() - compose.sp.toPx().roundToInt()
+        if (shift == 0) drawContent() else translate(top = shift.toFloat()) { this@draw.drawContent() }
+    }
 }

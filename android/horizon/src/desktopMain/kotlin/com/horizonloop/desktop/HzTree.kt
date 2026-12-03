@@ -478,10 +478,11 @@ private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolea
             if (node.highlight.isNotEmpty()) {
                 HzHighlightText(node.label, node.highlight, Modifier.weight(1f).testTag(HzTags.Item), HzType.base, fg)
             } else {
+                val style = hzTextStyle(HzType.base, color = fg).copy(textDecoration = deco)
                 androidx.compose.foundation.text.BasicText(
                     node.label,
-                    Modifier.weight(1f).testTag(HzTags.Item),
-                    style = hzTextStyle(HzType.base, color = fg).copy(textDecoration = deco),
+                    Modifier.weight(1f).testTag(HzTags.Item).hzWebBaseline(style),
+                    style = style,
                     maxLines = 1,
                     softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -489,10 +490,11 @@ private fun TreeRow(ctx: TreeContext, node: HzTreeNode, depth: Int, kids: Boolea
             }
             if (node.meta != null) {
                 val line = remember { arrayOfNulls<androidx.compose.ui.text.TextLayoutResult>(1) }
+                val style = hzTextStyle(HzType.xs, color = c.fgSubtle)
                 androidx.compose.foundation.text.BasicText(
                     node.meta,
-                    Modifier.hzStrike(if (struck) fg else null, line),
-                    style = hzTextStyle(HzType.xs, color = c.fgSubtle),
+                    Modifier.hzWebBaseline(style).hzStrike(if (struck) fg else null, line),
+                    style = style,
                     maxLines = 1,
                     softWrap = false,
                     onTextLayout = { line[0] = it },

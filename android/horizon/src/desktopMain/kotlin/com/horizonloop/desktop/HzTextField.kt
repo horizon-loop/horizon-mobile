@@ -44,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -230,7 +232,7 @@ fun HzTextField(
                     if (empty && placeholder != null) {
                         HzText(placeholder, step = HzType.md, color = c.fgSubtle, mono = mono, maxLines = 1)
                     }
-                    inner()
+                    HzSingleLineInput(style, inner)
                 }
             },
         )
@@ -246,6 +248,17 @@ fun HzTextField(
         }
         if (trailing != null) Box(Modifier.testTag(HzTags.Item), contentAlignment = Alignment.Center) { trailing() }
     }
+}
+
+/**
+ * A single-line field's inner text ([inner], from the `BasicTextField` decorator) in [style] on the web's baseline
+ * ([hzWebBaseline]), one line high: Compose sizes an empty field a device pixel or two taller than its line, which
+ * would move a centred placeholder off the line the typed text sits on.
+ */
+@Composable
+internal fun HzSingleLineInput(style: TextStyle, inner: @Composable () -> Unit) {
+    val line = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Box(Modifier.height(line).hzWebBaseline(style)) { inner() }
 }
 
 /** The 20px round clear button of a field: 12px close icon, `fg-subtle`, hover tint and `fg`, keyboard focus ring. */

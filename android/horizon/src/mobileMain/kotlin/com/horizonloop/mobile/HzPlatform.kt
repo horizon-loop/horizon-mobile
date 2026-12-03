@@ -34,3 +34,9 @@ internal expect val hzPlatformTextStyle: PlatformTextStyle?
  * Android does (HzText trims the excess); Skia's paragraphs on iOS already make the box n × line height.
  */
 internal expect val hzTextKeepsFontHeight: Boolean
+
+/**
+ * Whether each run of a paragraph gets its own line-height box and a line is as tall as their union (Skia on iOS),
+ * rather than every line being forced to the line height (Android). See [hzMixedSizes].
+ */
+internal expect val hzLineBoxPerRun: Boolean

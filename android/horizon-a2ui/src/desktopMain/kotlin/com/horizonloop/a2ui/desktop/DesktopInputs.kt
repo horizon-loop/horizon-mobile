@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -94,11 +93,16 @@ import com.horizonloop.desktop.HzIcon
 import com.horizonloop.desktop.HzIconButton
 import com.horizonloop.desktop.HzIcons
 import com.horizonloop.desktop.HzLook
+import com.horizonloop.desktop.HzOrientation
+import com.horizonloop.desktop.HzRadioGroup
+import com.horizonloop.desktop.HzRadioOption
 import com.horizonloop.desktop.HzSegmentedControl
 import com.horizonloop.desktop.HzSegmentedOption
 import com.horizonloop.desktop.HzSelect
 import com.horizonloop.desktop.HzSelectOption
 import com.horizonloop.desktop.HzSize
+import com.horizonloop.desktop.HzStatusPill
+import com.horizonloop.desktop.HzStatusPillStatus
 import com.horizonloop.desktop.HzSwitch
 import com.horizonloop.desktop.HzSwitchSize
 import com.horizonloop.desktop.HzText
@@ -118,8 +122,8 @@ import com.horizonloop.desktop.hzInitials
 import com.horizonloop.desktop.hzLook
 import com.horizonloop.desktop.hzOpacity
 import com.horizonloop.desktop.hzTextStyle
+import com.horizonloop.desktop.hzWebBaseline
 import com.horizonloop.desktop.tokens.HzDesktopTokens as T
-import com.horizonloop.desktop.tokens.HzShadowLayer
 import com.horizonloop.desktop.tokens.HzTextStep
 import java.awt.FileDialog
 import java.awt.Frame
@@ -171,24 +175,16 @@ internal object DesktopInputs {
         "Link" to "accent (or muted) text, underlined on hover, with the external-link glyph (no Horizon Desktop link)",
         "TextArea" to "the hz-field well around a multi-line input (no Horizon Desktop text area)",
         "NumberField" to "HzTextField with the unit and stacked stepper chevrons as its trailing content (no Horizon Desktop number field)",
-        "RadioGroup" to "radio rows drawn like HzCheckbox (ink-filled dot) (no Horizon Desktop radio)",
         "TagInput" to "removable tag chips and a bare text field in the hz-field well; suggestions as small soft HzButtons while focused",
         "FileDrop" to "a dashed drop zone taking dropped files, a FileDialog browse and an accent progress line",
         "Tag" to "a hover-2 capsule with a categorical dot, a glyph and a remove key",
         "ResourceChip" to "a keycap chip with a categorical monogram tile (or the avatarUrl image)",
         "Avatar" to "HzAvatar; `src` loads into its image over the initials",
         "AvatarStack" to "overlapping HzAvatars ringed in the surface colour and a +N counter",
-        "StatusPill" to "a keycap pill with the status glyph and a mono caps label · detail",
     )
 }
 
 /* ------------------------------------------------------------------------------------------------ helpers */
-
-/** A HorizonUI icon name (`GitBranch` or `gitBranch`) or a Basic Catalog name as a Horizon Desktop [HzIcon]. */
-internal fun a2uiHzIcon(name: String?): HzIcon? {
-    val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return A2uiIcons.paths(trimmed)?.let { HzIcon(trimmed, it) }
-}
 
 /** `cat-1` … `cat-8` (cat-2 when absent or unknown). */
 @Composable
@@ -369,11 +365,8 @@ private fun A2uiComponentScope.LinkView(p: HzProps, m: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(T.Space.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.text.BasicText(
-            p.text("label"),
-            style = hzTextStyle(HzType.md, color = color)
-                .copy(textDecoration = if (look.hovered) TextDecoration.Underline else null),
-        )
+        val style = hzTextStyle(HzType.md, color = color).copy(textDecoration = if (look.hovered) TextDecoration.Underline else null)
+        androidx.compose.foundation.text.BasicText(p.text("label"), Modifier.hzWebBaseline(style), style = style)
         if (p.flag("external")) HzIcon(HzIcons.ExternalLink, size = 14.dp, color = color)
     }
 }
@@ -424,7 +417,7 @@ private fun A2uiComponentScope.TextAreaView(p: HzProps) {
             decorator = { inner ->
                 Box {
                     if (text.text.isEmpty() && placeholder != null) HzText(placeholder, step = HzType.md, color = c.fgSubtle, mono = mono)
-                    inner()
+                    Box(Modifier.hzWebBaseline(style)) { inner() }
                 }
             },
         )
@@ -558,56 +551,20 @@ private fun A2uiComponentScope.SelectView(p: HzProps) {
     )
 }
 
-/** RadioGroup: one radio row per option (label md, description sm), vertical (12 apart) or wrapping (24 apart). */
+/** RadioGroup: HzRadioGroup, vertical or wrapping (`orientation`). */
 @Composable
 private fun A2uiComponentScope.RadioGroupView(p: HzProps) {
-    val current = p.string("value")
-    val disabled = p.flag("disabled")
-    val rows: @Composable () -> Unit = {
-        p.items("options").forEach { o ->
+    HzRadioGroup(
+        p.items("options").map { o ->
             val value = o.str("value").orEmpty()
-            Radio(o.str("label") ?: value, o.str("description"), value == current, !disabled && !o.flag("disabled")) {
-                p.write("value", value)
-            }
-        }
-    }
-    if (p.string("orientation") == "horizontal") {
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(T.Space.s24), verticalArrangement = Arrangement.spacedBy(T.Space.s12)) { rows() }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(T.Space.s12)) { rows() }
-    }
-}
-
-/** One radio: a 16 circle (sunken well and line-strong ring off, ink fill with a 6 on-ink dot on), label, description. */
-@Composable
-private fun Radio(label: String, description: String?, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
-    val c = HzTheme.colors
-    val source = remember { MutableInteractionSource() }
-    val look = hzLook(source, enabled = enabled)
-    Row(
-        Modifier
-            .hzOpacity(if (enabled) 1f else 0.45f)
-            .selectable(selected, source, null, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
-            .hzCursor(if (enabled) HzCursor.Pointer else HzCursor.Default),
-        horizontalArrangement = Arrangement.spacedBy(T.Space.s8),
-    ) {
-        val dot = Modifier.padding(top = 2.dp).size(16.dp).hzFocusRing(look.focused, CircleShape, c.focusRing)
-        Box(
-            if (selected) dot.hzDepth(HzTheme.shadows.fill, CircleShape, HzTheme.gradients.ink)
-            else dot.hzDepth(
-                listOf(HzShadowLayer(0.dp, 0.dp, 0.dp, 1.dp, c.lineStrong, false)) + HzTheme.shadows.well,
-                CircleShape, c.well, if (look.hovered) c.hover else null,
-            ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) Box(Modifier.size(6.dp).background(c.onInk, CircleShape))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(T.Space.s2)) {
-            HzText(label, step = HzType.md, color = c.fg)
-            if (!description.isNullOrEmpty()) HzText(description, step = HzType.sm, color = c.fgSubtle)
-        }
-    }
+            HzRadioOption(value, o.str("label") ?: value, o.str("description"), enabled = !o.flag("disabled"))
+        },
+        p.string("value"),
+        { p.write("value", it) },
+        orientation = if (p.string("orientation") == "horizontal") HzOrientation.Horizontal else HzOrientation.Vertical,
+        enabled = !p.flag("disabled"),
+        contentDescription = p.accessibility.label,
+    )
 }
 
 /**
@@ -675,7 +632,7 @@ private fun A2uiComponentScope.TagInputView(p: HzProps) {
                     decorator = { inner ->
                         Box {
                             if (draft.text.isEmpty()) HzText(placeholder, step = HzType.md, color = c.fgSubtle, maxLines = 1)
-                            inner()
+                            Box(Modifier.hzWebBaseline(style)) { inner() }
                         }
                     },
                 )
@@ -975,29 +932,11 @@ private fun A2uiComponentScope.AvatarStackView(p: HzProps, m: Modifier) {
     }
 }
 
-/** StatusPill: a 34 keycap pill, the 16 status glyph in its colour and "LABEL · DETAIL" in mono caps. */
 @Composable
-private fun A2uiComponentScope.StatusPillView(p: HzProps, m: Modifier) {
-    val c = HzTheme.colors
-    val status = p.string("status") ?: "ok"
-    val (icon, color) = when (status) {
-        "syncing" -> HzIcons.Synced to c.warning
-        "warning" -> HzIcons.Warning to c.warning
-        "error" -> HzIcons.Error to c.danger
-        "ai" -> HzIcons.Sparkles to c.ai2
-        "idle" -> HzIcons.Circle to c.fgSubtle
-        else -> HzIcons.Success to c.success
-    }
-    val text = listOfNotNull(p.string("label"), p.string("detail")).filter { it.isNotEmpty() }.joinToString(" · ")
-    Row(
-        m.height(34.dp).keycap(REST, CircleShape).padding(start = T.Space.s12, end = T.Space.s16),
-        horizontalArrangement = Arrangement.spacedBy(T.Space.s10),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HzIcon(icon, size = 16.dp, color = color, strokeWidth = 1.8f)
-        HzText(
-            text.uppercase(), step = HzTextStep(12.5.sp, 16.sp), color = if (status == "ai") c.fg else c.fgMuted,
-            weight = T.Type.Weight.caps, mono = true, tracking = 0.14.sp, maxLines = 1,
-        )
-    }
+private fun StatusPillView(p: HzProps, m: Modifier) {
+    val status = p.string("status")
+    HzStatusPill(
+        HzStatusPillStatus.entries.firstOrNull { it.name.lowercase() == status } ?: HzStatusPillStatus.Ok, m,
+        label = p.string("label"), detail = p.string("detail"),
+    )
 }

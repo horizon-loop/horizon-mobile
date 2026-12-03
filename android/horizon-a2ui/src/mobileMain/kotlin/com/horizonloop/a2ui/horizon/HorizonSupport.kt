@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,9 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -239,6 +243,37 @@ internal fun mono(size: Int, line: Int, weight: Int = 400): TextStyle =
 
 internal fun sans(size: Int, line: Int, weight: Int = 400): TextStyle =
     HzType.body.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
+
+/**
+ * [text] on one line, its middle cut to `…` when it does not fit, so a path keeps its file name. Elided by hand
+ * because Compose on iOS (Skia) has no `TextOverflow.MiddleEllipsis` and ends the line instead; the split is
+ * Android's `TextUtils.ellipsize(MIDDLE)`: the tail gets half the room left beside the ellipsis, the head the rest.
+ */
+@Composable
+internal fun MiddleEllipsisText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val max = constraints.maxWidth
+        val shown = remember(text, style, max) {
+            val line = measurer.measure(text, style, maxLines = 1, softWrap = false)
+            if (max == Constraints.Infinity || line.size.width <= max) return@remember text
+            val x = { offset: Int -> line.getHorizontalPosition(offset, usePrimaryDirection = true) }
+            val total = x(text.length)
+            val room = max - measurer.measure(ELLIPSIS, style, maxLines = 1, softWrap = false).size.width
+            fun inPair(i: Int) = i in 1 until text.length && text[i].isLowSurrogate()
+            var start = text.length
+            while (start > 0 && total - x(start - 1) <= room / 2f) start--
+            if (inPair(start)) start++
+            var end = 0
+            while (end < start && x(end + 1) <= room - (total - x(start))) end++
+            if (inPair(end)) end--
+            text.substring(0, end) + ELLIPSIS + text.substring(start)
+        }
+        HzText(shown, style = style, color = color, maxLines = 1, overflow = TextOverflow.Clip)
+    }
+}
+
+private const val ELLIPSIS = "\u2026"
 
 // endregion
 
