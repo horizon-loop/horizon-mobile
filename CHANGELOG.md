@@ -10,8 +10,12 @@
   agent function calls). It no longer builds on `androidx.a2ui` (which spoke v0.9.1). The Basic Catalog and the
   HorizonUI catalog are drawn with Horizon Mobile on Android and iOS; the Basic Catalog with Horizon Desktop on
   desktop (the HorizonUI components on desktop draw "Unsupported component X" for now).
-- Conformance: the A2UI project's core suites, the Basic Catalog's 43 examples, the specification's contact form and
-  HorizonUI's fixtures run in commonTest (`tools/a2ui-suites.py` converts them).
+- Conformance: the A2UI project's core suites (rpc_functions.yaml included), the Basic Catalog's 43 examples, the
+  specification's contact form and HorizonUI's fixtures run in commonTest (`tools/a2ui-suites.py` converts them).
+- `callRendererFunction` checks nested and template calls against their own catalogs, puts agent refusals before
+  unknown functions, checks arguments against the function's `args` schema and runs `agentOnly` functions for the
+  agent; `MessageProcessor.userActivation` lets user-activation functions run for the agent during a gesture;
+  `Functions.registerTemplate` adds template functions; an action stops at an agent call a later step needs.
 
 ### Added
 

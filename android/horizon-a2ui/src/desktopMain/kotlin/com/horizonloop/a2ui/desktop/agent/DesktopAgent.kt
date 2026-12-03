@@ -1,0 +1,690 @@
+package com.horizonloop.a2ui.desktop.agent
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontStyle
+import com.horizonloop.desktop.HzWorkflowGraph
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import com.horizonloop.a2ui.A2uiView
+import com.horizonloop.a2ui.HzProps
+import com.horizonloop.a2ui.core.jsonNumberText
+import com.horizonloop.a2ui.core.jsonOf
+import com.horizonloop.core.HzBlueprintEdge
+import com.horizonloop.core.HzBlueprintEdgeKind
+import com.horizonloop.core.HzBlueprintFlow
+import com.horizonloop.core.HzBlueprintGroup
+import com.horizonloop.core.HzBlueprintKind
+import com.horizonloop.core.HzBlueprintNode
+import com.horizonloop.core.HzBlueprintStep
+import com.horizonloop.core.HzEffort
+import com.horizonloop.core.HzFinding
+import com.horizonloop.core.HzFindingSeverity
+import com.horizonloop.core.HzFindingStatus
+import com.horizonloop.core.HzQuestionOption
+import com.horizonloop.core.HzQuestionStatus
+import com.horizonloop.core.HzThreadReply
+import com.horizonloop.desktop.HzAgentState
+import com.horizonloop.desktop.HzAgentStatus
+import com.horizonloop.desktop.HzBadge
+import com.horizonloop.desktop.HzBlueprint
+import com.horizonloop.desktop.HzButton
+import com.horizonloop.desktop.HzButtonVariant
+import com.horizonloop.desktop.HzCodeBlock
+import com.horizonloop.desktop.HzCodeLanguage
+import com.horizonloop.desktop.HzCodeLine
+import com.horizonloop.desktop.HzCodeToken
+import com.horizonloop.desktop.HzDecisionCard
+import com.horizonloop.desktop.HzDiff
+import com.horizonloop.desktop.HzFileIcon
+import com.horizonloop.desktop.HzFlowDirection
+import com.horizonloop.desktop.HzFlowEdge
+import com.horizonloop.desktop.HzFlowKind
+import com.horizonloop.desktop.HzFlowNode
+import com.horizonloop.desktop.HzFlowStatus
+import com.horizonloop.desktop.HzIcon
+import com.horizonloop.desktop.HzIcons
+import com.horizonloop.desktop.HzInsight
+import com.horizonloop.desktop.HzInsightCarousel
+import com.horizonloop.desktop.HzMarkdown
+import com.horizonloop.desktop.HzPermissionAction
+import com.horizonloop.desktop.HzPermissionDecision
+import com.horizonloop.desktop.HzPermissionPrompt
+import com.horizonloop.desktop.HzProgressBar
+import com.horizonloop.desktop.HzProgressSize
+import com.horizonloop.desktop.HzProgressTone
+import com.horizonloop.desktop.HzQuestion
+import com.horizonloop.desktop.HzReviewFinding
+import com.horizonloop.desktop.HzRisk
+import com.horizonloop.desktop.HzSize
+import com.horizonloop.desktop.HzSpinner
+import com.horizonloop.desktop.HzSpinnerTone
+import com.horizonloop.desktop.HzSyntax
+import com.horizonloop.desktop.HzText
+import com.horizonloop.desktop.HzTheme
+import com.horizonloop.desktop.HzTokenUsage
+import com.horizonloop.desktop.HzTone
+import com.horizonloop.desktop.HzToolResultKind
+import com.horizonloop.desktop.HzToolRun
+import com.horizonloop.desktop.HzToolRunData
+import com.horizonloop.desktop.HzToolStatus
+import com.horizonloop.desktop.HzType
+import com.horizonloop.desktop.hzFileKindFromName
+import com.horizonloop.desktop.hzHighlight
+import com.horizonloop.desktop.hzLanguageOf
+import com.horizonloop.desktop.tokens.HzDesktopTokens as T
+
+// HorizonUI's AI components on desktop, drawn with Horizon Desktop as the web renderer (views.tsx) maps them:
+// Markdown, CodeBlock, ToolRun, PlanChecklist, PermissionPrompt, DiffReview, DecisionCard, AgentStatus, TokenUsage,
+// WorkflowGraph, InsightCarousel, Blueprint, Question, ReviewFinding. Two-way props write back before the action
+// fires (horizon-gpui `render/horizon/agents.rs`); item actions carry their metadata.
+
+private fun view(v: A2uiView): A2uiView = v
+
+internal object DesktopAgent {
+    val views: Map<String, A2uiView> = mapOf(
+        "Markdown" to view { p, m -> HzMarkdown(p.text("source"), m, streaming = p.flag("streaming")) },
+        "CodeBlock" to view { p, m -> CodeBlockView(p, m) },
+        "ToolRun" to view { p, m -> p.map("call")?.let { HzToolRun(toolData(it), m) } },
+        "PlanChecklist" to view { p, m -> PlanChecklistView(p, m) },
+        "PermissionPrompt" to view { p, m -> PermissionPromptView(p, m) },
+        "DiffReview" to view { p, m -> DiffReviewView(p, m) },
+        "DecisionCard" to view { p, m -> DecisionCardView(p, m) },
+        "AgentStatus" to view { p, m -> AgentStatusView(p, m) },
+        "TokenUsage" to view { p, m -> TokenUsageView(p, m) },
+        "WorkflowGraph" to view { p, m -> WorkflowGraphView(p, m) },
+        "InsightCarousel" to view { p, m -> InsightCarouselView(p, m) },
+        "Blueprint" to view { p, m -> BlueprintView(p, m) },
+        "Question" to view { p, m -> QuestionView(p, m) },
+        "ReviewFinding" to view { p, m -> ReviewFindingView(p, m) },
+    )
+
+    val substitutes: Map<String, String> = mapOf(
+        "CodeBlock" to "HzCodeBlock with small Insert / Apply buttons under it (HzCodeBlock has no actions, line numbers or wrapping)",
+        "PlanChecklist" to "a ListChecks header, an xs HzProgressBar and status-mark rows (capsules: tinted pills) composed from tokens (no Horizon Desktop plan checklist)",
+        "DiffReview" to "HzDiffReview's file cards composed with an Accept / Reject bar per hunk and Accept all / Reject all (HzDiffReview has no decisions); unified view only",
+    )
+}
+
+// region Plain JSON readers
+
+private typealias Obj = Map<String, Any?>
+
+@Suppress("UNCHECKED_CAST")
+private fun Any?.obj(): Obj? = this as? Map<String, Any?>
+private fun List<Any?>.objs(): List<Obj> = mapNotNull { it.obj() }
+private fun Obj.str(key: String): String? = when (val v = this[key]) {
+    is String -> v
+    is Number -> jsonNumberText(v.toDouble())
+    is Boolean -> v.toString()
+    else -> null
+}
+private fun Obj.num(key: String): Double? = (this[key] as? Number)?.toDouble()
+private fun Obj.flag(key: String): Boolean = this[key] == true
+@Suppress("UNCHECKED_CAST")
+private fun Obj.items(key: String): List<Any?> = this[key] as? List<Any?> ?: emptyList()
+private fun Obj.objs(key: String): List<Obj> = items(key).objs()
+private fun Obj.strings(key: String): List<String> = items(key).mapNotNull { it as? String }
+private fun List<Any?>.floats(): List<Float> = mapNotNull { (it as? Number)?.toFloat() }
+
+/** `"allow-once"` → `AllowOnce`: a catalog enum value as a Kotlin enum name. */
+private fun enumName(text: String?): String? =
+    text?.takeIf { it.isNotEmpty() }?.split('-')?.joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+
+private inline fun <reified E : Enum<E>> enumOf(text: String?): E? = enumName(text)?.let { n -> enumValues<E>().firstOrNull { it.name == n } }
+
+private fun display(value: Any?): String = when (value) {
+    null -> "null"
+    is String -> value
+    is Number -> jsonNumberText(value.toDouble())
+    else -> jsonOf(value).toString()
+}
+
+// endregion
+
+// region CodeBlock, ToolRun
+
+@Composable
+private fun CodeBlockView(p: HzProps, m: Modifier) {
+    val language = hzLanguageOf(p.string("language") ?: "plain")
+    val applied = p.flag("applied")
+    Column(m.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.Space.s8)) {
+        HzCodeBlock(
+            p.text("code"), Modifier.fillMaxWidth(), language = language, filename = p.string("filename"),
+            diff = p.string("variant") == "diff" || language == HzCodeLanguage.Diff,
+            maxHeight = p.number("maxHeight")?.dp, label = p.string("label"),
+        )
+        if (p.hasAction("onInsert") || p.hasAction("onApply")) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(T.Space.s8, Alignment.End)) {
+                if (p.hasAction("onInsert")) {
+                    HzButton("Insert", { p.perform("onInsert") }, variant = HzButtonVariant.Ghost, size = HzSize.Sm)
+                }
+                if (p.hasAction("onApply")) {
+                    HzButton(
+                        if (applied) "Applied" else "Apply", { p.perform("onApply") }, variant = HzButtonVariant.Secondary,
+                        size = HzSize.Sm, enabled = !applied,
+                        leading = if (applied) ({ HzIcon(HzIcons.Check, size = 14.dp) }) else null,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun toolData(call: Obj): HzToolRunData = HzToolRunData(
+    id = call.str("id") ?: "",
+    tool = call.str("tool") ?: "tool",
+    title = call.str("title"),
+    status = enumOf<HzToolStatus>(call.str("status")) ?: HzToolStatus.Pending,
+    durationMs = call.num("durationMs")?.toLong(),
+    args = call["args"].obj()?.map { (k, v) -> k to display(v) } ?: emptyList(),
+    result = call.str("result"),
+    resultKind = enumOf<HzToolResultKind>(call.str("resultKind")) ?: HzToolResultKind.Text,
+    error = call.str("error"),
+)
+
+// endregion
+
+// region PlanChecklist
+
+/** "Title · N of M" over an xs progress bar (AI while a step runs), then status-mark rows or capsules. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlanChecklistView(p: HzProps, m: Modifier) {
+    val c = HzTheme.colors
+    val items = p.list("items").objs()
+    val resolved = items.count { it.str("status") == "done" || it.str("status") == "skipped" }
+    val live = items.any { it.str("status") == "active" }
+    val title = p.string("title") ?: "Plan"
+    Column(m.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.Space.s10)) {
+        Column(verticalArrangement = Arrangement.spacedBy(T.Space.s6)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(T.Space.s6)) {
+                HzIcon(HzIcons.ListChecks, size = 16.dp, color = c.fgMuted)
+                HzText(title, Modifier.weight(1f).semantics { heading() }, HzType.base, c.fg, HzType.medium, maxLines = 1)
+                HzText("$resolved of ${items.size}", step = HzType.sm, color = c.fgMuted, tabular = true, maxLines = 1)
+            }
+            HzProgressBar(
+                resolved.toFloat(), max = maxOf(1, items.size).toFloat(), tone = if (live) HzProgressTone.Ai else HzProgressTone.Ink,
+                size = HzProgressSize.Xs, showValue = false, contentDescription = "$title progress",
+            )
+        }
+        if (p.string("variant") == "capsules") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(T.Space.s6), verticalArrangement = Arrangement.spacedBy(T.Space.s6)) {
+                items.forEach { PlanCapsule(p, it) }
+            }
+        } else {
+            Column { items.forEach { PlanRow(p, it, 0) } }
+        }
+    }
+}
+
+private fun Modifier.planToggle(p: HzProps, item: Obj, label: String, hover: Color?, source: MutableInteractionSource): Modifier =
+    if (!p.hasAction("onToggle")) semantics(mergeDescendants = true) { contentDescription = label } else this
+        .clip(RoundedCornerShape(T.Radius.key))
+        .hoverable(source)
+        .then(if (hover != null) Modifier.background(hover) else Modifier)
+        .clickable(source, null, role = Role.Checkbox) { p.perform("onToggle", mapOf("itemId" to (item.str("id") ?: ""))) }
+        .semantics(mergeDescendants = true) { contentDescription = label }
+
+private fun statusText(status: String): String =
+    mapOf("pending" to "Pending", "active" to "In progress", "done" to "Done", "skipped" to "Skipped", "failed" to "Failed")[status] ?: status
+
+@Composable
+private fun PlanRow(p: HzProps, item: Obj, depth: Int) {
+    val c = HzTheme.colors
+    val status = item.str("status") ?: "pending"
+    val label = item.str("label") ?: ""
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    Column {
+        Row(
+            Modifier.fillMaxWidth().planToggle(p, item, "${statusText(status)}: $label", if (hovered) c.hover2 else null, source)
+                .padding(start = if (depth > 0) T.Space.s4 else 0.dp, top = T.Space.s4, bottom = T.Space.s4),
+            horizontalArrangement = Arrangement.spacedBy(T.Space.s10),
+        ) {
+            Box(Modifier.padding(top = 1.dp)) { PlanMark(status, big = true) }
+            Column(Modifier.weight(1f)) {
+                HzText(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(textDecoration = if (status == "skipped") TextDecoration.LineThrough else null)) { append(label) }
+                    },
+                    step = HzType.base,
+                    color = when (status) { "pending" -> c.fgMuted; "skipped" -> c.fgSubtle; else -> c.fg },
+                )
+                item.str("detail")?.let { HzText(it, step = HzType.sm, color = c.fgMuted) }
+            }
+        }
+        val children = item.objs("children")
+        if (children.isNotEmpty()) {
+            // Sub-steps hang from a 1px line-strong rail.
+            val rail = c.lineStrong
+            Column(
+                Modifier.padding(start = T.Space.s10)
+                    .drawBehind { drawRect(rail, size = Size(1.dp.toPx(), size.height)) }
+                    .padding(start = T.Space.s12),
+            ) { children.forEach { PlanRow(p, it, depth + 1) } }
+        }
+    }
+}
+
+@Composable
+private fun PlanCapsule(p: HzProps, item: Obj) {
+    val c = HzTheme.colors
+    val status = item.str("status") ?: "pending"
+    val label = item.str("label") ?: ""
+    val source = remember { MutableInteractionSource() }
+    val (fill, fg) = when (status) {
+        "active" -> c.hover2 to c.fg
+        "done" -> c.successTint to c.successFg
+        "failed" -> c.dangerTint to c.dangerFg
+        "skipped" -> c.hover2 to c.fgSubtle
+        else -> c.hover2 to c.fgMuted
+    }
+    Row(
+        Modifier.height(28.dp).widthIn(max = 256.dp).clip(CircleShape).background(fill)
+            .planToggle(p, item, "${statusText(status)}: $label", null, source)
+            .padding(start = T.Space.s8, end = T.Space.s12),
+        horizontalArrangement = Arrangement.spacedBy(T.Space.s6),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PlanMark(status, big = false)
+        HzText(
+            buildAnnotatedString {
+                withStyle(SpanStyle(textDecoration = if (status == "skipped") TextDecoration.LineThrough else null)) { append(label) }
+            },
+            step = HzType.sm, color = fg, maxLines = 1,
+        )
+    }
+}
+
+/** The round status mark of a step: 20 in rows, 16 in capsules. */
+@Composable
+private fun PlanMark(status: String, big: Boolean) {
+    val c = HzTheme.colors
+    val box = if (big) 20.dp else 16.dp
+    val glyph = if (big) 12.dp else 10.dp
+    Box(Modifier.size(box), contentAlignment = Alignment.Center) {
+        when (status) {
+            "done" -> Box(Modifier.size(box).background(c.success, CircleShape), contentAlignment = Alignment.Center) {
+                HzIcon(HzIcons.Check, size = glyph, color = c.onFill, strokeWidth = 3.5f)
+            }
+            "active" -> HzSpinner(size = if (big) 16.dp else 14.dp, tone = HzSpinnerTone.Ai)
+            "failed" -> HzIcon(HzIcons.Error, size = box, color = c.dangerFg)
+            "skipped" -> Box(Modifier.size(box).border(1.dp, c.lineStrong, CircleShape), contentAlignment = Alignment.Center) {
+                HzIcon(HzIcons.Minus, size = glyph, color = c.fgSubtle)
+            }
+            else -> Box(Modifier.size(box).border(1.dp, c.lineStrong, CircleShape))
+        }
+    }
+}
+
+// endregion
+
+// region PermissionPrompt, DecisionCard, AgentStatus, TokenUsage, WorkflowGraph, InsightCarousel
+
+private fun decisionCode(d: HzPermissionDecision): String = when (d) {
+    HzPermissionDecision.AllowOnce -> "allow-once"
+    HzPermissionDecision.AllowAlways -> "allow-always"
+    HzPermissionDecision.Deny -> "deny"
+}
+
+/** Deciding writes `decided` and `decidedNote`, then fires `onDecision`. */
+@Composable
+private fun PermissionPromptView(p: HzProps, m: Modifier) {
+    val action = p.map("action") ?: emptyMap()
+    val assistant = p.string("assistantName") ?: "Apollo"
+    HzPermissionPrompt(
+        HzPermissionAction(
+            tool = action.str("tool") ?: "", summary = action.str("summary") ?: "", command = action.str("command"),
+            files = action.strings("files"), risk = enumOf<HzRisk>(action.str("risk")) ?: HzRisk.Low,
+        ),
+        m, assistantName = assistant, title = p.string("title") ?: "$assistant wants to run a command",
+        description = p.string("description"),
+        decided = enumOf<HzPermissionDecision>(p.string("decided")),
+        decidedNote = p.string("decidedNote")?.takeIf { it.isNotEmpty() },
+        onDecision = { decision, note ->
+            p.write("decided", decisionCode(decision))
+            p.write("decidedNote", note ?: "")
+            p.perform("onDecision")
+        },
+    )
+}
+
+private fun Obj.option(label: String = "label"): HzQuestionOption? {
+    val id = str("id") ?: return null
+    return HzQuestionOption(
+        id, str(label) ?: id, str("description"), strings("pros"), strings("cons"), flag("recommended"),
+        enumOf<HzEffort>(str("effort")), str("detail"),
+    )
+}
+
+/** Picking writes `value`; Confirm writes the pick and fires `onConfirm`. */
+@Composable
+private fun DecisionCardView(p: HzProps, m: Modifier) {
+    HzDecisionCard(
+        p.string("title") ?: "", p.list("options").objs().mapNotNull { it.option(label = "title") }, m,
+        value = p.string("value")?.takeIf { it.isNotEmpty() },
+        onValueChange = { p.write("value", it) },
+        onConfirm = { id ->
+            p.write("value", id)
+            p.perform("onConfirm")
+        },
+    )
+}
+
+@Composable
+private fun AgentStatusView(p: HzProps, m: Modifier) {
+    HzAgentStatus(
+        enumOf<HzAgentState>(p.string("state")) ?: HzAgentState.Idle, m, name = p.string("name") ?: "Apollo",
+        detail = p.string("detail"), elapsedMs = p.number("elapsedMs")?.toLong(), model = p.string("model"), compact = p.flag("compact"),
+    )
+}
+
+@Composable
+private fun TokenUsageView(p: HzProps, m: Modifier) {
+    HzTokenUsage(
+        m, input = p.number("input")?.toLong(), output = p.number("output")?.toLong(), cached = p.number("cached")?.toLong(),
+        cost = p.number("cost"), currency = p.string("currency") ?: "USD", period = p.string("period"),
+        history = p.list("history").floats(), budget = p.number("budget") ?: 0.0,
+    )
+}
+
+/** `onNodeClick` fires with the node's id as `nodeId`. */
+@Composable
+private fun WorkflowGraphView(p: HzProps, m: Modifier) {
+    HzWorkflowGraph(
+        nodes = p.list("nodes").objs().map { n ->
+            val id = n.str("id") ?: ""
+            HzFlowNode(
+                id, n.str("label") ?: id, enumOf<HzFlowKind>(n.str("kind")) ?: HzFlowKind.Tool,
+                enumOf<HzFlowStatus>(n.str("status")) ?: HzFlowStatus.Idle, n.str("detail"),
+            )
+        },
+        edges = p.list("edges").objs().map { HzFlowEdge(it.str("from") ?: "", it.str("to") ?: "", it.str("label")) },
+        modifier = m,
+        direction = if (p.string("direction") == "horizontal") HzFlowDirection.Horizontal else HzFlowDirection.Vertical,
+        onNodeClick = { id -> if (p.hasAction("onNodeClick")) p.perform("onNodeClick", mapOf("nodeId" to id)) },
+    )
+}
+
+@Composable
+private fun InsightCarouselView(p: HzProps, m: Modifier) {
+    HzInsightCarousel(
+        p.list("insights").objs().mapIndexed { i, it ->
+            HzInsight(
+                it.str("id") ?: i.toString(), it.str("title") ?: "", it.str("value"), it.num("delta")?.toFloat(), it.str("body"),
+                it.items("series").floats(), enumOf<HzTone>(it.str("tone")),
+            )
+        },
+        m, pageSize = maxOf(1, p.number("pageSize")?.toInt() ?: 3),
+    )
+}
+
+// endregion
+
+// region DiffReview
+
+private fun Obj.status(): String = str("status") ?: "pending"
+
+/** [files] with [status] on the hunks [matching] (file index, hunk id); [onlyPending] skips decided hunks. */
+private fun setting(files: List<Obj>, status: String, onlyPending: Boolean = false, matching: (Int, String) -> Boolean): List<Obj> =
+    files.mapIndexed { i, file ->
+        file + ("hunks" to file.objs("hunks").map { h ->
+            if (!matching(i, h.str("id") ?: "") || (onlyPending && h.status() != "pending")) h else h + ("status" to status)
+        })
+    }
+
+private fun diffLine(raw: String, language: HzCodeLanguage): HzCodeLine {
+    val diff = when { raw.startsWith("+") -> HzDiff.Add; raw.startsWith("-") -> HzDiff.Remove; else -> null }
+    val text = if (raw.startsWith("+") || raw.startsWith("-") || raw.startsWith(" ")) raw.drop(1) else raw
+    return (hzHighlight(text, language).firstOrNull() ?: HzCodeLine(listOf(HzCodeToken(text)))).copy(diff = diff)
+}
+
+/**
+ * HzDiffReview's file cards (inset card, 36 panel header with chevron, file icon, path, +added −removed; hunk headers
+ * on the panel; diff-tinted mono lines) with a decision bar per hunk: Reject / Accept while pending, else its
+ * decision and Undo. A decision writes the hunk `status` into `files` and fires `onHunkDecision` with `fileIndex`,
+ * `hunkId` and `decision`; Accept all / Reject all (when set) settle every pending hunk first.
+ */
+@Composable
+private fun DiffReviewView(p: HzProps, m: Modifier) {
+    val c = HzTheme.colors
+    val files = p.list("files").objs()
+    val pending = files.sumOf { f -> f.objs("hunks").count { it.status() == "pending" } }
+    fun settleAll(status: String, action: String) {
+        p.write("files", setting(files, status, onlyPending = true) { _, _ -> true })
+        p.perform(action)
+    }
+    Column(m.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.Space.s12)) {
+        files.forEachIndexed { index, file ->
+            androidx.compose.runtime.key(index, file.str("path")) {
+                DiffFileCard(file) { hunkId, decision ->
+                    p.write("files", setting(files, decision) { i, id -> i == index && id == hunkId })
+                    if (decision != "pending") {
+                        p.perform("onHunkDecision", mapOf("fileIndex" to index, "hunkId" to hunkId, "decision" to decision))
+                    }
+                }
+            }
+        }
+        if (pending > 0 && (p.hasAction("onAcceptAll") || p.hasAction("onRejectAll"))) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(T.Space.s8, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                HzText("$pending to review", Modifier.weight(1f), HzType.sm, c.fgMuted, maxLines = 1)
+                if (p.hasAction("onRejectAll")) HzButton("Reject all", { settleAll("rejected", "onRejectAll") }, variant = HzButtonVariant.Ghost, size = HzSize.Sm)
+                if (p.hasAction("onAcceptAll")) HzButton("Accept all", { settleAll("accepted", "onAcceptAll") }, variant = HzButtonVariant.Primary, size = HzSize.Sm)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiffFileCard(file: Obj, decide: (String, String) -> Unit) {
+    val c = HzTheme.colors
+    val path = file.str("path") ?: ""
+    val kind = hzFileKindFromName(path)
+    val language = hzLanguageOf(path.substringAfterLast('.', ""))
+    var open by remember { mutableStateOf(true) }
+    val shape = RoundedCornerShape(T.Radius.card)
+    Column(Modifier.fillMaxWidth().background(c.inset, shape).clip(shape)) {
+        Row(
+            Modifier.fillMaxWidth().height(36.dp).background(c.panel)
+                .clickable(remember { MutableInteractionSource() }, null) { open = !open }
+                .semantics { contentDescription = "$path, ${if (open) "expanded" else "collapsed"}" }
+                .padding(horizontal = T.Space.s10),
+            horizontalArrangement = Arrangement.spacedBy(T.Space.s8),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HzIcon(HzIcons.ChevronRight, Modifier.rotate(if (open) 90f else 0f), 12.dp, c.fgSubtle)
+            HzFileIcon(kind)
+            HzText(path, Modifier.weight(1f), HzType.sm, c.fg, mono = true, maxLines = 1)
+            HzText("+${file.num("added")?.toInt() ?: 0}", step = HzType.xs, color = c.successFg, mono = true, tabular = true, maxLines = 1)
+            HzText("\u2212${file.num("removed")?.toInt() ?: 0}", step = HzType.xs, color = c.dangerFg, mono = true, tabular = true, maxLines = 1)
+        }
+        if (open) {
+            file.objs("hunks").forEachIndexed { i, hunk ->
+                val id = hunk.str("id") ?: "h$i"
+                val status = hunk.status()
+                Row(
+                    Modifier.fillMaxWidth().background(c.panel.copy(alpha = 0.6f)).padding(start = T.Space.s12, end = T.Space.s6, top = T.Space.s4, bottom = T.Space.s4),
+                    horizontalArrangement = Arrangement.spacedBy(T.Space.s8),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    HzText(hunk.str("header") ?: "", Modifier.weight(1f), HzType.xs, c.fgMuted, mono = true, maxLines = 1)
+                    if (status == "pending") {
+                        HzButton("Reject", { decide(id, "rejected") }, variant = HzButtonVariant.Ghost, size = HzSize.Sm)
+                        HzButton("Accept", { decide(id, "accepted") }, variant = HzButtonVariant.Secondary, size = HzSize.Sm)
+                    } else {
+                        HzBadge(
+                            if (status == "accepted") "Accepted" else "Rejected",
+                            tone = if (status == "accepted") HzTone.Success else HzTone.Danger,
+                        )
+                        HzButton("Undo", { decide(id, "pending") }, variant = HzButtonVariant.Ghost, size = HzSize.Sm)
+                    }
+                }
+                Column(Modifier.fillMaxWidth().alpha(if (status == "rejected") 0.5f else 1f)) {
+                    hunk.strings("lines").forEach { raw -> DiffRow(diffLine(raw, language)) }
+                }
+            }
+            Spacer(Modifier.height(T.Space.s4))
+        }
+    }
+}
+
+@Composable
+private fun DiffRow(line: HzCodeLine) {
+    val c = HzTheme.colors
+    val (tint, sign) = when (line.diff) {
+        HzDiff.Add -> c.successTint to "+"
+        HzDiff.Remove -> c.dangerTint to "-"
+        null -> Color.Transparent to " "
+    }
+    Row(Modifier.fillMaxWidth().background(tint).padding(horizontal = T.Space.s12)) {
+        HzText(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = c.fgSubtle)) { append("$sign ") }
+                for (tk in line.tokens) {
+                    withStyle(SpanStyle(color = tk.kind?.color(c) ?: c.fg, fontStyle = if (tk.kind == HzSyntax.Comment) androidx.compose.ui.text.font.FontStyle.Italic else null)) {
+                        append(tk.text)
+                    }
+                }
+            },
+            step = HzType.sm, color = c.fg, mono = true, maxLines = 1,
+        )
+    }
+}
+
+// endregion
+
+// region Blueprint, Question, ReviewFinding
+
+private fun Obj.reply(): HzThreadReply? {
+    val author = str("author") ?: return null
+    return HzThreadReply(author, str("text") ?: "", str("meta"), flag("agent"), str("id"))
+}
+
+/** `flow`, `step` and `level` write back; `onNodeClick` carries `nodeId`. */
+@Composable
+private fun BlueprintView(p: HzProps, m: Modifier) {
+    val nodes = p.list("nodes").objs().mapNotNull { n ->
+        val id = n.str("id") ?: return@mapNotNull null
+        HzBlueprintNode(id, n.str("label") ?: id, n.str("detail"), enumOf<HzBlueprintKind>(n.str("kind")) ?: HzBlueprintKind.Service, n.str("group"))
+    }
+    val groups = p.list("groups").objs().mapNotNull { g -> g.str("id")?.let { HzBlueprintGroup(it, g.str("label") ?: it, g.str("parent")) } }
+    val edges = p.list("edges").objs().mapNotNull { e ->
+        val from = e.str("from") ?: return@mapNotNull null
+        val to = e.str("to") ?: return@mapNotNull null
+        HzBlueprintEdge(from, to, e.str("label"), enumOf<HzBlueprintEdgeKind>(e.str("kind")) ?: HzBlueprintEdgeKind.Data)
+    }
+    val flows = p.list("flows").objs().mapNotNull { f ->
+        val id = f.str("id") ?: return@mapNotNull null
+        HzBlueprintFlow(id, f.str("label") ?: id, f.objs("steps").mapNotNull { s ->
+            HzBlueprintStep(s.str("from") ?: return@mapNotNull null, s.str("to") ?: return@mapNotNull null, s.str("text") ?: "")
+        })
+    }
+    HzBlueprint(
+        p.string("title") ?: "", nodes, m, groups, edges, flows,
+        flow = p.string("flow")?.takeIf { it.isNotEmpty() } ?: flows.firstOrNull()?.id ?: "",
+        onFlowChange = { p.write("flow", it) },
+        step = p.number("step")?.toInt() ?: 0, onStepChange = { p.write("step", it) },
+        level = p.string("level") ?: "", onLevelChange = { p.write("level", it) },
+        onNodeClick = { id -> if (p.hasAction("onNodeClick")) p.perform("onNodeClick", mapOf("nodeId" to id)) },
+        height = p.number("height")?.dp,
+    )
+}
+
+/** `value`, `otherText` and `status` write back (Send writes `answered`); `onReply` appends to `thread` and carries `text`. */
+@Composable
+private fun QuestionView(p: HzProps, m: Modifier) {
+    val thread = p.list("thread").objs()
+    HzQuestion(
+        p.string("title") ?: "", p.list("options").objs().mapNotNull { it.option() }, m,
+        description = p.string("description"), multiple = p.flag("multiple"), allowOther = p.flag("allowOther"), allowMore = p.flag("allowMore"),
+        value = p.stringList("value") ?: emptyList(), onValueChange = { p.write("value", it) },
+        otherText = p.string("otherText") ?: "", onOtherTextChange = { p.write("otherText", it) },
+        status = enumOf<HzQuestionStatus>(p.string("status")) ?: HzQuestionStatus.Open,
+        thread = thread.mapNotNull { it.reply() },
+        onSubmit = { _, _ ->
+            p.write("status", "answered")
+            p.perform("onSubmit")
+        },
+        onReply = if (!p.hasAction("onReply")) null else { text ->
+            p.write("thread", thread + mapOf("author" to "You", "text" to text))
+            p.perform("onReply", mapOf("text" to text))
+        },
+        enabled = !p.flag("disabled"),
+    )
+}
+
+/**
+ * `findings` (statuses, replies) and `active` write back; `onApplyFix` (→ applying), `onDismiss` (→ dismissed),
+ * `onReopen` (→ open) carry `findingId`, `onReply` also `text`.
+ */
+@Composable
+private fun ReviewFindingView(p: HzProps, m: Modifier) {
+    val list = p.list("findings").objs()
+    val findings = list.mapNotNull { f ->
+        val id = f.str("id") ?: return@mapNotNull null
+        HzFinding(
+            id, enumOf<HzFindingSeverity>(f.str("severity")) ?: HzFindingSeverity.Minor,
+            f.str("title") ?: "", f.str("file") ?: "", f.num("line")?.toInt() ?: 1, f.num("endLine")?.toInt(),
+            f.str("reviewer"), f.str("category"), f.str("code"), f.num("codeStart")?.toInt(), f.str("reasoning"),
+            f.strings("fix"), f.num("fixStart")?.toInt(), enumOf<HzFindingStatus>(f.str("status")) ?: HzFindingStatus.Open,
+            f.str("resolution"), f.objs("replies").mapNotNull { it.reply() },
+        )
+    }
+    fun update(id: String, change: (Obj) -> Obj) = p.write("findings", list.map { if (it.str("id") == id) change(it) else it })
+    fun status(id: String, s: String, event: String) {
+        update(id) { it + ("status" to s) }
+        p.perform(event, mapOf("findingId" to id))
+    }
+    HzReviewFinding(
+        findings, m, active = p.string("active")?.takeIf { it.isNotEmpty() }, onActiveChange = { p.write("active", it) },
+        onApplyFix = { status(it, "applying", "onApplyFix") },
+        onDismiss = { status(it, "dismissed", "onDismiss") },
+        onReopen = { status(it, "open", "onReopen") },
+        onReply = { id, text ->
+            update(id) { it + ("replies" to it.objs("replies") + mapOf("author" to "You", "text" to text)) }
+            p.perform("onReply", mapOf("findingId" to id, "text" to text))
+        },
+        applyHint = p.string("applyHint"), enabled = !p.flag("disabled"),
+    )
+}
+
+// endregion

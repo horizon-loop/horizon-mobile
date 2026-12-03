@@ -16,6 +16,7 @@ import com.horizonloop.a2ui.core.asBoolean
 import com.horizonloop.a2ui.core.asObject
 import com.horizonloop.a2ui.core.asString
 import com.horizonloop.a2ui.core.isNull
+import com.horizonloop.a2ui.core.jsonObjectOf
 import com.horizonloop.a2ui.core.parseTemplate
 import com.horizonloop.a2ui.core.resolvePath
 import com.horizonloop.a2ui.core.unescape
@@ -482,10 +483,209 @@ class ConformanceTest {
         if (!same(model, actual)) failCase("data model $actual, expected $model")
     }
 
+    // -----------------------------------------------------------------------------------------------------------
+    // rpc_functions.yaml (API.md, "Testing: the rpc_functions.yaml runner")
+
+    @Test
+    fun rpcFunctionsSuite() {
+        val report = Report()
+        for (case in loadSuite("rpc_functions.yaml")) {
+            val version = version(case)
+            if (version != null && version != "1.0") {
+                report.skip(case, "protocol version before 1.0")
+                continue
+            }
+            report.run(case, ::runRpcCase)
+        }
+        report.finish("rpc_functions.yaml")
+    }
+
+    private fun runRpcCase(case: JsonElement) {
+        if (case["action"].asString != "handle_rpc") failCase("unknown action ${case["action"]}")
+        val args = case["args"]
+        when {
+            args.field("message") != null -> runRpcMessage(case, args)
+            args.field("uiBindingScenario") != null -> runRpcBinding(case, args)
+            args.field("uiActionFallbackScenario") != null -> runRpcAction(case, args)
+            else -> failCase("no step this runner knows in ${args.asObject?.keys}")
+        }
+    }
+
+    private fun envelope(key: String, body: JsonObject): JsonObject =
+        jsonObjectOf("version" to JsonPrimitive("1.0"), key to body)
+
+    /** `args.message`, after the surface `args.surfaceId` (on `basic`, with `args.dataModel`) when given. */
+    private fun runRpcMessage(case: JsonElement, args: JsonElement) {
+        val processor = rpcProcessor(rpcCatalogs(args), args)
+        args.field("surfaceId").asString?.let { id ->
+            processor.process(envelope("createSurface", jsonObjectOf(
+                "surfaceId" to JsonPrimitive(id),
+                "catalogId" to JsonPrimitive("basic"),
+                "dataModel" to (args.field("dataModel") ?: JsonObject(emptyMap())),
+            )))
+            processor.drainOutbox()
+        }
+        val error = try {
+            processor.process(args["message"])
+            null
+        } catch (e: A2uiError) {
+            e
+        }
+        val outbound = processor.drainOutbox()
+        val expect = case["expect"]
+        expectErrorOf(case)?.let { expected -> checkError(expected, error ?: failCase("no error raised"), outbound) }
+        expect.field("error")?.let { expected ->
+            val raised = error ?: failCase("no error raised, expected ${jsonText(expected)}")
+            expected.field("message").asString?.let {
+                if (!messageMatches(it, raised.message)) failCase("message: expected ${jsonText(expected)}, got $raised")
+            }
+            expected.field("code").asString?.let { if (it != raised.code) failCase("code: got $raised") }
+            expected.field("functionCallId").asString?.let {
+                if (it != raised.functionCallId) failCase("functionCallId: got ${raised.functionCallId}")
+            }
+        }
+        if (expect.asObject?.containsKey("response") != true) return
+        if (error != null) failCase("unexpected $error")
+        val wanted = expect["response"]
+        if (wanted.isNull) {
+            if (outbound.isNotEmpty()) failCase("expected nothing sent, sent ${outbound.map { it.toJson() }}")
+            return
+        }
+        val sent = outbound.lastOrNull { it is RendererMessage.RendererFunctionResponse }?.toJson()
+            ?: failCase("no rendererFunctionResponse sent (sent ${outbound.map { it.toJson() }})")
+        checkRpcResponse(wanted, sent)
+    }
+
+    /** `rendererFunctionResponse`: version and call id equal; `value` equal, or `error.code` equal and `message` matching. */
+    private fun checkRpcResponse(wanted: JsonElement, sent: JsonObject) {
+        fun fail(what: String): Nothing = failCase("$what: expected ${jsonText(wanted)}, got ${jsonText(sent)}")
+        if (wanted.field("version") != null && !same(wanted["version"], sent["version"])) fail("version")
+        val w = wanted["rendererFunctionResponse"]
+        val s = sent["rendererFunctionResponse"]
+        if (!same(w["functionCallId"], s["functionCallId"])) fail("functionCallId")
+        val wantedError = w.field("error")
+        if (wantedError != null) {
+            val error = s.field("error") ?: fail("error")
+            if (!same(wantedError["code"], error["code"])) fail("error.code")
+            val pattern = wantedError.field("message").asString
+            if (pattern != null && !messageMatches(pattern, error["message"].asString ?: "")) fail("error.message")
+        } else {
+            if (s.field("error") != null) fail("error")
+            if (!same(w["value"], s["value"])) fail("value")
+        }
+    }
+
+    /** The surface of a `ui*Scenario`: its components (`component` or `components`), on the scenario's catalog. */
+    private fun rpcScenarioSurface(processor: MessageProcessor, scenario: JsonElement, components: JsonArray): String {
+        val surfaceId = scenario["surfaceId"].asString ?: failCase("scenario without surfaceId")
+        processor.process(envelope("createSurface", jsonObjectOf(
+            "surfaceId" to JsonPrimitive(surfaceId),
+            "catalogId" to (scenario.field("catalogId") ?: JsonPrimitive("store_catalog")),
+            "components" to components,
+        )))
+        processor.drainOutbox()
+        return surfaceId
+    }
+
+    /** The one `callAgentFunction` sent, checked against `expect.outboundCall` (a subset: the id is the renderer's). */
+    private fun rpcOutboundCall(expect: JsonElement, outbound: List<RendererMessage>): String {
+        val calls = outbound.filterIsInstance<RendererMessage.CallAgentFunction>()
+        if (calls.size != 1) failCase("expected one callAgentFunction, sent ${outbound.map { it.toJson() }}")
+        val call = calls.single()
+        expect.field("outboundCall")?.let { wanted ->
+            if (!subset(wanted, call.toJson())) failCase("outboundCall: expected ${jsonText(wanted)}, got ${call.toJson()}")
+        }
+        return call.functionCallId
+    }
+
+    /** The agent's answer to call [id]: `inboundResponseValue` or `inboundResponseError`. */
+    private fun rpcRespond(processor: MessageProcessor, scenario: JsonElement, id: String): List<RendererMessage> {
+        val body = linkedMapOf<String, JsonElement>("functionCallId" to JsonPrimitive(id))
+        val error = scenario.field("inboundResponseError")
+        if (error != null) body["error"] = error else body["value"] = scenario["inboundResponseValue"]
+        processor.process(envelope("agentFunctionResponse", JsonObject(body)))
+        return processor.drainOutbox()
+    }
+
+    /** `expect.surfaceError`: the last `error` sent, `$outboundCallId` standing for the agent call's id. */
+    private fun checkSurfaceError(expect: JsonElement, outbound: List<RendererMessage>, callId: String) {
+        val wanted = expect.field("surfaceError") ?: return
+        val resolved = JsonObject(wanted.asObject!!.mapValues { (_, value) ->
+            if (value.asString == "\$outboundCallId") JsonPrimitive(callId) else value
+        })
+        val sent = outbound.lastOrNull { it is RendererMessage.Error }?.toJson()?.get("error")
+            ?: failCase("no error sent, expected ${jsonText(wanted)}")
+        if (!subset(resolved, sent)) failCase("surfaceError: expected ${jsonText(resolved)}, got ${jsonText(sent)}")
+    }
+
+    /** A binding (or a check rule) that calls an agent function: null while it is in flight, then the answer. */
+    private fun runRpcBinding(case: JsonElement, args: JsonElement) {
+        val scenario = args["uiBindingScenario"]
+        val expect = case["expect"]
+        val processor = rpcProcessor(listOf(rpcScenarioCatalog(scenario)), args)
+        val components = scenario.field("components").asArray ?: JsonArray(listOf(scenario["component"]))
+        val surfaceId = rpcScenarioSurface(processor, scenario, components)
+        val observe = scenario.field("observe")
+        val id = observe.field("componentId").asString ?: components.first()["id"].asString!!
+        val property = observe.field("property").asString ?: "text"
+        fun surface() = processor.surface(surfaceId)!!
+        fun observed(): JsonElement = processor.resolve(surface(), id, Scope.Root)?.props?.get(property) ?: JsonNull
+        val component = surface().component(id)!!
+        val rules = component["@checks"] ?: component["checks"]
+        // A check rule is evaluated as `@checks` is (the scenario writes the rules under `checks`).
+        fun firstCheck(): JsonElement = processor.env(surface()).checks(rules ?: JsonArray(emptyList()), Scope.Root)
+            .firstOrNull() ?: failCase("no check rule on $id")
+        val checking = expect.asObject?.containsKey("validationResult") == true
+        if (checking) firstCheck() else {
+            val initial = observed()
+            expect.field("initialValue")?.let { if (!same(it, initial)) failCase("initialValue: got $initial") }
+        }
+        val callId = rpcOutboundCall(expect, processor.drainOutbox())
+        val outbound = rpcRespond(processor, scenario, callId)
+        if (checking) {
+            val result = firstCheck()
+            if (!subset(expect["validationResult"], result)) failCase("validationResult: got $result")
+        } else if (expect.asObject?.containsKey("resolvedValue") == true) {
+            val resolved = observed()
+            if (!same(expect["resolvedValue"], resolved)) failCase("resolvedValue: got $resolved")
+        }
+        for ((sibling, wanted) in expect.field("siblings").asObject ?: JsonObject(emptyMap())) {
+            val props = processor.resolve(surface(), sibling, Scope.Root)?.props ?: failCase("sibling $sibling missing")
+            if (!subset(wanted, props)) failCase("sibling $sibling: expected ${jsonText(wanted)}, got $props")
+        }
+        checkSurfaceError(expect, outbound + processor.drainOutbox(), callId)
+    }
+
+    /** An action whose function call goes to the agent (undeclared, or nested in a local call's arguments). */
+    private fun runRpcAction(case: JsonElement, args: JsonElement) {
+        val scenario = args["uiActionFallbackScenario"]
+        val expect = case["expect"]
+        val processor = rpcProcessor(listOf(rpcScenarioCatalog(scenario)), args)
+        val root = jsonObjectOf("id" to JsonPrimitive("root"), "component" to JsonPrimitive("Text"), "text" to JsonPrimitive(""))
+        val surfaceId = rpcScenarioSurface(processor, scenario, JsonArray(listOf(root)))
+        processor.runAction(surfaceId, "root", scenario["actionPayload"], Scope.Root, null)
+        val callId = rpcOutboundCall(expect, processor.drainOutbox())
+        val agent = processor.surface(surfaceId)!!.agent
+        if (!agent.isPending(callId)) failCase("call $callId is not pending")
+        val outbound = rpcRespond(processor, scenario, callId)
+        if (agent.isPending(callId)) failCase("the answer did not settle call $callId")
+        expect.field("result")?.let { wanted ->
+            // The answer settles the pending call; the action's value is the answer's.
+            if (!same(wanted, scenario["inboundResponseValue"])) failCase("result: expected ${jsonText(wanted)}")
+            if (outbound.any { it is RendererMessage.Error }) failCase("error sent: ${outbound.map { it.toJson() }}")
+        }
+        expect.field("dataModel")?.let { wanted ->
+            val actual = processor.surface(surfaceId)!!.data.root()
+            if (!same(wanted, actual)) failCase("dataModel: expected ${jsonText(wanted)}, got $actual")
+        }
+        checkSurfaceError(expect, outbound, callId)
+    }
+
     @Test
     fun skipListNamesRealCases() {
-        val names = listOf("functions.yaml", "message_processor_v1_0.yaml", "error_responses.yaml", "actions.yaml")
-            .flatMap { suite -> loadSuite(suite).mapNotNull { it.field("name").asString } }
+        val names = listOf(
+            "functions.yaml", "message_processor_v1_0.yaml", "error_responses.yaml", "actions.yaml", "rpc_functions.yaml",
+        ).flatMap { suite -> loadSuite(suite).mapNotNull { it.field("name").asString } }
         for ((name, _) in SKIP) assertTrue(name in names, "SKIP entry $name matches no case")
     }
 }

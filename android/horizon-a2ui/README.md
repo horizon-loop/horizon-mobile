@@ -49,6 +49,27 @@ HzTheme {
   load remote images need the `INTERNET` permission.
 - `DateTimeInput` shows the locale's short form (the system locale) and writes ISO 8601.
 
+### Desktop gaps
+
+Props Horizon Desktop has no equivalent for, and what is drawn instead:
+
+| Component | Prop | Desktop |
+|---|---|---|
+| Sparkline | `animate` | ignored: nothing animates on mount |
+| DataGrid | `stickyHeader` | ignored: the HzDataGrid header always stays above the scrolling rows |
+| Tree | `onActivate` | fires on double click or Enter (HzTree's activation); a single click selects |
+| Stat | `icon` | drawn only when HzIcons has the name (HzStat takes an `HzIcon`) |
+| Accordion, ErrorCard, Timeline, PropertyGrid, ProgressSteps, Stepper, Banner, EmptyState | (layout) | no Horizon Desktop component: composed from desktop tokens (see `HorizonA2ui.substitutes`) |
+| CodeBlock | `showLineNumbers`, `wrap` | ignored: HzCodeBlock has no gutter and scrolls long lines sideways |
+| CodeBlock | `onApply`, `onInsert`, `applied` | small Insert / Apply (Applied) buttons under the block (HzCodeBlock's header holds only Copy) |
+| DiffReview | `view: "split"` | unified view only; hunk decisions composed around HzDiffReview's file-card look (HzDiffReview has no decisions) |
+| PlanChecklist | (layout) | no Horizon Desktop component: header, xs HzProgressBar and status-mark rows / capsules from desktop tokens |
+| Link, TextArea, NumberField, RadioGroup, TagInput, FileDrop, Tag, ResourceChip, AvatarStack, StatusPill | (layout) | no Horizon Desktop component: composed from desktop tokens and kit pieces (see `HorizonA2ui.substitutes`) |
+| ButtonGroup | `children` | HzButtonGroup takes labelled buttons only: a group with any other child (an IconButton, a Row) draws the children in a row (attached: overlapping by 1px) |
+| TagInput | `suggestions` | small soft buttons under the well while the field is focused; no ArrowUp / ArrowDown navigation of the web's tray |
+| FileDrop | `accept` | the FileDialog filters by extension and probed MIME type; macOS's native dialog ignores AWT filters, so there any file can be picked (drops are not filtered, as on the web) |
+| Select | `required` | no marker (HzSelect has none; the web sets only `aria-required`) |
+
 ## Build and test
 
 ```

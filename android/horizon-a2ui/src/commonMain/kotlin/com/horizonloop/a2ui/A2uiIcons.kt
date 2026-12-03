@@ -44,7 +44,8 @@ public object A2uiIcons {
     public fun svg(path: String, strokeWidth: Float = 1.75f): ImageVector =
         vectors.getOrPut("svg:$path@$strokeWidth") { vector(listOf(path), strokeWidth) }
 
-    private fun paths(name: String): List<String>? {
+    /** The SVG path data of [named]'s icon (a kit's own icon type is built from them); null when unknown. */
+    internal fun paths(name: String): List<String>? {
         val basic = table["basic"].asObject
         val horizon = table["horizon"].asObject
         val array = basic?.get(name).asArray ?: horizon?.get(name).asArray

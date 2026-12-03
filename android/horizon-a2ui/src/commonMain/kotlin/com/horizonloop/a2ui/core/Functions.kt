@@ -41,8 +41,11 @@ public val CONTEXT_FUNCTIONS: List<String> = listOf("formatString", "openUrl")
  * the name; otherwise it is routed to the agent (`callAgentFunction`). A new instance holds the Basic Catalog's
  * functions.
  */
-public class Functions private constructor(private val byName: HashMap<String, FunctionImpl>) {
-    public constructor() : this(HashMap()) {
+public class Functions private constructor(
+    private val byName: HashMap<String, FunctionImpl>,
+    private val templates: HashSet<String>,
+) {
+    public constructor() : this(HashMap(), hashSetOf("formatString")) {
         val basic: List<Pair<String, (JsonObject) -> JsonElement>> = listOf(
             "required" to ::required,
             "regex" to ::regex,
@@ -70,11 +73,23 @@ public class Functions private constructor(private val byName: HashMap<String, F
 
     public fun get(name: String): FunctionImpl? = byName[name]
 
+    /**
+     * Makes [name] a template function like `formatString`: the evaluator formats its `value` argument (a template
+     * with `${...}` expressions, whose calls inherit the function's catalog) into the result, and the calls in the
+     * template are checked like nested calls when the agent calls it (`callRendererFunction`).
+     */
+    public fun registerTemplate(name: String) {
+        templates += name
+    }
+
+    /** Whether [name] is a template function ([registerTemplate]; `formatString` always is). */
+    public fun isTemplate(name: String): Boolean = name in templates
+
     /** Whether [name] runs on the renderer (a registered function or one the evaluator implements). */
-    public fun has(name: String): Boolean = name in byName || name in CONTEXT_FUNCTIONS
+    public fun has(name: String): Boolean = name in byName || name in CONTEXT_FUNCTIONS || name in templates
 
     /** An independent copy (Rust's `Clone`). */
-    public fun copy(): Functions = Functions(HashMap(byName))
+    public fun copy(): Functions = Functions(HashMap(byName), HashSet(templates))
 }
 
 /**

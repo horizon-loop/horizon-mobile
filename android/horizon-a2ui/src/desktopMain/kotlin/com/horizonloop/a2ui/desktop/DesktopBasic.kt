@@ -166,7 +166,7 @@ private fun leadingIcon(name: String?): (@Composable () -> Unit)? {
 
 /** The web `Field`: label and failing `@checks` through HzFormField; the bare input when there is neither. */
 @Composable
-private fun Field(label: String?, props: HzProps, modifier: Modifier, content: @Composable () -> Unit) {
+internal fun Field(label: String?, props: HzProps, modifier: Modifier, content: @Composable () -> Unit) {
     val error = props.error()
     if (label.isNullOrEmpty() && error == null) {
         Box(modifier) { content() }
@@ -186,7 +186,7 @@ private fun Field(label: String?, props: HzProps, modifier: Modifier, content: @
  * text; the user's edit goes to [onEdit].
  */
 @Composable
-private fun rememberBoundText(shown: String, onEdit: (String) -> Unit): TextFieldState {
+internal fun rememberBoundText(shown: String, onEdit: (String) -> Unit): TextFieldState {
     val state = remember { TextFieldState(shown) }
     val current by rememberUpdatedState(shown)
     val edit by rememberUpdatedState(onEdit)
@@ -201,7 +201,7 @@ private fun rememberBoundText(shown: String, onEdit: (String) -> Unit): TextFiel
 
 /** The `hz-field` well for inputs HzTextField does not cover (multi-line, secure). */
 @Composable
-private fun FieldWell(
+internal fun FieldWell(
     source: MutableInteractionSource,
     invalid: Boolean,
     enabled: Boolean,

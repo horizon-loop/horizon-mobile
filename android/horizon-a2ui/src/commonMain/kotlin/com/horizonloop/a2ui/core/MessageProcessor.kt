@@ -83,6 +83,12 @@ public class MessageProcessor(catalogs: List<Catalog> = listOf(Catalog.basic()))
     private val outbox = mutableListOf<RendererMessage>()
     private val effects = mutableListOf<Effect>()
 
+    /**
+     * Whether a user gesture is in progress. A host that relays an agent's `callRendererFunction` within one sets it,
+     * so functions that require user activation may run for the agent; otherwise they are refused.
+     */
+    public var userActivation: Boolean = false
+
     public fun withValidation(config: ValidationConfig): MessageProcessor = apply { this.config = config }
 
     public fun validation(): ValidationConfig = config
@@ -567,13 +573,18 @@ public class MessageProcessor(catalogs: List<Catalog> = listOf(Catalog.basic()))
             surface = surface(call.surfaceId) ?: return reject("No active surface '${call.surfaceId}'")
             data = surface.data.root()
         }
-        val catalog = catalogs[catalogId]?.takeIf { it.protocolVersion == PROTOCOL_VERSION }
-            ?: return reject("Catalog not found: $catalogId")
-        checkAgentCallable(catalog, obj)?.let { return reject(it) }
-        if (!functions.has(name) || catalog.function(name) == null) {
-            return reject("Function '$name' is not registered on this renderer")
+        val catalog = catalogs[catalogId] ?: return reject("Catalog not found: $catalogId")
+        if (catalog.protocolVersion != PROTOCOL_VERSION) {
+            return reject(
+                "Catalog '$catalogId' protocol version ${catalog.protocolVersion} does not match message protocol " +
+                    "version $PROTOCOL_VERSION",
+            )
         }
+        AgentCallCheck(catalogs, functions, surface?.catalogId, userActivation).refusal(obj)?.let { return reject(it) }
+        if (!functions.has(name)) return reject("Function '$name' is not registered on this renderer")
         val env = Env.detached(data, catalogs, functions, surface?.catalogId)
+        env.agentCaller = true
+        env.userActivation = userActivation
         return try {
             FunctionOutcome.Success(env.call(obj, Scope.Root, Mode.Binding, null))
         } catch (error: A2uiError) {
@@ -773,49 +784,96 @@ private fun literalMismatch(def: ComponentDef, key: String, schema: JsonElement,
 
 /**
  * `callRendererFunction` may run only functions the catalog lets the agent call, and so may every call nested in its
- * arguments. Functions needing user activation never run for the agent. Returns the refusal, or null.
+ * arguments and every call in the templates of template functions (`formatString`). Functions that require user
+ * activation run for the agent only while [userActivation] holds. A refusal of the agent (`rendererOnly`, no user
+ * activation) anywhere in the call wins over an unknown catalog or function, a malformed template or an argument
+ * that does not fit the function's `args` schema, which are reported next. Nested calls resolve their catalog as the
+ * evaluator does: their own `catalogId`, else the surface default; template calls take their function's catalog.
  */
-private fun checkAgentCallable(catalog: Catalog, call: JsonElement): String? {
-    when (call) {
-        is JsonObject -> {
-            val name = call["@call"].asString
-            if (name != null && !name.startsWith('@')) {
-                val def = catalog.function(name)
-                    ?: return "Function '$name' is not registered in catalog '${catalog.id}'"
-                if (!def.allowedCallers.agentMayCall()) {
-                    return "Function '$name' cannot be called by agent (allowedCallers is rendererOnly)."
+private class AgentCallCheck(
+    private val catalogs: CatalogSet,
+    private val functions: Functions,
+    private val defaultCatalog: String?,
+    private val userActivation: Boolean,
+) {
+    private var refusal: String? = null
+    private var invalid: String? = null
+
+    fun refusal(call: JsonObject): String? {
+        visit(call, call["catalogId"].asString)
+        return refusal ?: invalid
+    }
+
+    private fun visit(value: JsonElement, inherited: String?) {
+        when (value) {
+            is JsonObject -> {
+                val name = value["@call"].asString
+                if (name != null && !name.startsWith('@')) {
+                    val catalogId = value["catalogId"].asString ?: inherited ?: defaultCatalog
+                    checkCall(name, catalogId, value["args"])
                 }
-                if (def.requiresUserActivation) return "Function '$name' requires user activation"
-                val template = call["args"].field("value").asString
-                if (name == "formatString" && template != null) {
-                    val parts = try {
-                        parseTemplate(template)
-                    } catch (error: A2uiError) {
-                        return error.message
-                    }
-                    for (part in parts) checkTemplateCallable(catalog, part)?.let { return it }
-                }
+                // Nested calls name their own catalog or take the surface default, as the evaluator resolves them.
+                for ((key, item) in value) if (key != "catalogId") visit(item, null)
             }
-            for (value in call.values) checkAgentCallable(catalog, value)?.let { return it }
-            return null
+            is JsonArray -> for (item in value) visit(item, null)
+            else -> Unit
         }
-        is JsonArray -> {
-            for (item in call) checkAgentCallable(catalog, item)?.let { return it }
-            return null
+    }
+
+    private fun checkCall(name: String, catalogId: String?, args: JsonElement?) {
+        val catalog = catalogId?.let { catalogs[it] }
+        val def = catalog?.function(name)
+        when {
+            catalogId == null -> Unit // the evaluator reports the missing catalog
+            catalog == null -> invalid("Catalog not found: $catalogId")
+            def == null -> invalid("Function not found: $name")
+            !def.allowedCallers.agentMayCall() ->
+                refuse("Function '$name' cannot be called by agent (allowedCallers is rendererOnly).")
+            def.requiresUserActivation && !userActivation ->
+                refuse("Function '$name' requires user activation context to execute.")
+            else -> argumentMismatch(name, def.args, args)?.let(::invalid)
         }
-        else -> return null
+        val template = args.field("value").asString
+        if (catalog != null && functions.isTemplate(name) && template != null) {
+            val parts = try {
+                parseTemplate(template)
+            } catch (error: A2uiError) {
+                invalid(error.message)
+                return
+            }
+            for (part in parts) visitTemplate(part, catalog.id)
+        }
+    }
+
+    private fun visitTemplate(expr: Expr, catalogId: String) {
+        if (expr !is Expr.Call) return
+        if (!expr.name.startsWith('@')) checkCall(expr.name, catalogId, null)
+        for ((_, arg) in expr.args) visitTemplate(arg, catalogId)
+    }
+
+    private fun refuse(message: String) {
+        if (refusal == null) refusal = message
+    }
+
+    private fun invalid(message: String) {
+        if (invalid == null) invalid = message
     }
 }
 
-private fun checkTemplateCallable(catalog: Catalog, expr: Expr): String? {
-    if (expr !is Expr.Call) return null
-    if (!expr.name.startsWith('@')) {
-        val def = catalog.function(expr.name) ?: return "Function '${expr.name}' is not registered"
-        if (!def.allowedCallers.agentMayCall() || def.requiresUserActivation) {
-            return "Function '${expr.name}' cannot be called by agent"
+/** Why literal [args] do not fit a function's `args` [schema] (required keys, top-level types), or null. */
+private fun argumentMismatch(name: String, schema: JsonElement?, args: JsonElement?): String? {
+    if (schema == null || args !is JsonObject) return null
+    (schema.field("required") as? JsonArray)?.forEach { key ->
+        val required = key.asString ?: return@forEach
+        if (required !in args) return "Invalid arguments for '$name': '$required' is required"
+    }
+    val properties = schema.field("properties") as? JsonObject ?: return null
+    for ((key, value) in args) {
+        val property = properties[key] ?: continue
+        if (!literalMatches(property, value)) {
+            return "Invalid argument '$key' for '$name': expected ${property.field("type").asString}"
         }
     }
-    for ((_, arg) in expr.args) checkTemplateCallable(catalog, arg)?.let { return it }
     return null
 }
 

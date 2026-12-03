@@ -164,11 +164,89 @@ The catalogs and the icon table are compiled in (`build/generated/a2uiData`, fro
 `ios/Sources/HorizonA2UI/Resources/{catalog,icons}.json` and `android/horizon-a2ui/catalogs/`), so every target reads
 them synchronously.
 
-## Conformance
+## Testing
+
+### Conformance
 
 `src/commonTest/.../conformance` replays the A2UI project's 14 core suites (vendored in `src/commonTest/a2ui-spec`,
 see its ATTRIBUTION), the Basic Catalog's 43 examples, the specification's contact form, HorizonUI's fixtures and
 basic-catalog-all, converted to Kotlin by `tools/a2ui-suites.py` (`--check`). It runs on desktop JVM, Android (host
-tests) and the iOS simulator: **426 cases pass, 21 are skipped, 0 fail**, as horizon-gpui's Rust engine. The skips
-are listed with their reasons in `ConformanceSupport.kt` (horizon-gpui's 12, plus cases that only apply to v0.9),
-and a skip that matches no case fails the run.
+tests) and the iOS simulator: **457 cases pass, 30 are skipped, 0 fail**. That is horizon-gpui's 426 / 21 plus
+`rpc_functions.yaml` (31 / 9), which horizon-gpui and horizon-zgx do not run yet. The skips are listed with their
+reasons in `ConformanceSupport.kt` (horizon-gpui's 12, the 9 below, plus cases that only apply to v0.9), and a skip
+that matches no case fails the run.
+
+### The rpc_functions.yaml runner
+
+Every case is `action: handle_rpc`; its `args` hold one of three step kinds. The suite names functions its reference
+harness provides, so a runner must provide the same ones. These are the semantics of `rpcFunctionsSuite`
+(`ConformanceTest.kt`, helpers at the end of `ConformanceSupport.kt`), written so the same runner can be ported to
+horizon-gpui (Rust) and horizon-zgx (Luau):
+
+- **Harness functions** (registered on the processor; they run only where a catalog of the case declares them):
+  `playMedia` → `{"playing": true, "timestamp": 0}`; `openExternalUrl` → `{"opened": true}`; `failingFunction`
+  fails with an execution error "An error occurred during function execution."; `syncState`,
+  `internalStateReset` → `null`; `echoArgs` → its (resolved) arguments; `tagValue` → `"tagged:" + text(value)`;
+  `agentSecret` → `"AGENT_OK"`; `secretRendererOnly` → `"SECRET"`; `calculateTax` → `amount × 0.2`.
+  `renderTemplate` is a template function: it formats its `value` argument as `formatString` does (its
+  `${...}` calls take its catalog) and is checked like `formatString` when the agent calls it.
+- **Validation** is relaxed (progressive rendering), as an agent-facing renderer runs.
+- **`args.message`** (`callRendererFunction` or `agentFunctionResponse`):
+  - Catalogs: `basic`, `media_catalog`, `system_catalog`, `store_catalog`, every `catalogId` a `functionMetadata`
+    entry names, and `args.catalogId` at `args.catalogVersion` (default 1.0). Each is a catalog with no components.
+    A `functionMetadata` entry with a `catalogId` is declared there only; one without is declared in the four
+    defaults and in `args.catalogId`. The entry's `allowedCallers` and `requiresUserActivation` carry over (absent
+    `allowedCallers` means `rendererOnly`); its `parameters` become the function's `args` schema.
+  - `args.userActivationPresent` sets the processor's user activation (default false).
+  - `args.surfaceId` first creates that surface on `basic` with `args.dataModel` (default `{}`); what that sends
+    is discarded.
+  - The message is processed. `expectError` is checked like every suite's (category, code, message pattern,
+    `functionCallId`, `rendererError` against the last `error` sent). `expect.error` asks for a raised error whose
+    `message` (a substring or pattern), and `code` / `functionCallId` when given, match.
+  - `expect.response: null`: nothing raised, nothing sent. Otherwise the last `rendererFunctionResponse` sent must
+    have the same `version` and `functionCallId`, and the same `value` (numbers by value), or an `error` with the
+    same `code` and a `message` matching the expected one as a substring or pattern.
+- **`args.uiBindingScenario`** (a binding or a check rule calling an agent function):
+  - The catalog is the Basic Catalog under the scenario's `catalogId` (`store_catalog`). The surface is created
+    with `component` (or `components`).
+  - The observed component is `observe.componentId` (default: the first component) and its prop
+    `observe.property` (default `text`).
+  - When `expect.validationResult` is given, the component's first check rule (`checks` or `@checks`) is evaluated
+    as `@checks` are. Otherwise the component is resolved, and the prop must equal `expect.initialValue` (null while
+    the call is in flight).
+  - Exactly one `callAgentFunction` must be sent, with `expect.outboundCall` as a subset (the call id is the
+    renderer's own).
+  - The runner answers it with an `agentFunctionResponse` carrying that id and `inboundResponseValue`, or
+    `inboundResponseError`.
+  - Then the check rule result must hold `expect.validationResult` (subset), or the prop must equal
+    `expect.resolvedValue`. Each `expect.siblings` component's resolved props must hold the expected ones.
+  - `expect.surfaceError` must be a subset of the last `error` sent, with `"$outboundCallId"` standing for the
+    call's id.
+- **`args.uiActionFallbackScenario`** (an action whose function call goes to the agent):
+  - The catalog is the Basic Catalog under `catalogId`, plus `localFunctions`, declared and registered. A local
+    function returns `true`, and its `effect.setData` writes `value` at `path`, as an action's write does.
+  - The surface holds one `root` Text. `actionPayload` runs as `root`'s action (a user gesture).
+  - Exactly one `callAgentFunction` must be sent (`expect.outboundCall` as a subset), and it must be pending until
+    the runner answers it as above; the answer must settle it.
+  - `expect.result` must equal the answer's value, with no `error` sent. `expect.dataModel` must equal the
+    surface's data model. `expect.surfaceError` is checked as above.
+- **Skipped (9):** the cases with `outboundCall`, `secondOutboundCall`, `afterCall`, `outboundListener` or
+  `lateInboundResponse` test an SDK's programmatic agent-call client: caller-chosen call ids, timeouts,
+  cancel/dispose and listener checks. This renderer calls agent functions only from bindings, checks and actions,
+  with ids it makes itself, and has no timeouts.
+
+The engine changes the suite asked for (horizon-gpui and horizon-zgx would need the same to pass it):
+
+- `callRendererFunction` checks every call in the request, nested calls and template calls included, against the
+  catalog each one resolves to (its own `catalogId`, else the surface default; template calls take their function's
+  catalog).
+- A refusal (`... cannot be called by agent (allowedCallers is rendererOnly).`, `Function 'X' requires user
+  activation context to execute.`) wins over an unknown catalog or function (`Catalog not found: X`, `Function not
+  found: X`) or arguments that do not fit the function's `args` schema (required keys, top-level types).
+- A catalog of another protocol version is refused with `... does not match message protocol version 1.0`.
+- `agentOnly` functions run when the agent is the caller. Functions that require user activation run for the agent
+  only while `MessageProcessor.userActivation` is set.
+- `Functions.registerTemplate(name)` makes template functions besides `formatString`.
+- An action stops at an agent call nested in another call's arguments (or in a template): the call is sent, and
+  the data model writes of the steps that ran stay. The answer settles the call, but the rest of the action does
+  not resume. Before, the action went on with `null` for the call's value.

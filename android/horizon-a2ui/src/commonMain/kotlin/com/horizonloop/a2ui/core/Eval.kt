@@ -70,6 +70,18 @@ public class Env(
     /** Set when an evaluation returned a placeholder for an agent call still in flight. */
     public var pending: Boolean = false
 
+    /** The agent is the caller (`callRendererFunction`): `agentOnly` functions run, as checked beforehand. */
+    internal var agentCaller: Boolean = false
+
+    /** A user gesture is in progress: functions that require user activation run outside actions too. */
+    internal var userActivation: Boolean = false
+
+    /** How many calls deep the evaluation is (1 = the action's own call). */
+    private var depth = 0
+
+    /** Stops an action at an agent call whose value a later step needs (the rest does not run). */
+    private class ActionHalted : Exception()
+
     public companion object {
         /** An environment that only reads [data] (no agent, no effects). */
         public fun detached(data: JsonElement, catalogs: CatalogSet, functions: Functions, defaultCatalog: String?): Env =
@@ -122,16 +134,21 @@ public class Env(
             null -> null
             else -> id.asString ?: throw A2uiError.validation("catalogId must be a string")
         }
-        val args = when (val raw = call["args"]) {
-            null -> JsonObject(emptyMap())
-            is JsonObject -> {
-                val resolved = LinkedHashMap<String, JsonElement>(raw.size)
-                for ((key, value) in raw) resolved[key] = resolve(value, scope, mode)
-                JsonObject(resolved)
+        depth++
+        try {
+            val args = when (val raw = call["args"]) {
+                null -> JsonObject(emptyMap())
+                is JsonObject -> {
+                    val resolved = LinkedHashMap<String, JsonElement>(raw.size)
+                    for ((key, value) in raw) resolved[key] = resolve(value, scope, mode)
+                    JsonObject(resolved)
+                }
+                else -> throw A2uiError.expression("args of '$name' must be an object")
             }
-            else -> throw A2uiError.expression("args of '$name' must be an object")
+            return invoke(name, explicit ?: inherited, args, scope, mode)
+        } finally {
+            depth--
         }
-        return invoke(name, explicit ?: inherited, args, scope, mode)
     }
 
     /** The catalog a call or component resolves to: its own id, else the surface default. */
@@ -157,18 +174,18 @@ public class Env(
         val catalog = catalog(catalogId, "Function call '$name'")
         val def = catalog.function(name)
         if (def != null) {
-            if (!def.allowedCallers.rendererMayCall()) {
+            if (!agentCaller && !def.allowedCallers.rendererMayCall()) {
                 throw A2uiError.expression(
                     "Function '$name' cannot be called by renderer (allowedCallers is agentOnly)",
                 )
             }
-            if (def.requiresUserActivation && mode != Mode.Action) {
-                throw A2uiError.expression("Function '$name' requires user activation")
+            if (def.requiresUserActivation && mode != Mode.Action && !userActivation) {
+                throw A2uiError.expression("Function '$name' requires user activation context to execute.")
             }
         }
         if (def != null && functions.has(name)) {
+            if (functions.isTemplate(name)) return formatString(args, scope, mode, catalog.id)
             return when (name) {
-                "formatString" -> formatString(args, scope, mode, catalog.id)
                 "openUrl" -> {
                     val url = checkedUrl(args["url"] ?: JsonNull)
                     if (url != null) effects?.add(Effect.OpenUrl(url))
@@ -200,6 +217,8 @@ public class Env(
         }
         if (mode == Mode.Action) {
             send(null)
+            // A later step needs this call's value, which arrives later: the action stops here (what ran stays).
+            if (depth > 1) throw ActionHalted()
             return JsonNull
         }
         val key = A2uiJson.encode(call)
@@ -231,9 +250,14 @@ public class Env(
         is Expr.Literal -> expr.value
         is Expr.Path -> read(expr.path, scope)
         is Expr.Call -> {
-            val resolved = LinkedHashMap<String, JsonElement>(expr.args.size)
-            for ((key, value) in expr.args) resolved[key] = expr(value, scope, mode, catalogId)
-            invoke(expr.name, catalogId, JsonObject(resolved), scope, mode)
+            depth++
+            try {
+                val resolved = LinkedHashMap<String, JsonElement>(expr.args.size)
+                for ((key, value) in expr.args) resolved[key] = expr(value, scope, mode, catalogId)
+                invoke(expr.name, catalogId, JsonObject(resolved), scope, mode)
+            } finally {
+                depth--
+            }
         }
     }
 
@@ -282,7 +306,11 @@ public class Env(
         val functionCall = obj["functionCall"]
         if (functionCall != null) {
             val call = functionCall as? JsonObject ?: throw invalid("action.functionCall must be an object")
-            call(call, scope, Mode.Action, null)
+            try {
+                call(call, scope, Mode.Action, null)
+            } catch (_: ActionHalted) {
+                // An agent call the rest of the action waits on: it was sent; the rest does not run.
+            }
             return null
         }
         val event = obj["event"] as? JsonObject ?: obj
