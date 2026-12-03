@@ -97,21 +97,24 @@ public struct HzProgressBar: View {
     }
 
     public var body: some View {
-        let fill = (tone ?? (value == nil ? .accent : .neutral)).fill(theme.colors)
+        let tone = tone ?? (value == nil ? .accent : .neutral)
+        // web `TONE_FILL`: the AI tone paints the AI gradient (`bg-hz-ai`), the others their hue.
+        let fill: HzFill = tone == .ai ? .gradient(theme.aiGradient) : .color(tone.fill(theme.colors))
+        let bar = Color.clear.hzBoxShadow([], fill: fill, in: Capsule())
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
                 if let value {
                     let fraction = total > 0 ? min(max(value, 0), total) / total : 0
-                    Capsule().fill(fill).frame(width: width * fraction)
+                    bar.frame(width: width * fraction)
                 } else if reduceMotion || isStatic {
-                    Capsule().fill(fill).frame(width: width * 0.4)
+                    bar.frame(width: width * 0.4)
                 } else {
                     TimelineView(.animation) { context in
                         let t = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.3) / 1.3
                         let eased = T.Motion.inOut.curve.value(at: t)
                         // web: translateX from -100% to 250% of the fill's own width.
-                        Capsule().fill(fill).frame(width: width * 0.4)
+                        bar.frame(width: width * 0.4)
                             .offset(x: width * 0.4 * (-1 + 3.5 * eased))
                     }
                 }

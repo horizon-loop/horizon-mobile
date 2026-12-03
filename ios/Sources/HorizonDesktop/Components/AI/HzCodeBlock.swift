@@ -17,10 +17,23 @@ public enum HzCodeBlockLogic {
     /// The header's language label: `text` for plain code (web `lang === "plain" ? "text" : lang`).
     public static func label(_ language: String) -> String { language == "plain" ? "text" : language }
 
-    /// The rows to draw: the given lines, else `code` tokenized by `HzSyntax` (languages it does not carry are
-    /// plain text).
+    /// The rows to draw: the given lines, else `code` tokenized by `HzSyntax` for the language name (`kt`, `sh`,
+    /// `typescript`, …; names it does not know are plain text).
     public static func rows(code: String, language: String, lines: [HzCodeLine]?) -> [HzCodeLine] {
-        lines ?? HzSyntax.highlight(code, language: HzCodeLanguage(rawValue: language) ?? .plain)
+        lines ?? HzSyntax.highlight(code, language: HzCodeLanguage.named(language))
+    }
+
+    /// A line's tokens split at each space into the words a wrapped block breaks between (runs of spaces give
+    /// empty words, so the gaps keep their width); each word keeps its pieces' syntax kinds.
+    public static func words(_ line: HzCodeLine) -> [[HzCodeToken]] {
+        var words: [[HzCodeToken]] = [[]]
+        for token in line.tokens {
+            for (index, piece) in token.text.components(separatedBy: " ").enumerated() {
+                if index > 0 { words.append([]) }
+                if !piece.isEmpty { words[words.count - 1].append(HzCodeToken(piece, token.kind)) }
+            }
+        }
+        return words
     }
 
     /// The text Copy writes: `code`, else the lines' text one per row.
@@ -106,14 +119,16 @@ public struct HzCodeBlock: View {
         HStack(spacing: T.Space.s8) {
             if let filename {
                 HzFileIcon(HzFileKind.from(name: filename)).hzAuditTag("codeblock.header.icon")
-                Text(filename)
-                    .hzFont(HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium))
+                let style = HzDesktopTextStyle(T.Typography.sm, weight: T.Typography.Weight.medium)
+                // Chrome's fractional advance keeps the language label where the web puts it.
+                Text(verbatim: filename).hzFont(style)
                     .lineLimit(1).truncationMode(.tail)
+                    .hzExactWidth(style.width(of: filename), truncates: true)
             }
-            Text(HzCodeBlockLogic.label(language))
+            Text(verbatim: HzCodeBlockLogic.label(language))
                 .hzFont(.caps())
                 .foregroundStyle(filename == nil ? theme.colors.fgMuted : theme.colors.fgSubtle)
-                .fixedSize()
+                .hzExactWidth(HzDesktopTextStyle.caps().width(of: HzCodeBlockLogic.label(language)))
                 .hzAuditTag("codeblock.header.language")
             Spacer(minLength: 0)
             if applied { HzBadge("Applied", tone: .success, size: .sm, icon: .check) }
@@ -165,13 +180,13 @@ public struct HzCodeBlock: View {
     private func row(_ line: HzCodeLine, number: Int) -> some View {
         HStack(alignment: .top, spacing: 0) {
             if showLineNumbers {
-                Text("\(number)")
-                    .font(HzFontRegistry.font(postScriptName: HzDesktopTextStyle(T.Typography.xs).postScriptName,
-                                              size: T.Typography.xs.size, features: ["tnum"]))
-                    .hzFont(HzDesktopTextStyle(T.Typography.xs))
+                // web: the body's mono face (its digits are tabular).
+                Text(verbatim: "\(number)")
+                    .hzFont(HzDesktopTextStyle(T.Typography.xs, family: .mono))
                     .foregroundStyle(theme.colors.fgSubtle)
                     .padding(.trailing, T.Space.s12)
-                    .frame(width: 36, height: Self.codeStyle.lineHeight, alignment: .trailing) // web: w-9
+                    // web: w-9; the xs line (16) sits at the top of the code's 20 line.
+                    .frame(width: 36, alignment: .topTrailing)
                     .accessibilityHidden(true)
             }
             text(line)
@@ -187,13 +202,28 @@ public struct HzCodeBlock: View {
         return diff == .add ? theme.colors.successTint : theme.colors.dangerTint
     }
 
+    @ViewBuilder
     private func text(_ line: HzCodeLine) -> some View {
-        let joined = line.tokens.reduce(Text(verbatim: line.tokens.isEmpty ? " " : "")) { text, token in
+        if wrap {
+            // web `whitespace-pre-wrap`: lines break at spaces, filling each line (Text would also break at `/`).
+            HzGreedyLines(space: Self.codeStyle.spaceWidth) {
+                ForEach(Array(HzCodeBlockLogic.words(line).enumerated()), id: \.offset) { _, word in
+                    joined(word).hzFont(Self.codeStyle).lineLimit(1)
+                        .hzExactWidth(Self.codeStyle.width(of: word.map(\.text).joined()))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line.text)
+        } else {
+            joined(line.tokens).hzFont(Self.codeStyle).fixedSize()
+        }
+    }
+
+    private func joined(_ tokens: [HzCodeToken]) -> Text {
+        tokens.reduce(Text(verbatim: tokens.isEmpty ? " " : "")) { text, token in
             text + Text(verbatim: token.text).foregroundColor(token.kind.color(theme.colors))
         }
-        return joined.hzFont(Self.codeStyle)
-            .fixedSize(horizontal: !wrap, vertical: true)
-            .frame(maxWidth: wrap ? .infinity : nil, alignment: .leading)
     }
 
     private func copy() {

@@ -3,7 +3,7 @@ import SwiftUI
 import XCTest
 
 /// Padding audits for the chat family: the user bubble, the assistant body, the code block header, the tool-run row
-/// and group pill, the thought trace header and steps.
+/// and group pill, the thought trace header and steps, the plan checklist's capsules and rows.
 final class DesktopChatPaddingAuditTests: DesktopAuditTestCase {
     /// Centred both ways, no gap rule (a pill or bubble around one run of content).
     private let centred = HzPaddingRule(uniform: false, centredY: true, centredX: true, boundaryOverGap: false,
@@ -104,5 +104,23 @@ final class DesktopChatPaddingAuditTests: DesktopAuditTestCase {
             XCTAssertEqual(steps.minY - header.maxY, 8, accuracy: 0.5)
         }
         assertOnScale("thought trace", [6, 16, 8, 10])
+    }
+
+    func testPlanCapsulesAndRows() {
+        for status in HzPlanStatus.allCases {
+            let item = HzPlanItem("a", "Update the call sites", status: status)
+            let capsules = auditLayout(HzPlanChecklist([item], title: "Plan", variant: .capsules), width: 480)
+            assertPadding("plan capsule \(status)", capsules, outer: "plan.capsule",
+                          items: ["plan.capsule.mark", "plan.capsule.label"], rule: .row)
+            XCTAssertEqual(capsules["plan.capsule"]?.frame.height, 28)
+            if let pill = capsules["plan.capsule"]?.frame, let mark = capsules["plan.capsule.mark"]?.frame,
+               let label = capsules["plan.capsule.label"]?.frame {
+                XCTAssertEqual(mark.minX - pill.minX, 8, accuracy: 0.5)
+                XCTAssertEqual(pill.maxX - label.maxX, 12, accuracy: 0.5)
+            }
+            let rows = auditLayout(HzPlanChecklist([item], title: "Plan"), width: 480)
+            XCTAssertEqual(rows["plan.step"]?.frame.height, 29, "the 20 mark 1 down, 4 above and below")
+        }
+        assertOnScale("plan checklist", [8, 12, 6, 10, 4])
     }
 }

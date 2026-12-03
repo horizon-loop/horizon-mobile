@@ -47,7 +47,8 @@ HzTokenUsage, HzWorkflowGraph, HzToast/HzToaster, HzSearchField, HzCommandPalett
 HzAgentStatus, HzSheet, HzDiffReview, HzProblemsList, and the agent components HzBlueprint, HzQuestion, HzReviewFinding,
 HzDecisionCard (references: the web repo's own shots, manifest wave "agent"). Both galleries have a Screens group (IDE, agent dashboard,
 settings) built only from the library. Each desktop gallery page renders the web stories; scores live in
-`tools/compare.py --desktop` (stories ≤ 3%, screens ≤ 5%; toggle-button 3.3–3.9%: text rasterisation, accepted).
+`tools/compare.py --desktop` (stories ≤ 3%, screens ≤ 5%; toggle-button 3.3–3.9%, and on SwiftUI code-block-diff dark
+3.3%: text rasterisation, accepted).
 Simulator names can be ambiguous across runtimes: pass `-destination 'platform=iOS Simulator,id=<udid>'` (Gradle:
 `-Phz.iosSimulator=<udid>`).
 

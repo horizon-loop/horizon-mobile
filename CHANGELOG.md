@@ -25,6 +25,13 @@
   builds a hunk from its header numbers; `HzDiffReviewTags`.
 - Horizon Desktop `HzCodeBlock`: `showLineNumbers`, `wrap`, and Applied / Copy / Insert / Apply in the header
   (`applied`, `onApply`, `onInsert`).
+- HorizonDesktop (SwiftUI) `HzCodeBlock`: wrapped lines break at spaces as on the web (not inside `build/reports`),
+  line numbers are in the mono face at the top of their line, `language` takes the web's names and fence aliases
+  (`kt`, `ts`, `sh`, …); `HzCodeLanguage` gains `tsx`, `javascript`, `python`, `go`, `rust` and `bash` (the Compose
+  grammars) and `named(_:)`; the A2UI DiffReview highlights by file extension.
+- HorizonDesktop (SwiftUI): `HzWrappedText` lays its words out at Chrome's fractional advances (rows of words no
+  longer drift right); `hzExactWidth(_:truncates:)`; an AI-tone `HzProgressBar` fills with the AI gradient, as the
+  web's `bg-hz-ai`; `HzRovingFocus` takes `allArrows`, reports `onMove` and can `prefer(_:)` a tab stop.
 - Horizon Desktop `HzTokenUsage` is at most 384 wide; `HzInlineAlert`'s ring is drawn outside the box, as the web's
   `ring-1`; `HzReviewFinding`'s "lines" label is right-aligned and its line numbers sit as on the web;
   `HzAiShimmerText` takes `mono`, `tracking` and `maxLines`.
@@ -57,10 +64,11 @@
   `restore` to keep the user's edits across process death), `A2uiOutbound`, `A2uiRenderers`, `A2uiView`,
   `A2uiChild`, `A2uiComponentScope`, `ProvideA2uiActionInterceptor`, `HorizonA2ui.renderers`,
   `HorizonA2ui.catalogJson`, `HorizonA2ui.Version`, the engine API in `com.horizonloop.a2ui.core`.
-- Horizon Desktop: `HzRadioGroup` / `HzRadioOption`, `HzPlanChecklist` (`HzPlanItem`, `HzPlanStatus`,
-  `HzPlanVariant`: list or capsules), `HzStatusPill` (`HzStatusPillStatus`), each with a gallery story and a web
-  reference (`docs/desktop/reference`); the A2UI renderer draws RadioGroup (and single-choice ChoicePicker),
-  PlanChecklist and StatusPill with them.
+- Horizon Desktop (Compose and SwiftUI): `HzRadioGroup` / `HzRadioOption`, `HzPlanChecklist` (`HzPlanItem`,
+  `HzPlanStatus`, `HzPlanVariant`: list or capsules), `HzStatusPill` (`HzStatusPillStatus`), each with a gallery story
+  and a web reference (`docs/desktop/reference`), as are the CodeBlock (`code-block`, `-diff`, `-wrap`) and
+  DiffReview (`diff-review`, `-split`, `-decided`) stories; the A2UI renderers draw RadioGroup (and single-choice
+  ChoicePicker, whose chips are toggle buttons), PlanChecklist and StatusPill with them.
 - `iosTest` for horizon-compose-a2ui: the fixtures drawn on the iOS simulator
   (`./gradlew :horizon-a2ui:iosSimulatorArm64Test -Phz.iosSimulator=<udid>`); `tools/compare.py --ref DIR` scores
   one set of shots against another.

@@ -70,14 +70,12 @@ extension DesktopViews {
     static let horizonSubstitutes: [String: String] = [
         "Link": "accent text with an HzIconView external-link glyph (no HorizonDesktop link view)",
         "NumberField": "HzTextField with the unit and stepper chevrons as its trailing content",
-        "RadioGroup": "radio rows composed like HzCheckbox (ink-filled dot) (no HorizonDesktop radio)",
         "TagInput": "removable tag chips and a bare text field in an HzFieldWell look; suggestions as small HzButtons",
         "FileDrop": "a dashed drop zone with an NSOpenPanel browse and an accent progress line",
         "Tag": "a hover-2 capsule with a categorical dot and HzIconView glyphs",
         "ResourceChip": "a keycap (hzKeycap) chip with a categorical monogram",
         "Avatar": "HzAvatar; `src` loads into an AsyncImage over the initials",
         "AvatarStack": "overlapping HzAvatars with a +N counter",
-        "StatusPill": "a keycap pill with an HzIconView status glyph and caps label",
         "PropertyGrid": "key/value rows with caps group headers (collapsible) on HorizonDesktop row metrics",
         "Timeline": "status nodes on a 1px rail, composed from tokens",
         "ResourceTable": "HzDataGrid (compact) with an HzStatusDot status column",
@@ -89,7 +87,6 @@ extension DesktopViews {
         "ErrorCard": "HzCard with a danger title, a collapsible stack trace well and HzButtons",
         "Accordion": "disclosure rows (plain hairlines or HzCard-like surfaces) composed from tokens",
         "Stepper": "ProgressSteps-style nodes, a hover-2 step panel and HzButtons Back / Next / Finish",
-        "PlanChecklist": "status marks, an HzProgressBar header and capsule variant composed from tokens",
     ]
 }
 

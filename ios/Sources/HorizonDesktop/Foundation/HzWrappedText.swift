@@ -19,7 +19,8 @@ public struct HzWrappedText: View {
         let words = text.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
         HzGreedyLines(space: style.spaceWidth) {
             ForEach(Array(words.enumerated()), id: \.offset) { _, word in
-                Text(word).hzFont(style).fixedSize()
+                // Chrome's fractional advances: a Text rounds its width up, and the words of a line drift apart.
+                Text(word).hzFont(style).hzExactWidth(style.width(of: word))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -102,20 +103,27 @@ extension HzDesktopTextStyle {
 
 extension View {
     /// Reports `width` as this view's width (a one-line label's exact advance) while drawing it at its own size.
-    public func hzExactWidth(_ width: CGFloat) -> some View {
-        HzExactWidth(width: width) { self.fixedSize() }
+    /// `truncates`: offered less than `width`, the label takes what it is offered and truncates (a `lineLimit(1)`
+    /// text), instead of keeping its width.
+    public func hzExactWidth(_ width: CGFloat, truncates: Bool = false) -> some View {
+        HzExactWidth(width: width, truncates: truncates) { self.fixedSize(horizontal: !truncates, vertical: true) }
     }
 }
 
 private struct HzExactWidth: Layout {
     let width: CGFloat
+    let truncates: Bool
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: width, height: subviews.first?.sizeThatFits(.unspecified).height ?? 0)
+        let shown = truncates ? min(width, proposal.width ?? width) : width
+        return CGSize(width: shown, height: subviews.first?.sizeThatFits(.unspecified).height ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, proposal: .unspecified)
+        // At its full width the label draws at its own (rounded-up) size; narrower, it truncates to the bounds.
+        let full = !truncates || bounds.width >= width - 0.01
+        subviews.first?.place(at: bounds.origin,
+                              proposal: full ? .unspecified : ProposedViewSize(width: bounds.width, height: nil))
     }
 }
 #endif

@@ -150,64 +150,22 @@ struct DesktopSelect: View {
     }
 }
 
-/// `RadioGroup`: one radio row per option (the HzCheckbox look with an ink-filled dot), vertical or wrapping.
+/// `RadioGroup`: HzRadioGroup (vertical, or wrapping when `orientation` is horizontal); choosing writes `value`.
 struct DesktopRadioGroup: View {
     let node: Node
     @State private var local: String?
 
     var body: some View {
-        let value = node.a2uiText("value", local: $local)
-        let options = node.a2uiItems("options")
-        let rows = ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-            let id = option["value"]?.stringValue ?? ""
-            DesktopRadio(label: option["label"]?.stringValue ?? id, description: option["description"]?.stringValue,
-                         isOn: value.wrappedValue == id) { value.wrappedValue = id }
-                .disabled(option["disabled"]?.boolValue ?? false)
+        let options = node.a2uiItems("options").map { option in
+            let value = option["value"]?.stringValue ?? ""
+            return HzRadioOption(value, label: option["label"]?.stringValue ?? value,
+                                 description: option["description"]?.stringValue,
+                                 isDisabled: option["disabled"]?.boolValue ?? false)
         }
-        Group {
-            if node.string(for: "orientation") == "horizontal" {
-                A2UIFlowLayout(spacing: T.Space.s24) { rows }
-            } else {
-                VStack(alignment: .leading, spacing: T.Space.s12) { rows }
-            }
-        }
-        .disabled(node.a2uiDisabled)
-        .accessibilityElement(children: .contain)
-    }
-}
-
-/// One radio: a 16 circle (sunken well off, ink fill on with a 6 on-ink dot), the label md and description sm.
-struct DesktopRadio: View {
-    let label: String
-    let description: String?
-    let isOn: Bool
-    let select: () -> Void
-    @Environment(\.hzDesktopTheme) private var theme
-
-    var body: some View {
-        HzPressable(action: select) { interaction in
-            HStack(alignment: .top, spacing: T.Space.s8) {
-                ZStack {
-                    Circle().fill(theme.colors.onInk).frame(width: 6, height: 6).scaleEffect(isOn ? 1 : 0)
-                }
-                .frame(width: 16, height: 16)
-                .hzBoxShadow(isOn ? theme.shadows.fill : [theme.ring(theme.colors.lineStrong)] + theme.shadows.well,
-                             fill: isOn ? theme.inkFill : .color(interaction.isHovered
-                                 ? theme.colors.well.hzMix(theme.colors.fg, selfShare: 0.88) : theme.colors.well),
-                             in: Circle())
-                .hzFocusRing(interaction.isFocused, in: Circle())
-                .padding(.top, 1)
-                VStack(alignment: .leading, spacing: T.Space.s2) {
-                    Text(label).hzFont(HzDesktopTextStyle(T.Typography.md)).foregroundStyle(theme.colors.fg)
-                    if let description {
-                        Text(description).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgSubtle)
-                    }
-                }
-            }
-            .hzDisabledLook(!interaction.isEnabled)
-        }
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        HzRadioGroup(options, selection: node.a2uiText("value", local: $local),
+                     orientation: node.string(for: "orientation") == "horizontal" ? .horizontal : .vertical,
+                     label: node.explicitAccessibilityAttributes?.label)
+            .disabled(node.a2uiDisabled)
     }
 }
 

@@ -174,12 +174,14 @@ public struct HzPressable<Label: View>: View {
             }
             .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
                 guard let (roving, id) = group else { return .ignored }
-                switch press.key {
-                case .home: roving.move(from: id, by: .min)
-                case .end: roving.move(from: id, by: .max)
-                case roving.keys.previous: roving.move(from: id, by: -1)
-                case roving.keys.next: roving.move(from: id, by: 1)
-                default: return .ignored
+                if press.key == .home {
+                    roving.move(from: id, by: .min)
+                } else if press.key == .end {
+                    roving.move(from: id, by: .max)
+                } else if let step = roving.step(for: press.key) {
+                    roving.move(from: id, by: step)
+                } else {
+                    return .ignored
                 }
                 return .handled
             }

@@ -28,7 +28,9 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
     case sidebar = "components-sidebar"
     case tree = "components-tree"
     case dataGrid = "components-data-grid"
+    case statusPill = "components-status-pill"
     case chat = "components-chat"
+    case code = "components-code"
     case composer = "components-composer"
     case agent = "components-agent"
     case shell = "shell"
@@ -52,7 +54,7 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .toolbar: return "Toolbar and Key"
         case .textField: return "TextField"
         case .select: return "Select"
-        case .choice: return "Checkbox, Switch"
+        case .choice: return "Checkbox, RadioGroup, Switch"
         case .slider: return "Slider"
         case .menus: return "DropdownMenu, ContextMenu"
         case .popover: return "Popover"
@@ -62,7 +64,9 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .sidebar: return "Sidebar"
         case .tree: return "Tree"
         case .dataGrid: return "DataGrid, List"
-        case .chat: return "ChatThread, ToolRun"
+        case .statusPill: return "StatusPill"
+        case .chat: return "ChatThread, ToolRun, PlanChecklist"
+        case .code: return "CodeBlock, DiffReview"
         case .composer: return "PromptComposer, ModelPicker, PermissionPrompt"
         case .agent: return "Blueprint, Question, ReviewFinding, DecisionCard"
         case .shell: return "Shell: AppFrame, TitleBar, DockPanel, EditorTabs, StatusBar, SplitPane"
@@ -95,7 +99,9 @@ public enum DesktopGalleryPage: String, CaseIterable, Identifiable, Sendable {
         case .sidebar: return ["nav-sidebar"]
         case .tree: return ["data-tree"]
         case .dataGrid: return ["data-grid", "data-glide-list"]
-        case .chat: return ["ai-chat", "ai-tools"]
+        case .statusPill: return ["data-badges"]
+        case .chat: return ["ai-chat", "ai-tools", "ai-plan"]
+        case .code: return ["ai-code", "ai-diff"]
         case .composer: return ["ai-composer", "ai-approval"]
         case .agent: return ["ai-blueprint", "ai-question", "ai-review-finding", "ai-insights"]
         case .screenIDE, .screenDashboard, .screenSettings: return [rawValue]

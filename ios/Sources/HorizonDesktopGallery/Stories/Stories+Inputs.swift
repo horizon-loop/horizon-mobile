@@ -3,7 +3,7 @@ import HorizonCore
 import HorizonDesktop
 import SwiftUI
 
-// TextField, Select, Checkbox, Switch, Slider, Popover (sections inputs-text, inputs-select, inputs-choice,
+// TextField, Select, Checkbox, RadioGroup, Switch, Slider, Popover (sections inputs-text, inputs-select, inputs-choice,
 // inputs-advanced, overlays-popover): the playground's `sections/inputs.tsx` and `sections/overlays.tsx`.
 
 /// The playground's `SDKS`.
@@ -48,6 +48,9 @@ extension DesktopStories {
             },
             DesktopStory("checkbox", section: "inputs-choice", width: 392, height: 348) {
                 SpecimenFrame("Checkbox") { CheckboxSamples() }
+            },
+            DesktopStory("radio-group", section: "inputs-choice", width: 392, height: 348) {
+                SpecimenFrame("RadioGroup") { RadioSamples() }
             },
             DesktopStory("switch", section: "inputs-choice", width: 392, height: 348) {
                 SpecimenFrame("Switch") { SwitchSamples() }
@@ -122,6 +125,33 @@ private struct CheckboxSamples: View {
             HzCheckbox("Pressed", checked: $values[5], state: .pressed)
             HzCheckbox("Disabled", checked: $values[6]).disabled(true)
             HzCheckbox("Disabled checked", checked: $values[7]).disabled(true)
+        }
+    }
+}
+
+/// The playground's `Radios`.
+private struct RadioSamples: View {
+    @State private var values = ["merge", "b", "a", "merge"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: T.Space.s16) {
+            HzRadioGroup([
+                HzRadioOption("merge", label: "Merge", description: "Keep every commit and add a merge commit"),
+                HzRadioOption("rebase", label: "Rebase", description: "Replay commits on top of the target branch"),
+                HzRadioOption("squash", label: "Squash and merge", description: "Combine all commits into one"),
+            ], selection: $values[0], label: "Merge strategy")
+            HzRadioGroup([
+                HzRadioOption("a", label: "Tabs"), HzRadioOption("b", label: "Split"),
+                HzRadioOption("c", label: "Stacked", isDisabled: true),
+            ], selection: $values[1], orientation: .horizontal, label: "Layout")
+            HzRadioGroup([
+                HzRadioOption("a", label: "Focused", state: .focused),
+                HzRadioOption("b", label: "Hover", state: .hover),
+                HzRadioOption("c", label: "Pressed", state: .pressed),
+            ], selection: $values[2], orientation: .horizontal, label: "States")
+            HzRadioGroup([HzRadioOption("merge", label: "Merge"), HzRadioOption("rebase", label: "Rebase")],
+                         selection: $values[3], label: "Disabled")
+                .disabled(true)
         }
     }
 }

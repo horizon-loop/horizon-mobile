@@ -174,49 +174,13 @@ struct DesktopAvatarStack: View {
     }
 }
 
-/// `StatusPill`: a keycap pill, the status glyph (16) and "LABEL · DETAIL" in mono caps.
+/// `StatusPill`: HzStatusPill.
 struct DesktopStatusPill: View {
     let node: Node
-    @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let status = node.string(for: "status") ?? "ok"
-        let text = [node.string(for: "label"), node.string(for: "detail")].compactMap { $0 }.joined(separator: " · ")
-        HStack(spacing: T.Space.s10) {
-            HzIconView(icon(status), size: 16, strokeWidth: 1.8).foregroundStyle(color(status))
-            Text(text)
-                .hzFont(HzDesktopTextStyle(family: .mono, size: 12.5, lineHeight: 16, weight: T.Typography.Weight.caps,
-                                           tracking: 0.14, uppercase: true))
-                .foregroundStyle(status == "ai" ? theme.colors.fg : theme.colors.fgMuted)
-                .lineLimit(1)
-        }
-        .padding(.leading, T.Space.s12)
-        .padding(.trailing, T.Space.s16)
-        .frame(height: 34)
-        .hzKeycap(in: Capsule())
-        .fixedSize()
-        .accessibilityElement(children: .combine)
-    }
-
-    private func icon(_ status: String) -> HzIcon {
-        switch status {
-        case "syncing": return .synced
-        case "warning": return .warning
-        case "error": return .error
-        case "ai": return .sparkles
-        case "idle": return .circle
-        default: return .success
-        }
-    }
-
-    private func color(_ status: String) -> Color {
-        switch status {
-        case "syncing", "warning": return theme.colors.warning
-        case "error": return theme.colors.danger
-        case "ai": return theme.colors.ai2
-        case "idle": return theme.colors.fgSubtle
-        default: return theme.colors.success
-        }
+        HzStatusPill(node.string(for: "status").flatMap(HzStatusPillStatus.init(rawValue:)) ?? .ok,
+                     label: node.string(for: "label"), detail: node.string(for: "detail"))
     }
 }
 

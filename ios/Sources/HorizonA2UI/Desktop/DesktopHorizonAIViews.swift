@@ -57,180 +57,23 @@ struct DesktopToolRun: View {
     }
 }
 
-/// `PlanChecklist`: "Title · N of M" over an xs progress bar (AI while a step runs), then rows with status marks
-/// (or capsules). `onToggle` makes each step a button that fires with its id as `itemId`.
+/// `PlanChecklist`: HzPlanChecklist (list or capsules). `onToggle` makes each step a button that fires with its id
+/// as `itemId`.
 struct DesktopPlanChecklist: View {
     let node: Node
-    @Environment(\.hzDesktopTheme) private var theme
 
     var body: some View {
-        let items = node.a2uiItems("items")
-        let resolved = items.filter { ["done", "skipped"].contains($0["status"]?.stringValue ?? "") }.count
-        let live = items.contains { $0["status"]?.stringValue == "active" }
-        let title = node.string(for: "title") ?? "Plan"
-        VStack(alignment: .leading, spacing: T.Space.s10) {
-            VStack(alignment: .leading, spacing: T.Space.s6) {
-                HStack(alignment: .firstTextBaseline, spacing: T.Space.s12) {
-                    HStack(spacing: T.Space.s6) {
-                        HzIconView(.listChecks, size: 16).foregroundStyle(theme.colors.fgMuted)
-                        Text(title).hzFont(HzDesktopTextStyle(T.Typography.base, weight: T.Typography.Weight.medium))
-                            .foregroundStyle(theme.colors.fg)
-                    }
-                    .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    Text("\(resolved) of \(items.count)").hzFont(HzDesktopTextStyle(T.Typography.sm)).monospacedDigit()
-                        .foregroundStyle(theme.colors.fgMuted)
-                }
-                HzProgressBar(value: Double(resolved), total: Double(max(1, items.count)), tone: live ? .ai : .neutral,
-                              size: .xs, label: "\(title) progress")
-            }
-            if node.string(for: "variant") == "capsules" {
-                A2UIFlowLayout(spacing: T.Space.s6) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in capsule(item) }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in DesktopPlanRow(node: node, item: item, depth: 0) }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        HzPlanChecklist(node.a2uiItems("items").map(Self.item), title: node.string(for: "title") ?? "Plan",
+                        variant: node.string(for: "variant") == "capsules" ? .capsules : .list,
+                        onToggle: node.a2uiHasAction("onToggle")
+                            ? { id in node.a2uiPerform("onToggle", attaching: ["itemId": .string(id)]) } : nil)
     }
 
-    @ViewBuilder
-    private func capsule(_ item: JSONValue) -> some View {
-        let status = item["status"]?.stringValue ?? "pending"
-        let label = HStack(spacing: T.Space.s6) {
-            DesktopPlanMark(status: status, size: 16)
-            Text(item["label"]?.stringValue ?? "").lineLimit(1).strikethrough(status == "skipped")
-        }
-        .hzFont(HzDesktopTextStyle(T.Typography.sm))
-        .foregroundStyle(capsuleText(status))
-        .padding(.leading, T.Space.s8)
-        .padding(.trailing, T.Space.s12)
-        .frame(height: 28)
-        .frame(maxWidth: 256)
-        .background(Capsule().fill(capsuleFill(status)))
-        .fixedSize()
-        if node.a2uiHasAction("onToggle") {
-            Button { node.a2uiPerform("onToggle", attaching: ["itemId": .string(item["id"]?.stringValue ?? "")]) } label: { label }
-                .buttonStyle(.plain)
-        } else {
-            label
-        }
-    }
-
-    private func capsuleFill(_ status: String) -> Color {
-        switch status {
-        case "active": return HzTone.ai.tint(theme.colors)
-        case "done": return theme.colors.successTint
-        case "failed": return theme.colors.dangerTint
-        default: return theme.colors.hover2
-        }
-    }
-
-    private func capsuleText(_ status: String) -> Color {
-        switch status {
-        case "active": return theme.colors.fg
-        case "done": return theme.colors.successFg
-        case "failed": return theme.colors.dangerFg
-        case "skipped": return theme.colors.fgSubtle
-        default: return theme.colors.fgMuted
-        }
-    }
-}
-
-/// One PlanChecklist row and its sub-steps (indented on a line-strong rail).
-struct DesktopPlanRow: View {
-    let node: Node
-    let item: JSONValue
-    let depth: Int
-    @Environment(\.hzDesktopTheme) private var theme
-
-    var body: some View {
-        let status = item["status"]?.stringValue ?? "pending"
-        let children = item["children"]?.arrayValue ?? []
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if node.a2uiHasAction("onToggle") {
-                    HzPressable(action: {
-                        node.a2uiPerform("onToggle", attaching: ["itemId": .string(item["id"]?.stringValue ?? "")])
-                    }) { interaction in
-                        row(status).background(RoundedRectangle(cornerRadius: T.Radius.key)
-                            .fill(interaction.isHovered ? theme.colors.hover2 : .clear))
-                    }
-                } else {
-                    row(status)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            if !children.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(children.enumerated()), id: \.offset) { _, child in
-                        DesktopPlanRow(node: node, item: child, depth: depth + 1)
-                    }
-                }
-                .padding(.leading, T.Space.s12)
-                .overlay(alignment: .leading) { theme.colors.lineStrong.frame(width: 1) }
-                .padding(.leading, T.Space.s10)
-            }
-        }
-    }
-
-    private func row(_ status: String) -> some View {
-        HStack(alignment: .top, spacing: T.Space.s10) {
-            DesktopPlanMark(status: status, size: 20).padding(.top, 1)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(item["label"]?.stringValue ?? "")
-                    .hzFont(HzDesktopTextStyle(T.Typography.base))
-                    .strikethrough(status == "skipped")
-                    .foregroundStyle(status == "pending" ? theme.colors.fgMuted
-                                     : status == "skipped" ? theme.colors.fgSubtle : theme.colors.fg)
-                if let detail = item["detail"]?.stringValue {
-                    Text(detail).hzFont(HzDesktopTextStyle(T.Typography.sm)).foregroundStyle(theme.colors.fgMuted)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, T.Space.s4)
-        .padding(.leading, depth > 0 ? T.Space.s4 : 0)
-        .contentShape(Rectangle())
-        .accessibilityLabel("\(Self.statusText(status)): \(item["label"]?.stringValue ?? "")")
-    }
-
-    static func statusText(_ status: String) -> String {
-        ["pending": "Pending", "active": "In progress", "done": "Done", "skipped": "Skipped", "failed": "Failed"][status]
-            ?? status
-    }
-}
-
-/// The round status mark of a plan step (20 in rows, 16 in capsules).
-struct DesktopPlanMark: View {
-    let status: String
-    let size: CGFloat
-    @Environment(\.hzDesktopTheme) private var theme
-
-    var body: some View {
-        let box = size == 20 ? 20.0 : 16.0
-        let glyph = size == 20 ? 12.0 : 10.0
-        Group {
-            switch status {
-            case "done":
-                HzIconView(.check, size: glyph, strokeWidth: 3.5).foregroundStyle(theme.colors.onFill)
-                    .frame(width: box, height: box).background(Circle().fill(theme.colors.success))
-            case "active":
-                HzSpinner(size: size == 20 ? 16 : 14, tone: .ai)
-            case "failed":
-                HzIconView(.error, size: box).foregroundStyle(theme.colors.dangerFg)
-            case "skipped":
-                HzIconView(.minus, size: glyph).foregroundStyle(theme.colors.fgSubtle)
-                    .frame(width: box, height: box).overlay(Circle().inset(by: 0.5).stroke(theme.colors.lineStrong))
-            default:
-                Circle().inset(by: 0.5).stroke(theme.colors.lineStrong).frame(width: box, height: box)
-            }
-        }
-        .frame(width: box, height: box)
-        .accessibilityHidden(true)
+    /// A `PlanItem` object (and its `children`) as an `HzPlanItem`.
+    static func item(_ json: JSONValue) -> HzPlanItem {
+        HzPlanItem(json["id"]?.stringValue ?? "", json["label"]?.stringValue ?? "",
+                   status: json["status"]?.stringValue.flatMap(HzPlanStatus.init(rawValue:)) ?? .pending,
+                   detail: json["detail"]?.stringValue, children: (json["children"]?.arrayValue ?? []).map(item))
     }
 }
 
@@ -314,7 +157,7 @@ struct DesktopDiffReview: View {
         (json.arrayValue ?? []).map { file in
             let path = file["path"]?.stringValue ?? ""
             let kind = HzFileKind.from(name: path)
-            let language: HzCodeLanguage = kind == .kotlin ? .kotlin : kind == .json ? .json : .plain
+            let language = HzCodeLanguage.of(fileName: path)
             let hunks = (file["hunks"]?.arrayValue ?? []).enumerated().map { index, hunk in
                 HzDiffHunk(hunk["id"]?.stringValue ?? "h\(index)", header: hunk["header"]?.stringValue ?? "",
                            lines: DesktopProps.strings(hunk["lines"]).map { line($0, language: language) },

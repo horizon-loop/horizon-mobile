@@ -86,4 +86,14 @@ final class DesktopInputPaddingAuditTests: DesktopAuditTestCase {
         assertPadding("popover", tags, outer: "popover", items: ["popover.content"], rule: .uniform)
         XCTAssertEqual(tags["popover"]?.frame.width, 280)
     }
+
+    func testRadio() {
+        for selected in [false, true] {
+            let options = [HzRadioOption("a", label: "Merge", description: "Keep every commit"),
+                           HzRadioOption("b", label: "Rebase")]
+            let tags = auditLayout(HzRadioGroup(options, selection: .constant(selected ? "a" : "b")))
+            assertPadding("radio \(selected)", tags, outer: "radio.circle", items: ["radio.dot"], rule: .control)
+            XCTAssertEqual(tags["radio.circle"]?.frame.size, CGSize(width: 16, height: 16))
+        }
+    }
 }

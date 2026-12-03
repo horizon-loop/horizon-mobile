@@ -3,7 +3,8 @@ import HorizonCore
 import HorizonDesktop
 import SwiftUI
 
-// Surface levels, Card, Sidebar, Tree (sections foundations-elevation, data-cards, nav-sidebar, data-tree).
+// Surface levels, Card, Sidebar, Tree, StatusPill (sections foundations-elevation, data-cards, nav-sidebar, data-tree,
+// data-badges).
 
 private let cardBody = "All 42 checks passed. Ready to deploy."
 
@@ -43,6 +44,18 @@ extension DesktopStories {
                 CropFrame(\.canvas, pad: 8) {
                     HzTree(nodes: vcsNodes, defaultExpanded: ["app", "app/src"], defaultSelected: "app/src/Main.kt",
                            highlighted: "app/src/Router.kt")
+                }
+            },
+            DesktopStory("status-pill", section: "data-badges", width: 1002, height: 50) {
+                CropFrame(\.canvas, pad: 8) {
+                    HStack(spacing: T.Space.s12) {
+                        HzStatusPill(.ok, label: "Synced")
+                        HzStatusPill(.syncing, label: "Offline", detail: "4 queued")
+                        HzStatusPill(.warning, label: "Slow network")
+                        HzStatusPill(.error, label: "Sync error")
+                        HzStatusPill(.ai, label: "Apollo", detail: "acting")
+                        HzStatusPill(.idle, label: "Idle")
+                    }
                 }
             },
         ]

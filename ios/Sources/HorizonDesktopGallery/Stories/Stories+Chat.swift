@@ -3,7 +3,7 @@ import HorizonCore
 import HorizonDesktop
 import SwiftUI
 
-// ChatThread and ToolRun (sections ai-chat, ai-tools).
+// ChatThread, ToolRun and PlanChecklist (sections ai-chat, ai-tools, ai-plan).
 
 extension DesktopStories {
     @MainActor static var chatStories: [DesktopStory] {
@@ -21,8 +21,46 @@ extension DesktopStories {
             DesktopStory("tool-run-expanded", section: "ai-tools", width: 592, height: 278) {
                 CropFrame(\.surface, pad: 8) { HzToolRun(.expanded, defaultOpen: true) }
             },
+            DesktopStory("plan-checklist", section: "ai-plan", width: 592, height: 226) {
+                CropFrame(\.surface, pad: 8) { HzPlanChecklist(HzPlanItem.demoPlan, title: "Plan") }
+            },
+            DesktopStory("plan-checklist-states", section: "ai-plan", width: 592, height: 284) {
+                CropFrame(\.surface, pad: 8) {
+                    HzPlanChecklist(HzPlanItem.planStates, title: "Refactor plan", onToggle: { _ in })
+                }
+            },
+            DesktopStory("plan-checklist-capsules", section: "ai-plan", width: 592, height: 117) {
+                CropFrame(\.surface, pad: 8) {
+                    HzPlanChecklist(HzPlanItem.planStates.filter(\.children.isEmpty), title: "Refactor plan",
+                                    variant: .capsules)
+                }
+            },
         ]
     }
+}
+
+extension HzPlanItem {
+    /// Web `DEMO_PLAN`.
+    static let demoPlan: [HzPlanItem] = [
+        HzPlanItem("p1", "Read InvoiceService and its call sites", status: .done),
+        HzPlanItem("p2", "Replace the inline rate map with RateTable.lookup", status: .done,
+                   detail: "billing/InvoiceService.kt"),
+        HzPlanItem("p3", "Throw MissingRateException when a rate is absent", status: .active, detail: "Editing post()"),
+        HzPlanItem("p4", "Add a test for the missing-rate path"),
+        HzPlanItem("p5", "Run InvoiceServiceTest"),
+    ]
+
+    /// The plan story's `PLAN_STATES`: every status, with a nested step.
+    static let planStates: [HzPlanItem] = [
+        HzPlanItem("a", "Read InvoiceService.kt", status: .done),
+        HzPlanItem("b", "Drop the defaultRate fallback", status: .skipped, detail: "Still used by the export job"),
+        HzPlanItem("c", "Update the call sites", status: .active, children: [
+            HzPlanItem("c1", "billing/InvoiceService.kt", status: .done),
+            HzPlanItem("c2", "billing/LedgerExport.kt", status: .active),
+        ]),
+        HzPlanItem("d", "Run InvoiceServiceTest", status: .failed, detail: "1 failing"),
+        HzPlanItem("e", "Summarise the change"),
+    ]
 }
 
 /// The playground's `ChatDemo` first specimen: a 640 tall card (surface, elevation 1) holding the demo thread kept

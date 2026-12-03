@@ -336,9 +336,11 @@ struct HzSourceChip<Content: View>: View {
     }
 }
 
-/// Chips left to right, wrapping, `spacing` apart both ways (web `flex flex-wrap gap-*`).
+/// Chips left to right, wrapping, `spacing` apart across and `lineSpacing` (default `spacing`) down (web
+/// `flex flex-wrap gap-*`).
 struct HzChipFlow: Layout {
     let spacing: CGFloat
+    var lineSpacing: CGFloat?
 
     private func rows(_ subviews: Subviews, width: CGFloat) -> [[(Int, CGRect)]] {
         var rows: [[(Int, CGRect)]] = [[]]
@@ -347,7 +349,7 @@ struct HzChipFlow: Layout {
             // A flex item is its max-content width, at most the container's (a long text item wraps).
             let size = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
             if x > 0 && x + size.width > width + 0.01 {
-                y += rowHeight + spacing
+                y += rowHeight + (lineSpacing ?? spacing)
                 x = 0
                 rowHeight = 0
                 rows.append([])

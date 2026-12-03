@@ -44,7 +44,6 @@ enum DesktopViews {
         "Video": "the A2UI SwiftUI renderer's Video in a Horizon card frame",
         "AudioPlayer": "the A2UI SwiftUI renderer's AudioPlayer in a Horizon card frame",
         "Modal": "an HzDialogPanel in a window sheet",
-        "ChoicePicker": "HzSelect (one of many), HzCheckbox list (many) or small HzButtons (chips); no RadioGroup yet",
         "TextField": "HzTextField / HzTextArea; `obscured` is a SecureField in HzFieldWell",
         "DateTimeInput": "a SwiftUI DatePicker (field style) in HzFormField (no HorizonDesktop date picker)",
     ]
@@ -399,6 +398,8 @@ struct DesktopCheckBox: View {
     }
 }
 
+/// `ChoicePicker`: small HzToggleButtons for chips, else HzRadioGroup (one of many) or an HzCheckbox list (many); a
+/// filter field above when `filterable`.
 struct DesktopChoicePicker: View {
     let node: Node
     @State private var fallback: [String] = []
@@ -410,22 +411,22 @@ struct DesktopChoicePicker: View {
         let error = node.a2uiErrorMessage
         HzFormField(node.string(for: "label"), message: error, validation: error == nil ? .none : .error) {
             VStack(alignment: .leading, spacing: T.Space.s8) {
-                if node.bool(for: "filterable") == true, node.string(for: "displayStyle") == "chips" || !selection.isExclusive {
+                if node.bool(for: "filterable") == true {
                     HzTextField("Filter", text: $filter, size: .sm, leading: .search, clearable: true)
                 }
                 if node.string(for: "displayStyle") == "chips" {
-                    A2UIFlowLayout(spacing: T.Space.s6) {
+                    A2UIFlowLayout(spacing: T.Space.s8) {
                         ForEach(options) { option in
-                            HzButton(option.label, variant: selection.isSelected(option.value) ? .primary : .secondary,
-                                     size: .sm) { selection.toggle(option.value) }
+                            HzToggleButton(option.label, isOn: Binding(get: { selection.isSelected(option.value) },
+                                                                       set: { _ in selection.toggle(option.value) }),
+                                           size: .sm)
                         }
                     }
                 } else if selection.isExclusive {
-                    HzSelect(options.map { HzSelectOption($0.value, label: $0.label) },
-                             selection: Binding(get: { selection.values.first ?? "" },
-                                                set: { selection.write([$0]) }),
-                             validation: error == nil ? nil : .error,
-                             accessibilityLabel: node.string(for: "label"))
+                    HzRadioGroup(options.map { HzRadioOption($0.value, label: $0.label) },
+                                 selection: Binding(get: { selection.values.first },
+                                                    set: { if let value = $0 { selection.write([value]) } }),
+                                 label: node.string(for: "label"))
                 } else {
                     ForEach(options) { option in
                         HzCheckbox(option.label, isOn: Binding(get: { selection.isSelected(option.value) },
@@ -434,6 +435,7 @@ struct DesktopChoicePicker: View {
                 }
             }
         }
+        .disabled(node.a2uiDisabled)
     }
 }
 
